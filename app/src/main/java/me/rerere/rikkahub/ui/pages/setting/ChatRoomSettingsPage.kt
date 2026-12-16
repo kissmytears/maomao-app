@@ -311,7 +311,7 @@ fun ChatRoomSettingsPage(assistantId: String, vm: SettingVM = koinViewModel()) {
                 CardGroup(title = { Text("备注") }) {
                     formItem(
                         headlineContent = { Text("小宝给哥哥的备注（ID）") },
-                        supportingContent = { Text("显示在顶栏名字下面，和助手设置里的 ID 是同一个。哥哥看得到，也能自己改") },
+                        supportingContent = { Text("显示在顶栏名字下面，和他的设置里的 ID 是同一个。哥哥看得到，也能自己改") },
                     ) {
                         OutlinedTextField(
                             value = assistantRemark,
