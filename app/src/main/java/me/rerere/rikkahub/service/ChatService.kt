@@ -97,6 +97,8 @@ import me.rerere.rikkahub.data.files.ChatDraftStore
 import me.rerere.rikkahub.data.files.FilesManager
 import me.rerere.rikkahub.data.model.Assistant
 import me.rerere.rikkahub.data.model.Conversation
+import me.rerere.rikkahub.data.model.MemoryFile
+import me.rerere.rikkahub.data.model.compressedBlockNameOf
 import me.rerere.rikkahub.data.model.bindConfig
 import me.rerere.rikkahub.data.model.withReasoningTranslation
 import me.rerere.rikkahub.data.model.cancelInterruptedTools
@@ -124,6 +126,7 @@ import me.rerere.rikkahub.data.model.withoutUnresumableToolCalls
 import me.rerere.rikkahub.data.repository.ConversationRepository
 import me.rerere.rikkahub.data.repository.FolderRepository
 import me.rerere.rikkahub.data.repository.MemoryRepository
+import me.rerere.rikkahub.data.repository.MemoryWriteResult
 import me.rerere.rikkahub.data.repository.memoryId
 import me.rerere.rikkahub.utils.sendNotification
 import me.rerere.rikkahub.web.BadRequestException
@@ -1407,6 +1410,8 @@ class ChatService(
                 } else {
                     summary
                 },
+                // 压缩存档：块文件整理后会被清理，摘要全文在检查点上另存一份，只给存档页看
+                archivedSummary = summary,
             ) ?: throw IllegalStateException(
                 context.getString(R.string.chat_page_compress_conversation_changed)
             )
@@ -2140,6 +2145,39 @@ class ChatService(
         mutate(conversationId) { conversation ->
             conversation.editMessage(messageId, parts.replaceUserRegexes(settings.getStoredAssistantOf(conversation)))
         }
+    }
+
+    /**
+     * 压缩存档：改某次压缩的摘要。改的是检查点本身，原文一个字不动。
+     *
+     * 普通检查点直接改正文（发给模型的就是它）；开了记忆的检查点正文只是块名占位，
+     * 改的是另存的摘要和块文件正文——系统提示词注入的是块文件，块已被清理时请求会用另存的那份。
+     */
+    suspend fun updateCheckpointSummary(conversationId: Uuid, checkpointNodeId: Uuid, summary: String) {
+        val text = summary.trim()
+        if (text.isEmpty()) return
+        var blockName: String? = null
+        val updated = mutate(conversationId) { conversation ->
+            val node = conversation.messageNodes.firstOrNull { it.id == checkpointNodeId }
+                ?: return@mutate conversation
+            val message = node.messages.getOrNull(node.selectIndex)?.takeIf { it.isContextCheckpoint }
+                ?: return@mutate conversation
+            val name = compressedBlockNameOf(message.toText())
+            blockName = name
+            val edited = if (name != null) {
+                message.copy(archivedSummary = text)
+            } else {
+                message.copy(parts = listOf(UIMessagePart.Text(text)), archivedSummary = text)
+            }
+            conversation.upsertMessage(node.id, edited)
+        }
+        val name = blockName ?: return
+        val memoryId = settingsStore.awaitLoaded().getAssistantOf(updated).memoryId
+        val path = MemoryFile.blockPathOf(name)
+        val file = memoryRepository.getFile(memoryId, path) ?: return
+        val head = file.content.removeSuffix(file.body)
+        val result = memoryRepository.writeFile(memoryId, path, head + text + "\n", file.version)
+        if (result !is MemoryWriteResult.Success) Log.w(TAG, "update block summary $path: $result")
     }
 
     suspend fun forkConversationAtMessage(

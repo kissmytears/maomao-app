@@ -30,16 +30,11 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PermanentNavigationDrawer
 import androidx.compose.material3.Scaffold
@@ -90,8 +85,10 @@ import me.rerere.hugeicons.stroke.LeftToRightListBullet
 import me.rerere.hugeicons.stroke.Menu03
 import me.rerere.hugeicons.stroke.MessageAdd01
 import me.rerere.hugeicons.stroke.MoreVertical
+import me.rerere.hugeicons.stroke.Package01
 import me.rerere.hugeicons.stroke.Share04
 import me.rerere.rikkahub.R
+import me.rerere.rikkahub.Screen
 import me.rerere.rikkahub.data.datastore.ChatScrollMode
 import me.rerere.rikkahub.data.datastore.Settings
 import me.rerere.rikkahub.data.datastore.findProvider
@@ -263,9 +260,17 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null, as
             }
         }
 
+        // 小猫屋：手机上换成推开式侧边栏，聊天页像卡片一样往右滑开
         else -> {
-            ModalNavigationDrawer(
-                drawerState = drawerState,
+            val pushDrawer = rememberPushDrawerController(drawerState)
+            LaunchedEffect(pushDrawer.isOpen) {
+                if (pushDrawer.isOpen) {
+                    focusManager.clearFocus(force = true)
+                    softwareKeyboardController?.hide()
+                }
+            }
+            PushNavigationDrawer(
+                controller = pushDrawer,
                 drawerContent = {
                     ChatDrawerContent(
                         navController = navController,
@@ -292,10 +297,12 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null, as
                     errors = errors,
                     onDismissError = { vm.dismissError(it) },
                     onClearAllErrors = { vm.clearAllErrors() },
+                    onOpenDrawer = { pushDrawer.open() },
                 )
             }
-            BackHandler(drawerState.isOpen) {
-                scope.launch { drawerState.close() }
+            BackHandler(pushDrawer.isOpen || drawerState.isOpen) {
+                pushDrawer.close()
+                scope.launch { runCatching { drawerState.snapTo(DrawerValue.Closed) } }
             }
         }
     }
@@ -320,6 +327,8 @@ private fun ChatPageContent(
     errors: List<ChatError>,
     onDismissError: (Uuid) -> Unit,
     onClearAllErrors: () -> Unit,
+    /** 推开式侧边栏自己管开关；null 时顶栏按钮照旧调 drawerState.open() */
+    onOpenDrawer: (() -> Unit)? = null,
 ) {
     val scope = rememberCoroutineScope()
     val toaster = LocalToaster.current
@@ -383,6 +392,7 @@ private fun ChatPageContent(
                     conversation = conversation,
                     bigScreen = bigScreen,
                     drawerState = drawerState,
+                    onOpenDrawer = onOpenDrawer,
                     onBack = if (imMode && !bigScreen) navController::popBackStack else null,
                     hazeState = hazeState,
                     showCapsuleBackground = listScrolledUnderTopBar,
@@ -400,6 +410,9 @@ private fun ChatPageContent(
                     },
                     onDelete = {
                         showDeleteConfirm = true
+                    },
+                    onOpenArchive = {
+                        navController.navigate(Screen.CompressionArchive(conversationId = conversation.id.toString()))
                     },
                     onUpdateTitle = {
                         vm.updateTitle(it)
@@ -679,12 +692,14 @@ private fun TopBar(
     drawerState: DrawerState,
     bigScreen: Boolean,
     onBack: (() -> Unit)?,
+    onOpenDrawer: (() -> Unit)? = null,
     hazeState: HazeState,
     showCapsuleBackground: Boolean,
     onNewChat: () -> Unit,
     onShowOverview: () -> Unit,
     onExport: () -> Unit,
     onDelete: () -> Unit,
+    onOpenArchive: () -> Unit,
     onUpdateTitle: (String) -> Unit,
     isSideThread: Boolean = false,
     onBranch: () -> Unit = {},
@@ -711,7 +726,9 @@ private fun TopBar(
                 icon = HugeIcons.Menu03,
                 contentDescription = stringResource(R.string.chat_page_open_conversation_list),
                 color = floatingColor,
-                onClick = { scope.launch { drawerState.open() } },
+                onClick = {
+                    if (onOpenDrawer != null) onOpenDrawer() else scope.launch { drawerState.open() }
+                },
             )
         }
     }
@@ -744,6 +761,7 @@ private fun TopBar(
                     onShowOverview = onShowOverview,
                     onExport = onExport,
                     onDelete = onDelete,
+                    onOpenArchive = onOpenArchive,
                     isSideThread = isSideThread,
                     onBranch = onBranch,
                     onWriteBack = onWriteBack,
@@ -901,12 +919,14 @@ private fun DecorativeAssistantAvatar(
 }
 
 // 顶栏右侧的会话菜单；空对话没有内容可概览、导出或删除，菜单项全部置灰
+// 小猫屋：换成自定义的悬浮卡片菜单（见 FloatingCardMenu），分组：查看/导出/存档 · 支线 · 删除（红色放最后）
 @Composable
 private fun ChatPageMenu(
     enabled: Boolean,
     onShowOverview: () -> Unit,
     onExport: () -> Unit,
     onDelete: () -> Unit,
+    onOpenArchive: () -> Unit,
     isSideThread: Boolean = false,
     onBranch: () -> Unit = {},
     onWriteBack: () -> Unit = {},
@@ -917,25 +937,17 @@ private fun ChatPageMenu(
     fun MenuItem(
         text: String,
         icon: ImageVector,
-        index: Int,
-        count: Int,
         destructive: Boolean = false,
         onClick: () -> Unit,
     ) {
-        DropdownMenuItem(
-            text = { Text(text) },
+        FloatingCardMenuItem(
+            text = text,
+            icon = icon,
+            enabled = enabled,
+            destructive = destructive,
             onClick = {
                 expanded = false
                 onClick()
-            },
-            shape = MenuDefaults.itemShape(index = index, count = count).shape,
-            leadingIcon = { Icon(icon, contentDescription = null) },
-            enabled = enabled,
-            colors = if (destructive) {
-                val errorColor = MaterialTheme.colorScheme.error
-                MenuDefaults.itemColors(textColor = errorColor, leadingIconColor = errorColor)
-            } else {
-                MenuDefaults.itemColors()
             },
         )
     }
@@ -946,57 +958,47 @@ private fun ChatPageMenu(
             contentDescription = stringResource(R.string.more_options),
             onClick = { expanded = true },
         )
-        DropdownMenuPopup(
+        FloatingCardMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
         ) {
-            DropdownMenuGroup(shapes = MenuDefaults.groupShape(index = 0, count = 2)) {
-                MenuItem(
-                    text = stringResource(R.string.chat_page_conversation_map),
-                    icon = HugeIcons.LeftToRightListBullet,
-                    index = 0,
-                    count = 2,
-                    onClick = onShowOverview,
-                )
-                MenuItem(
-                    text = stringResource(R.string.export_title),
-                    icon = HugeIcons.Share04,
-                    index = 1,
-                    count = 2,
-                    onClick = onExport,
-                )
-            }
-            Spacer(Modifier.height(MenuDefaults.GroupSpacing))
+            MenuItem(
+                text = stringResource(R.string.chat_page_conversation_map),
+                icon = HugeIcons.LeftToRightListBullet,
+                onClick = onShowOverview,
+            )
+            MenuItem(
+                text = stringResource(R.string.export_title),
+                icon = HugeIcons.Share04,
+                onClick = onExport,
+            )
+            // 每次压缩的摘要和原文都在这里，压缩不会删掉聊天
+            MenuItem(
+                text = "压缩存档",
+                icon = HugeIcons.Package01,
+                onClick = onOpenArchive,
+            )
+            FloatingCardMenuDivider()
             // 小猫屋：主线 / 支线
-            DropdownMenuGroup(shapes = MenuDefaults.groupShape(index = 1, count = 3)) {
+            MenuItem(
+                text = "开一条支线",
+                icon = HugeIcons.GitFork,
+                onClick = onBranch,
+            )
+            if (isSideThread) {
                 MenuItem(
-                    text = "开一条支线",
-                    icon = HugeIcons.GitFork,
-                    index = 0,
-                    count = if (isSideThread) 2 else 1,
-                    onClick = onBranch,
-                )
-                if (isSideThread) {
-                    MenuItem(
-                        text = "写回主线",
-                        icon = HugeIcons.ArrowTurnBackward,
-                        index = 1,
-                        count = 2,
-                        onClick = onWriteBack,
-                    )
-                }
-            }
-            Spacer(Modifier.height(MenuDefaults.GroupSpacing))
-            DropdownMenuGroup(shapes = MenuDefaults.groupShape(index = 2, count = 3)) {
-                MenuItem(
-                    text = stringResource(R.string.delete),
-                    icon = HugeIcons.Delete01,
-                    index = 0,
-                    count = 1,
-                    destructive = true,
-                    onClick = onDelete,
+                    text = "写回主线",
+                    icon = HugeIcons.ArrowTurnBackward,
+                    onClick = onWriteBack,
                 )
             }
+            FloatingCardMenuDivider()
+            MenuItem(
+                text = stringResource(R.string.delete),
+                icon = HugeIcons.Delete01,
+                destructive = true,
+                onClick = onDelete,
+            )
         }
     }
 }

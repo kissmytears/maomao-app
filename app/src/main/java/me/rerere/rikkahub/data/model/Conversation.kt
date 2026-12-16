@@ -181,11 +181,20 @@ fun Conversation.lastContextTokens(): Int? {
     return message.contextTokens()
 }
 
-/** 在 [afterNodeId] 节点之后插入压缩检查点；该节点已不存在时返回 null。 */
-internal fun Conversation.insertContextCheckpoint(afterNodeId: Uuid, summary: String): Conversation? {
+/**
+ * 在 [afterNodeId] 节点之后插入压缩检查点；该节点已不存在时返回 null。
+ * 原消息一条不删，[archivedSummary] 是给「压缩存档」页另存的摘要全文（见 [UIMessage.archivedSummary]）。
+ */
+internal fun Conversation.insertContextCheckpoint(
+    afterNodeId: Uuid,
+    summary: String,
+    archivedSummary: String? = null,
+): Conversation? {
     val index = messageNodes.indexOfFirst { it.id == afterNodeId }
     if (index == -1) return null
-    val checkpoint = UIMessage.user(summary).copy(isContextCheckpoint = true).toMessageNode()
+    val checkpoint = UIMessage.user(summary)
+        .copy(isContextCheckpoint = true, archivedSummary = archivedSummary)
+        .toMessageNode()
     return copy(
         messageNodes =
         messageNodes.subList(0, index + 1) + checkpoint + messageNodes.subList(index + 1, messageNodes.size),

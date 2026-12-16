@@ -140,6 +140,8 @@ fun ChatMessage(
     onToolAnswer: ((toolCallId: String, answer: String) -> Unit)? = null,
     /** 召回面板里删掉了一条：把历史留档里的同名条目一起清掉 */
     onRecallEntryForgotten: (String) -> Unit = {},
+    /** 小猫屋：点压缩分界线打开这次压缩的存档详情；null 时分界线照旧折叠展开 */
+    onOpenCheckpoint: (() -> Unit)? = null,
 ) {
     val message = node.messages[node.selectIndex]
     if (message.isContextCheckpoint) {
@@ -148,6 +150,7 @@ fun ChatMessage(
             onEdit = onEdit,
             onDelete = onDelete,
             modifier = modifier,
+            onOpen = onOpenCheckpoint,
         )
         return
     }

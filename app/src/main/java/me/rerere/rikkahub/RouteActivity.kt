@@ -129,6 +129,8 @@ import me.rerere.rikkahub.ui.pages.setting.SettingPreferencesGeneralPage
 import me.rerere.rikkahub.ui.pages.setting.SettingPreferencesNetworkPage
 import me.rerere.rikkahub.ui.pages.setting.SettingPreferencesUIPage
 import me.rerere.rikkahub.ui.pages.setting.ChatRoomSettingsPage
+import me.rerere.rikkahub.ui.pages.chat.CompressionArchiveDetailPage
+import me.rerere.rikkahub.ui.pages.chat.CompressionArchivePage
 import me.rerere.rikkahub.ui.pages.setting.SettingThemePage
 import me.rerere.rikkahub.ui.pages.setting.SettingDonatePage
 import me.rerere.rikkahub.ui.pages.setting.SettingFilesPage
@@ -662,6 +664,17 @@ class RouteActivity : ComponentActivity() {
                             entry<Screen.ChatRoomSettings> { key ->
                                 ChatRoomSettingsPage(assistantId = key.assistantId)
                             }
+
+                            entry<Screen.CompressionArchive> { key ->
+                                CompressionArchivePage(conversationId = key.conversationId)
+                            }
+
+                            entry<Screen.CompressionArchiveDetail> { key ->
+                                CompressionArchiveDetailPage(
+                                    conversationId = key.conversationId,
+                                    checkpointNodeId = key.checkpointNodeId,
+                                )
+                            }
                         }
                     )
                     if (BuildConfig.DEBUG) {
@@ -913,4 +926,12 @@ sealed interface Screen : NavKey {
     /** 小猫屋：对话设置（聊天室美化 + 备注），[assistantId] 是当前对话的助手 */
     @Serializable
     data class ChatRoomSettings(val assistantId: String) : Screen
+
+    /** 小猫屋：压缩存档，列出这个对话的每一次压缩 */
+    @Serializable
+    data class CompressionArchive(val conversationId: String) : Screen
+
+    /** 小猫屋：某一次压缩的摘要（可改）+ 它覆盖的原文（只读），[checkpointNodeId] 是检查点的节点编号 */
+    @Serializable
+    data class CompressionArchiveDetail(val conversationId: String, val checkpointNodeId: String) : Screen
 }

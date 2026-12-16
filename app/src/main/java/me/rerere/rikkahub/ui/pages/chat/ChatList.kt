@@ -1,5 +1,7 @@
 package me.rerere.rikkahub.ui.pages.chat
 
+import me.rerere.rikkahub.Screen
+import me.rerere.rikkahub.ui.context.LocalNavController
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
@@ -364,6 +366,7 @@ private fun ChatListNormal(
                 items = conversation.messageNodes,
                 key = { index, item -> item.id },
             ) { index, node ->
+                val navController = LocalNavController.current
                 Column(
                     modifier = if (index == lastMessageIndex) Modifier.chatAnchorMinHeight(lastNodeMinHeight) else Modifier,
                     verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -419,6 +422,14 @@ private fun ChatListNormal(
                             onToolAnswer = onToolAnswer,
                             onRecallEntryForgotten = onRecallEntryForgotten,
                             lastMessage = index == lastMessageIndex,
+                            onOpenCheckpoint = {
+                                navController.navigate(
+                                    Screen.CompressionArchiveDetail(
+                                        conversationId = conversation.id.toString(),
+                                        checkpointNodeId = node.id.toString(),
+                                    )
+                                )
+                            },
                         )
                     }
                     // 加载行放在最后一条消息的 item 里，置顶补的空白才会在它下面，而不是把它挤到输入框上面

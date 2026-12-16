@@ -54,6 +54,7 @@ import me.rerere.rikkahub.data.datastore.findProvider
 import me.rerere.rikkahub.data.model.Assistant
 import me.rerere.rikkahub.data.model.Conversation
 import me.rerere.rikkahub.data.model.MemoryFile
+import me.rerere.rikkahub.data.model.compressedBlockNameOf
 import me.rerere.rikkahub.data.model.getAssistantOf
 import me.rerere.rikkahub.data.model.getChatModelOf
 import me.rerere.rikkahub.data.repository.MemoryRepository
@@ -383,6 +384,13 @@ class ChatRequestFactory(
             }
             addAll(
                 messages.limitContext(assistant.contextMessageLimit)
+                    // 压缩存档：检查点只有块名占位、而那块这次没进系统提示词时，把摘要全文放回检查点
+                    .withMissingCheckpointSummary(
+                        memories = turn.memories,
+                        memoryEnabled = assistant.enableMemory,
+                        roleplay = assistant.roleplayMode,
+                        lean = lean,
+                    )
                     .withContinuationHint()
                     .map { it.withProactiveSnapshot() }
                     // 剧情模式不做自动召回：剧情里「需要什么」事先不可知，检索交给模型按需追溯
@@ -424,6 +432,47 @@ private const val CONTINUATION_HINT =
     "The conversation history before this point was replaced by the summary above. " +
         "If a task was in progress, continue it from where it left off: do not reply to the summary itself, " +
         "and do not ask the user to repeat anything."
+
+/**
+ * 保证最后一个压缩检查点的摘要这次请求里一定在。
+ *
+ * 开了记忆时检查点正文只是「[此处之前的对话已压缩｜块 xxx]」，摘要全文靠系统提示词里的记忆块注入。
+ * 但块会被挤出注入窗口（别的对话的待整理块占满预算、剧情模式只给最新两块、主动消息只给最新一块），
+ * 整理完七天后块文件还会被清掉，关掉记忆后更是一块都不注入——那时模型只看得到占位，前情全丢。
+ * 这种时候把摘要全文（检查点上另存的 archivedSummary，没有就读块文件）放回检查点本身，
+ * 位置仍在最近原文之前；块还在注入窗口里时原样不动，不重复、不影响提示词缓存。
+ * 被截断注入的块按「不在」算：只有头尾两段，不够当前情提要。
+ */
+internal fun List<UIMessage>.withMissingCheckpointSummary(
+    memories: List<MemoryFile>,
+    memoryEnabled: Boolean,
+    roleplay: Boolean,
+    lean: Boolean,
+): List<UIMessage> {
+    val index = indexOfLast { it.isContextCheckpoint }
+    if (index < 0) return this
+    val checkpoint = this[index]
+    val blockName = compressedBlockNameOf(checkpoint.toText()) ?: return this
+    val blocks = memories.mapNotNull { MemoryBlock.parse(it) }
+    val injected: Set<String> = when {
+        !memoryEnabled -> emptySet()
+        // 顺序和 buildStep 里选记忆提示词的顺序一致
+        lean -> blocks.maxWithOrNull(compareBy({ it.date }, { it.name }))
+            ?.takeIf { it.summary.isNotBlank() }
+            ?.let { setOf(it.name) }
+            .orEmpty()
+
+        roleplay -> memories.roleplayFullBlocks().filter { it.summary.isNotBlank() }.map { it.name }.toSet()
+        else -> blocks.blocksToInject().filterNot { it.truncated }.map { it.block.name }.toSet()
+    }
+    if (blockName in injected) return this
+    val summary = checkpoint.archivedSummary?.takeIf { it.isNotBlank() }
+        ?: blocks.firstOrNull { it.name == blockName }?.summary?.takeIf { it.isNotBlank() }
+        ?: return this
+    return toMutableList().also {
+        it[index] = checkpoint.copy(parts = listOf(UIMessagePart.Text(summary)))
+    }
+}
 
 /**
  * 检查点后面不是用户消息时（一轮中途压缩，后面直接是助手的回复或什么都没有），告诉模型接着干活，
