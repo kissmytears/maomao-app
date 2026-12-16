@@ -84,6 +84,8 @@ data class QuickMessage(
 enum class AssistantAffectScope {
     USER,
     ASSISTANT,
+    /** 思考链：发回给模型前、以及界面显示时过滤，存储的原文不动 */
+    THINKING,
 }
 
 @Serializable

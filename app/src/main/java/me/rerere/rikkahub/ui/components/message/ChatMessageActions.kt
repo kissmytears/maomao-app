@@ -256,9 +256,10 @@ fun ChatMessageActionsSheet(
             // Message Info
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 // 小猫屋：原来气泡下面的上下文/缓存/用量
-                ProvideTextStyle(MaterialTheme.typography.labelSmall) {
-                    ChatMessageNerdLine(message = message)
-                }
+                ChatMessageTokenBreakdown(
+                    message = message,
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
                 ProvideTextStyle(MaterialTheme.typography.labelSmall) {
                     Text(message.createdAt.toJavaLocalDateTime().toLocalString())
                     if (model != null) {

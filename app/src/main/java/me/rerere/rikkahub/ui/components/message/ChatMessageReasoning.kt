@@ -192,6 +192,14 @@ private fun ReasoningContent(
                     assistant = assistant,
                     scope = AssistantAffectScope.ASSISTANT,
                     visual = true,
+                ).replaceRegexes(
+                    assistant = assistant,
+                    scope = AssistantAffectScope.THINKING,
+                    visual = false,
+                ).replaceRegexes(
+                    assistant = assistant,
+                    scope = AssistantAffectScope.THINKING,
+                    visual = true,
                 ),
                 style = reasoningTextStyle,
                 streaming = loading,

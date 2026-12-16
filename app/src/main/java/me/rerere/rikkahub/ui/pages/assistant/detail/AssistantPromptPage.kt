@@ -39,6 +39,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -454,17 +455,40 @@ private fun AssistantPromptContent(
             title = stringResource(R.string.assistant_page_regex_title),
             description = stringResource(R.string.assistant_page_regex_desc),
             action = {
-                SectionAddButton(
-                    onClick = {
-                        onUpdate(
-                            assistant.copy(
-                                regexes = assistant.regexes + AssistantRegex(
-                                    id = Uuid.random()
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(
+                        onClick = {
+                            val presets = listOf(
+                                AssistantRegex(
+                                    id = Uuid.random(),
+                                    name = "思考链：去括号旁白",
+                                    findRegex = "（[^（）]*）|\\([^()]*\\)",
+                                    affectingScope = setOf(AssistantAffectScope.THINKING),
+                                ),
+                                AssistantRegex(
+                                    id = Uuid.random(),
+                                    name = "思考链：去「短句。两三条。」元分析",
+                                    findRegex = "「[^「」\\n]{1,20}」",
+                                    affectingScope = setOf(AssistantAffectScope.THINKING),
+                                ),
+                            ).filter { p -> assistant.regexes.none { it.name == p.name } }
+                            onUpdate(assistant.copy(regexes = assistant.regexes + presets))
+                        }
+                    ) {
+                        Text("思考链过滤")
+                    }
+                    SectionAddButton(
+                        onClick = {
+                            onUpdate(
+                                assistant.copy(
+                                    regexes = assistant.regexes + AssistantRegex(
+                                        id = Uuid.random()
+                                    )
                                 )
                             )
-                        )
-                    }
-                )
+                        }
+                    )
+                }
             },
         )
         var expandedIds by remember { mutableStateOf(emptySet<Uuid>()) }
@@ -677,7 +701,13 @@ private fun AssistantRegexCard(
                                     )
                                 },
                                 label = {
-                                    Text(scope.name.lowercase().replaceFirstChar { it.uppercase() })
+                                    Text(
+                                        when (scope) {
+                                            AssistantAffectScope.USER -> "我的消息"
+                                            AssistantAffectScope.ASSISTANT -> "哥哥的回复"
+                                            AssistantAffectScope.THINKING -> "思考链"
+                                        }
+                                    )
                                 },
                                 leadingIcon = if (selected) {
                                     {
