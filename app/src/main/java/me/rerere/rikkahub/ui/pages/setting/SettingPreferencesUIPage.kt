@@ -52,6 +52,7 @@ import me.rerere.hugeicons.stroke.FileImport
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.data.datastore.ChainOfThoughtStyle
 import me.rerere.rikkahub.data.datastore.BubbleShape
+import me.rerere.rikkahub.data.datastore.InputBarStyle
 import me.rerere.rikkahub.data.datastore.ChatFontFamily
 import me.rerere.rikkahub.data.datastore.DisplaySetting
 import me.rerere.rikkahub.data.files.FileFolders
@@ -164,6 +165,23 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
                         supportingContent = { Text(stringResource(R.string.setting_display_page_compact_bubble_desc)) },
                         headlineContent = { Text(stringResource(R.string.setting_display_page_compact_bubble_title)) },
                     )
+                    formItem(
+                        headlineContent = { Text(stringResource(R.string.setting_display_page_input_bar_style_title)) },
+                    ) {
+                        ConnectedChoiceButtons(
+                            options = InputBarStyle.entries,
+                            selected = displaySetting.inputBarStyle,
+                            onSelect = { updateDisplaySetting(displaySetting.copy(inputBarStyle = it)) },
+                        ) { style, selected ->
+                            ConnectedChoiceLabel(
+                                text = when (style) {
+                                    InputBarStyle.OFFICIAL -> stringResource(R.string.setting_display_page_input_bar_style_official)
+                                    InputBarStyle.COMPACT -> stringResource(R.string.setting_display_page_input_bar_style_compact)
+                                },
+                                selected = selected,
+                            )
+                        }
+                    }
                     formItem(
                         headlineContent = { Text(stringResource(R.string.setting_display_page_bubble_shape_title)) },
                     ) {

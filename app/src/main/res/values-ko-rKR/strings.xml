@@ -2038,4 +2038,7 @@ mDNS 주소: .local 호스트네임을 사용하며, IP를 몰라도 같은 네�
   <string name="setting_display_page_bubble_shape_wechat">WeChat</string>
   <string name="setting_display_page_bubble_shape_qq">QQ</string>
   <string name="setting_display_page_bubble_shape_square">Square</string>
+  <string name="setting_display_page_input_bar_style_title">Input bar</string>
+  <string name="setting_display_page_input_bar_style_official">Official</string>
+  <string name="setting_display_page_input_bar_style_compact">Long bar</string>
 </resources>

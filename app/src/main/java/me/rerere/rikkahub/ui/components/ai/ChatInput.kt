@@ -52,6 +52,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import me.rerere.rikkahub.data.datastore.InputBarStyle
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -157,7 +158,7 @@ fun ChatInput(
     val focusManager = LocalFocusManager.current
 
     val themeShape = MaterialTheme.shapes.largeIncreased
-    val containerShape = RoundedCornerShape(
+    val containerShape = if (settings.displaySetting.inputBarStyle == InputBarStyle.COMPACT) RoundedCornerShape(28.dp) else RoundedCornerShape(
         topStart = themeShape.topStart,
         topEnd = themeShape.topEnd,
         bottomEnd = themeShape.bottomEnd,
@@ -211,6 +212,28 @@ fun ChatInput(
             toaster.show(message = message, type = ToastType.Error)
         }
     }
+
+    fun onAsrClick() {
+                                    when (asrState.status) {
+                                        ASRStatus.Listening -> asr.stop()
+                                        ASRStatus.Idle, ASRStatus.Error -> {
+                                            if (!asrPermission.allRequiredPermissionsGranted) {
+                                                asrPermission.requestPermissions()
+                                            } else {
+                                                asrBaseText = state.textContent.text.toString()
+                                                asr.start { transcript ->
+                                                    val spacer =
+                                                        if (asrBaseText.isBlank() || transcript.isBlank()) "" else " "
+                                                    state.setMessageText(asrBaseText + spacer + transcript)
+                                                }
+                                            }
+                                        }
+
+                                        ASRStatus.Connecting, ASRStatus.Stopping -> {}
+                                    }
+    }
+
+    val compactBar = settings.displaySetting.inputBarStyle == InputBarStyle.COMPACT
 
     // 底部渐变遮罩：从输入区顶部一直过渡到屏幕底部（键盘弹出时到键盘上沿），避免消息透到系统导航栏
     val scrimColor = MaterialTheme.colorScheme.background
@@ -274,6 +297,53 @@ fun ChatInput(
                         MediaFileInputRow(state = state)
                     }
 
+                    if (compactBar) {
+                        // 小猫屋：长条输入框，加号、输入、语音、发送排成一行
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.Bottom,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            ActionIconButton(onClick = onMoreClick) {
+                                Icon(
+                                    imageVector = HugeIcons.Add01,
+                                    contentDescription = stringResource(R.string.more_options)
+                                )
+                            }
+                            Box(modifier = Modifier.weight(1f)) {
+                                TextInputRow(
+                                    state = state,
+                                    assistant = assistant,
+                                    completionProviders = completionProviders,
+                                    onSendMessage = { sendMessage() },
+                                )
+                            }
+                            if (runningBackgroundTasks > 0) {
+                                BackgroundTasksButton(
+                                    running = runningBackgroundTasks,
+                                    onClick = onShowBackgroundTasks,
+                                )
+                            }
+                            if (!voiceState.isActive && (asrState.isAvailable || asrState.isRecording)) {
+                                AsrButton(state = asrState, onClick = { onAsrClick() })
+                            }
+                            if (loading || asrState.isRecording) {
+                                KeepScreenOn()
+                            }
+                            AnimatedVisibility(
+                                visible = !asrState.isRecording,
+                                enter = fadeIn() + scaleIn(),
+                                exit = fadeOut() + scaleOut(),
+                            ) {
+                                SendButton(
+                                    loading = loading,
+                                    empty = state.isEmpty(),
+                                    onClick = { sendMessage() },
+                                    onLongClick = { sendMessageWithoutAnswer() },
+                                )
+                            }
+                        }
+                    } else {
                     TextInputRow(
                         state = state,
                         assistant = assistant,
@@ -338,25 +408,7 @@ fun ChatInput(
                         if (!voiceState.isActive && (asrState.isAvailable || asrState.isRecording)) {
                             AsrButton(
                                 state = asrState,
-                                onClick = {
-                                    when (asrState.status) {
-                                        ASRStatus.Listening -> asr.stop()
-                                        ASRStatus.Idle, ASRStatus.Error -> {
-                                            if (!asrPermission.allRequiredPermissionsGranted) {
-                                                asrPermission.requestPermissions()
-                                            } else {
-                                                asrBaseText = state.textContent.text.toString()
-                                                asr.start { transcript ->
-                                                    val spacer =
-                                                        if (asrBaseText.isBlank() || transcript.isBlank()) "" else " "
-                                                    state.setMessageText(asrBaseText + spacer + transcript)
-                                                }
-                                            }
-                                        }
-
-                                        ASRStatus.Connecting, ASRStatus.Stopping -> {}
-                                    }
-                                }
+                                onClick = { onAsrClick() }
                             )
                         }
 
@@ -377,6 +429,7 @@ fun ChatInput(
                                 onLongClick = { sendMessageWithoutAnswer() },
                             )
                         }
+                    }
                     }
                 }
             }

@@ -2079,4 +2079,7 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="setting_display_page_bubble_shape_wechat">微信</string>
   <string name="setting_display_page_bubble_shape_qq">QQ</string>
   <string name="setting_display_page_bubble_shape_square">方角</string>
+  <string name="setting_display_page_input_bar_style_title">输入框样式</string>
+  <string name="setting_display_page_input_bar_style_official">官方</string>
+  <string name="setting_display_page_input_bar_style_compact">长条</string>
 </resources>

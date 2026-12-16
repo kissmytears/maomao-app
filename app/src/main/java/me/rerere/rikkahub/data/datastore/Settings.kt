@@ -162,6 +162,16 @@ enum class ConversationSortOrder {
     CREATE_TIME,
 }
 
+// 小猫屋：输入框样式，官方（输入框 + 下面一排按钮）或长条（一行）
+@Serializable
+enum class InputBarStyle {
+    @SerialName("official")
+    OFFICIAL,
+
+    @SerialName("compact")
+    COMPACT,
+}
+
 // 小猫屋：气泡形状
 @Serializable
 enum class BubbleShape {
@@ -200,6 +210,7 @@ data class DisplaySetting(
     val bubbleShape: BubbleShape = BubbleShape.ROUNDED,
     /** 小猫屋：气泡按文字长短收窄，像微信 QQ 的小气泡 */
     val compactBubble: Boolean = true,
+    val inputBarStyle: InputBarStyle = InputBarStyle.OFFICIAL,
     val showModelIcon: Boolean = false,
     val showModelName: Boolean = false,
     val showDateTimeInMessage: Boolean = false,
