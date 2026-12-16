@@ -30,6 +30,11 @@ import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import me.rerere.rikkahub.data.datastore.BubbleShape
+import me.rerere.rikkahub.data.datastore.ChatAvatarPosition
+import me.rerere.rikkahub.data.datastore.MessageTimePosition
+import me.rerere.rikkahub.data.datastore.effectiveMessageTimePosition
+import me.rerere.rikkahub.utils.toMessageTimeString
+import kotlinx.datetime.toJavaLocalDateTime
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.foundation.layout.width
@@ -171,6 +176,18 @@ fun ChatMessage(
     val navController = LocalNavController.current
     val context = LocalContext.current
     val colorScheme = MaterialTheme.colorScheme
+    // 小猫屋：对话设置里的头像位置 / 时间位置
+    val isUser = message.role == MessageRole.USER
+    val showSideAvatar = canShowSideAvatar(message, settings, model, assistant)
+    val sideInset = if (showSideAvatar) settings.chatAvatarSizeDp + 8.dp else 0.dp
+    val insetModifier = if (isUser) Modifier.padding(end = sideInset) else Modifier.padding(start = sideInset)
+    val hasBubble = message.parts.any { it is UIMessagePart.Text } && (isUser || settings.showAssistantBubble)
+    val timePosition = settings.effectiveMessageTimePosition.let {
+        // 没有气泡可放时，「气泡内」退回到气泡下方
+        if (it == MessageTimePosition.INSIDE && !hasBubble) MessageTimePosition.BELOW else it
+    }
+    val timeText = remember(message.createdAt) { message.createdAt.toJavaLocalDateTime().toMessageTimeString() }
+    val userNickname = assistant?.userRemark?.takeIf { it.isNotBlank() } ?: settings.userNickname
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = if (message.role == MessageRole.USER) Alignment.End else Alignment.Start,
@@ -179,26 +196,40 @@ fun ChatMessage(
         if (!message.parts.isEmptyUIMessage()) {
             Row(
                 modifier = Modifier
-                    .fillMaxWidth(),
+                    .fillMaxWidth()
+                    .then(insetModifier),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
             ) {
+                val showHeaderImage = settings.chatAvatarPosition == ChatAvatarPosition.HEADER
                 ChatMessageAssistantAvatar(
                     message = message,
                     model = model,
                     assistant = assistant,
                     loading = loading,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    showImage = showHeaderImage,
                 )
                 ChatMessageUserAvatar(
                     message = message,
                     avatar = settings.userAvatar,
-                    nickname = settings.userNickname,
-                    modifier = Modifier.weight(1f)
+                    nickname = userNickname,
+                    modifier = Modifier.weight(1f),
+                    showImage = showHeaderImage,
                 )
             }
         }
+        if (timePosition == MessageTimePosition.ABOVE && !message.parts.isEmptyUIMessage()) {
+            Text(
+                text = timeText,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                maxLines = 1,
+                modifier = insetModifier.padding(horizontal = 4.dp),
+            )
+        }
         val canOpenSheet = if (lastMessage) !loading else message.parts.isEmptyUIMessage().not()
+        val messageBody: @Composable () -> Unit = {
         CompositionLocalProvider(
             LocalTextStyle provides textStyle,
             LocalWorkspaceId provides assistant?.workspaceId?.toString(),
@@ -221,6 +252,7 @@ fun ChatMessage(
                 onToolApproval = onToolApproval,
                 onToolAnswer = onToolAnswer,
                 onUserMessageClick = if (message.role == MessageRole.USER) onEdit else null,
+                insideTime = if (timePosition == MessageTimePosition.INSIDE) timeText else null,
             )
 
             message.translation?.let { translation ->
@@ -230,6 +262,44 @@ fun ChatMessage(
                 )
             }
           }
+        }
+        }
+        if (showSideAvatar) {
+            // 小猫屋：头像摆在气泡旁边，按设置和气泡顶部或底部对齐
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = if (isUser) Arrangement.spacedBy(8.dp, Alignment.End) else Arrangement.spacedBy(8.dp),
+                verticalAlignment = if (settings.chatAvatarPosition == ChatAvatarPosition.SIDE_BOTTOM) Alignment.Bottom else Alignment.Top,
+            ) {
+                if (!isUser) {
+                    ChatMessageSideAvatar(
+                        message = message,
+                        loading = loading,
+                        model = model,
+                        assistant = assistant,
+                        userAvatar = settings.userAvatar,
+                        userNickname = userNickname,
+                    )
+                }
+                Box(
+                    modifier = Modifier.weight(1f, fill = false),
+                    contentAlignment = if (isUser) Alignment.TopEnd else Alignment.TopStart,
+                ) {
+                    messageBody()
+                }
+                if (isUser) {
+                    ChatMessageSideAvatar(
+                        message = message,
+                        loading = loading,
+                        model = model,
+                        assistant = assistant,
+                        userAvatar = settings.userAvatar,
+                        userNickname = userNickname,
+                    )
+                }
+            }
+        } else {
+            messageBody()
         }
 
         val showActions = if (lastMessage) {
@@ -247,12 +317,15 @@ fun ChatMessage(
                 fadeOut(motionScheme.fastEffectsSpec())
         ) {
             Column(
-                modifier = Modifier.animateContentSize()
+                modifier = Modifier
+                    .animateContentSize()
+                    .then(insetModifier)
             ) {
                 ChatMessageActionButtons(
                     message = message,
                     node = node,
                     onUpdate = onUpdate,
+                    showTime = timePosition == MessageTimePosition.BELOW,
                 )
             }
         }
@@ -370,7 +443,10 @@ private fun MessagePartsBlock(
     onToolApproval: ((toolCallId: String, approved: Boolean, reason: String) -> Unit)? = null,
     onToolAnswer: ((toolCallId: String, answer: String) -> Unit)? = null,
     onUserMessageClick: (() -> Unit)? = null,
+    /** 小猫屋：时间放在气泡内右下角时的文字，只放进最后一个文字气泡 */
+    insideTime: String? = null,
 ) {
+    val lastTextIndex = remember(parts) { parts.indexOfLast { it is UIMessagePart.Text } }
     val context = LocalContext.current
     // 消息输出HapticFeedback
     val hapticFeedback = LocalHapticFeedback.current
@@ -493,6 +569,7 @@ private fun MessagePartsBlock(
                                     text = part.text,
                                     color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = settings.displaySetting.bubbleOpacity),
                                     onClick = { onUserMessageClick?.invoke() },
+                                    trailingTime = insideTime.takeIf { block.index == lastTextIndex },
                                     // 用户气泡不占满整行，和助手的回复错开
                                     modifier = Modifier
                                         .padding(start = 24.dp)
@@ -531,6 +608,9 @@ private fun MessagePartsBlock(
                                                     text = paragraph,
                                                     color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = settings.displaySetting.bubbleOpacity),
                                                     modifier = Modifier.animateContentSize(),
+                                                    trailingTime = insideTime.takeIf {
+                                                        block.index == lastTextIndex && index == paragraphs.lastIndex
+                                                    },
                                                 ) {
                                                     MarkdownBlock(
                                                         content = paragraph,
@@ -661,6 +741,7 @@ private fun ChatMessageBubble(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     text: String? = null,
+    trailingTime: String? = null,
     content: @Composable () -> Unit,
 ) {
     val displaySetting = LocalSettings.current.displaySetting
@@ -686,8 +767,18 @@ private fun ChatMessageBubble(
         val density = LocalDensity.current
         val compactWidth = if (displaySetting.compactBubble && text != null && text.isSimpleBubbleText()) {
             val plain = remember(text) { text.toBubbleMeasureText() }
-            val measured = remember(plain, textStyle, density) {
-                with(density) { measurer.measure(plain, textStyle).size.width.toDp() }
+            val timeStyle = MaterialTheme.typography.labelSmall
+            val measured = remember(plain, textStyle, density, trailingTime, timeStyle) {
+                with(density) {
+                    val textWidth = measurer.measure(plain, textStyle).size.width.toDp()
+                    // 时间在气泡里时，气泡至少要放得下时间
+                    val timeWidth = if (trailingTime != null) {
+                        measurer.measure(trailingTime, timeStyle).size.width.toDp() + 8.dp
+                    } else {
+                        0.dp
+                    }
+                    maxOf(textWidth, timeWidth)
+                }
             }
             // 左右内边距 10dp + Markdown 自带 4dp，再留一点余量给加粗等
             (measured + 28.dp + 6.dp).coerceAtMost(maxWidth * 0.78f)
@@ -709,7 +800,24 @@ private fun ChatMessageBubble(
                 // MarkdownBlock 自带 4dp 的水平内边距
                 .padding(horizontal = 10.dp, vertical = 10.dp),
         ) {
-            CompositionLocalProvider(LocalContentColor provides contentColor) { content() }
+            CompositionLocalProvider(LocalContentColor provides contentColor) {
+                if (trailingTime != null) {
+                    Column {
+                        content()
+                        Text(
+                            text = trailingTime,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = contentColor.copy(alpha = 0.6f),
+                            maxLines = 1,
+                            modifier = Modifier
+                                .align(Alignment.End)
+                                .padding(horizontal = 4.dp),
+                        )
+                    }
+                } else {
+                    content()
+                }
+            }
         }
     }
 }

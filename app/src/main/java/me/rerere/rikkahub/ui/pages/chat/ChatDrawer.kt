@@ -353,7 +353,7 @@ fun ChatDrawerContent(
                     },
                 )
 
-                // 小猫屋：对话设置占位，以后放聊天室美化
+                // 小猫屋：对话设置（聊天室美化 + 备注）
                 DrawerAction(
                     icon = {
                         Icon(HugeIcons.Settings03, contentDescription = "对话设置")
@@ -362,7 +362,7 @@ fun ChatDrawerContent(
                         Text("对话设置")
                     },
                     onClick = {
-                        android.widget.Toast.makeText(context, "对话设置还在做，美化会放这里", android.widget.Toast.LENGTH_SHORT).show()
+                        navController.navigate(Screen.ChatRoomSettings(assistantId = current.assistantId.toString()))
                     },
                 )
 

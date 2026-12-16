@@ -4,6 +4,21 @@ import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.Dp
+import me.rerere.rikkahub.data.datastore.ChatTopBarStyle
+import me.rerere.rikkahub.data.model.formattedRemark
+import me.rerere.rikkahub.ui.components.ui.UIAvatar
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -653,6 +668,8 @@ private fun ChatFilesPickerSheet(
     }
 }
 
+// 小猫屋：浮动顶栏。没有整条底色，消息从下面滚过去；左边圆形抽屉按钮，
+// 中间是哥哥的头像和名字（只是展示，点了不做任何事），右边一颗胶囊放操作按钮
 @Composable
 private fun TopBar(
     settings: Settings,
@@ -674,90 +691,54 @@ private fun TopBar(
     onWriteBack: () -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
-    val toaster = LocalToaster.current
-    val titleState = useEditState<String> {
-        onUpdateTitle(it)
+    val floatingColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f)
+    val name = assistant.name.ifBlank { stringResource(R.string.assistant_page_default_assistant) }
+    val subtitle = assistant.formattedRemark().ifBlank { chatModel?.displayName.orEmpty() }
+
+    val hasLeftButton = onBack != null || !bigScreen
+
+    @Composable
+    fun LeftButton() {
+        if (onBack != null) {
+            FloatingCircleButton(
+                icon = HugeIcons.ArrowLeft01,
+                contentDescription = stringResource(R.string.back),
+                color = floatingColor,
+                onClick = onBack,
+            )
+        } else if (!bigScreen) {
+            FloatingCircleButton(
+                icon = HugeIcons.Menu03,
+                contentDescription = stringResource(R.string.chat_page_open_conversation_list),
+                color = floatingColor,
+                onClick = { scope.launch { drawerState.open() } },
+            )
+        }
     }
 
-    TopAppBar(
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
-        navigationIcon = {
-            if (onBack != null) {
-                ChatTopBarCapsule(
-                    hazeState = hazeState,
-                    displaySetting = settings.displaySetting,
-                    showBackground = showCapsuleBackground,
-                    modifier = Modifier.padding(start = 8.dp, end = 4.dp),
-                ) {
-                    IconButton(onClick = onBack) {
-                        Icon(HugeIcons.ArrowLeft01, stringResource(R.string.back))
-                    }
-                }
-            } else if (!bigScreen) {
-                ChatTopBarCapsule(
-                    hazeState = hazeState,
-                    displaySetting = settings.displaySetting,
-                    showBackground = showCapsuleBackground,
-                    modifier = Modifier.padding(start = 8.dp, end = 4.dp),
-                ) {
-                    IconButton(
-                        onClick = {
-                            scope.launch { drawerState.open() }
-                        }
-                    ) {
-                        Icon(HugeIcons.Menu03, stringResource(R.string.chat_page_open_conversation_list))
-                    }
-                }
-            }
-        },
-        title = {
-            val editTitleWarning = stringResource(R.string.chat_page_edit_title_warning)
-            Surface(
-                onClick = {
-                    if (conversation.messageNodes.isNotEmpty()) {
-                        titleState.open(conversation.title)
-                    } else {
-                        toaster.show(editTitleWarning, type = ToastType.Warning)
-                    }
-                },
-                color = Color.Transparent,
+    val actionPill: @Composable () -> Unit = {
+        Surface(
+            shape = CircleShape,
+            color = floatingColor,
+            shadowElevation = 3.dp,
+        ) {
+            Row(
+                modifier = Modifier
+                    .height(40.dp)
+                    .padding(horizontal = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column {
-                    val provider = chatModel?.findProvider(providers = settings.providers, checkOverwrite = false)
-                    Text(
-                        text = conversation.title.ifBlank { stringResource(R.string.chat_page_new_chat) },
-                        maxLines = 1,
-                        style = MaterialTheme.typography.bodyMedium,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    if (chatModel != null && provider != null) {
-                        Text(
-                            text = "${assistant.name.ifBlank { stringResource(R.string.assistant_page_default_assistant) }} / ${chatModel.displayName} (${provider.name})",
-                            overflow = TextOverflow.Ellipsis,
-                            maxLines = 1,
-                            color = LocalContentColor.current.copy(0.65f),
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontSize = 8.sp,
-                            )
-                        )
-                    }
-                }
-            }
-        },
-        actions = {
-            ChatTopBarCapsule(
-                hazeState = hazeState,
-                displaySetting = settings.displaySetting,
-                showBackground = showCapsuleBackground,
-                modifier = Modifier.padding(start = 4.dp, end = 8.dp),
-            ) {
-                IconButton(
-                    onClick = {
-                        onNewChat()
-                    }
-                ) {
-                    Icon(HugeIcons.MessageAdd01, stringResource(R.string.chat_page_new_conversation))
-                }
+                CompactTopBarIconButton(
+                    icon = HugeIcons.MessageAdd01,
+                    contentDescription = stringResource(R.string.chat_page_new_conversation),
+                    onClick = onNewChat,
+                )
+                Box(
+                    modifier = Modifier
+                        .width(1.dp)
+                        .height(18.dp)
+                        .background(MaterialTheme.colorScheme.outlineVariant)
+                )
                 ChatPageMenu(
                     enabled = conversation.messageNodes.isNotEmpty(),
                     onShowOverview = onShowOverview,
@@ -768,42 +749,153 @@ private fun TopBar(
                     onWriteBack = onWriteBack,
                 )
             }
-        },
-    )
-    titleState.EditStateContent { title, onUpdate ->
-        AlertDialog(
-            onDismissRequest = {
-                titleState.dismiss()
-            },
-            title = {
-                Text(stringResource(R.string.chat_page_edit_title))
-            },
-            text = {
-                OutlinedTextField(
-                    value = title,
-                    onValueChange = onUpdate,
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        titleState.confirm()
-                    }
-                ) {
-                    Text(stringResource(R.string.chat_page_save))
+        }
+    }
+
+    when (settings.displaySetting.chatTopBarStyle) {
+        ChatTopBarStyle.START -> {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (hasLeftButton) {
+                    LeftButton()
+                    Spacer(Modifier.width(10.dp))
                 }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        titleState.dismiss()
+                DecorativeAssistantAvatar(assistant = assistant, name = name, size = 44.dp)
+                Spacer(Modifier.width(10.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = name,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (subtitle.isNotBlank()) {
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
+                }
+                Spacer(Modifier.width(8.dp))
+                actionPill()
+            }
+        }
+
+        ChatTopBarStyle.CENTER -> {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+            ) {
+                if (hasLeftButton) {
+                    Box(modifier = Modifier.align(Alignment.CenterStart)) {
+                        LeftButton()
+                    }
+                }
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .padding(horizontal = 96.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text(stringResource(R.string.chat_page_cancel))
+                    DecorativeAssistantAvatar(assistant = assistant, name = name, size = 36.dp)
+                    Spacer(Modifier.height(4.dp))
+                    Surface(
+                        shape = CircleShape,
+                        color = floatingColor,
+                        shadowElevation = 2.dp,
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 3.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Text(
+                                text = name,
+                                style = MaterialTheme.typography.labelLarge,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            if (subtitle.isNotBlank()) {
+                                Text(
+                                    text = subtitle,
+                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
+                }
+                Box(modifier = Modifier.align(Alignment.CenterEnd)) {
+                    actionPill()
                 }
             }
+        }
+    }
+}
+
+// 小猫屋：顶栏左边那颗 40dp 的浮动圆按钮
+@Composable
+private fun FloatingCircleButton(
+    icon: ImageVector,
+    contentDescription: String?,
+    color: Color,
+    onClick: () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = color,
+        shadowElevation = 3.dp,
+        modifier = Modifier.size(40.dp),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = contentDescription, modifier = Modifier.size(20.dp))
+        }
+    }
+}
+
+// 小猫屋：顶栏胶囊里的小号图标按钮（36dp 点击区，20dp 图标）
+@Composable
+private fun CompactTopBarIconButton(
+    icon: ImageVector,
+    contentDescription: String?,
+    onClick: () -> Unit,
+) {
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
+        IconButton(onClick = onClick, modifier = Modifier.size(36.dp)) {
+            Icon(icon, contentDescription = contentDescription, modifier = Modifier.size(20.dp))
+        }
+    }
+}
+
+// 小猫屋：顶栏里的哥哥头像，纯展示：盖一层吃掉点击，不弹头像选择也没有水波纹
+@Composable
+private fun DecorativeAssistantAvatar(
+    assistant: Assistant,
+    name: String,
+    size: Dp,
+) {
+    Box(modifier = Modifier.size(size)) {
+        UIAvatar(
+            name = name,
+            value = assistant.avatar,
+            modifier = Modifier.size(size),
+        )
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .pointerInput(Unit) { detectTapGestures { } }
         )
     }
 }
@@ -849,9 +941,11 @@ private fun ChatPageMenu(
     }
 
     Box {
-        IconButton(onClick = { expanded = true }) {
-            Icon(HugeIcons.MoreVertical, stringResource(R.string.more_options))
-        }
+        CompactTopBarIconButton(
+            icon = HugeIcons.MoreVertical,
+            contentDescription = stringResource(R.string.more_options),
+            onClick = { expanded = true },
+        )
         DropdownMenuPopup(
             expanded = expanded,
             onDismissRequest = { expanded = false },

@@ -172,6 +172,37 @@ internal fun AssistantBasicContent(
                     singleLine = true,
                 )
             }
+            // 小猫屋：ID 就是对话设置里「小宝给哥哥的备注」，两处改的是同一个字段
+            formItem(
+                headlineContent = { Text("ID") },
+                supportingContent = { Text("显示在聊天顶栏名字下面，和对话设置里的备注是同一个；哥哥也能自己改") },
+            ) {
+                OutlinedTextField(
+                    value = assistant.assistantRemark,
+                    onValueChange = {
+                        onUpdate(
+                            assistant.copy(
+                                assistantRemark = it
+                            )
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    placeholder = { Text("比如 gege") },
+                )
+            }
+            switchItem(
+                checked = assistant.remarkShowAt,
+                onCheckedChange = {
+                    onUpdate(
+                        assistant.copy(
+                            remarkShowAt = it
+                        )
+                    )
+                },
+                supportingContent = { Text("ID 前面加上 @") },
+                headlineContent = { Text("显示 @") },
+            )
             formItem(
                 headlineContent = { Text(stringResource(R.string.assistant_page_tags)) },
             ) {

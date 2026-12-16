@@ -368,6 +368,16 @@ class SettingsStore internal constructor(
         }
     }
 
+    /** 小猫屋：改备注，传 null 的那一项不动 */
+    suspend fun updateAssistantRemark(assistantId: Uuid, assistantRemark: String? = null, userRemark: String? = null) {
+        updateAssistant(assistantId) {
+            it.copy(
+                assistantRemark = assistantRemark ?: it.assistantRemark,
+                userRemark = userRemark ?: it.userRemark,
+            )
+        }
+    }
+
     suspend fun updateAssistantMcpServers(assistantId: Uuid, mcpServers: Set<Uuid>) {
         updateAssistant(assistantId) { it.copy(mcpServers = mcpServers) }
     }

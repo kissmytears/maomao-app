@@ -72,14 +72,15 @@ fun ColumnScope.ChatMessageActionButtons(
     message: UIMessage,
     node: MessageNode,
     onUpdate: (MessageNode) -> Unit,
+    // 小猫屋：时间位置在对话设置里选，只有「气泡下方」时在这里显示
+    showTime: Boolean = LocalSettings.current.displaySetting.showDateTimeInMessage,
 ) {
-    val settings = LocalSettings.current
     // 小猫屋：气泡下面只留时间（靠左）和分支切换，其余操作长按气泡出弹窗
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        if (settings.displaySetting.showDateTimeInMessage) {
+        if (showTime) {
             Text(
                 text = message.createdAt.toJavaLocalDateTime().toMessageTimeString(),
                 style = MaterialTheme.typography.labelSmall,

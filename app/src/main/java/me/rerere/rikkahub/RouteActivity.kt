@@ -128,6 +128,7 @@ import me.rerere.rikkahub.ui.pages.setting.SettingPreferencesNotificationPage
 import me.rerere.rikkahub.ui.pages.setting.SettingPreferencesGeneralPage
 import me.rerere.rikkahub.ui.pages.setting.SettingPreferencesNetworkPage
 import me.rerere.rikkahub.ui.pages.setting.SettingPreferencesUIPage
+import me.rerere.rikkahub.ui.pages.setting.ChatRoomSettingsPage
 import me.rerere.rikkahub.ui.pages.setting.SettingThemePage
 import me.rerere.rikkahub.ui.pages.setting.SettingDonatePage
 import me.rerere.rikkahub.ui.pages.setting.SettingFilesPage
@@ -657,6 +658,10 @@ class RouteActivity : ComponentActivity() {
                             entry<Screen.Stats> {
                                 StatsPage()
                             }
+
+                            entry<Screen.ChatRoomSettings> { key ->
+                                ChatRoomSettingsPage(assistantId = key.assistantId)
+                            }
                         }
                     )
                     if (BuildConfig.DEBUG) {
@@ -904,4 +909,8 @@ sealed interface Screen : NavKey {
 
     @Serializable
     data object Stats : Screen
+
+    /** 小猫屋：对话设置（聊天室美化 + 备注），[assistantId] 是当前对话的助手 */
+    @Serializable
+    data class ChatRoomSettings(val assistantId: String) : Screen
 }

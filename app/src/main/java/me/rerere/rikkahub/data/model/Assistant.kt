@@ -71,7 +71,21 @@ data class Assistant(
     // 允许它自己在对话里约一个时刻，到点主动开口。纸条投递是跨助手的（同一个记忆库），
     // 所以这个开关也按库统一，见 MemorySharing
     val enableScheduledMessage: Boolean = false,
+    // ---- 小猫屋：备注（像微信备注），两边都能改，哥哥也能用 set_remark 工具改 ----
+    val assistantRemark: String = "", // 小宝给哥哥的备注
+    val userRemark: String = "", // 哥哥给小宝的备注
+    val remarkShowAt: Boolean = true, // 显示 ID（assistantRemark）时前面加 @
 )
+
+/** 小猫屋：去掉开头多打的 @ 后的 ID / 备注 */
+fun Assistant.plainRemark(): String = assistantRemark.trim().trimStart('@').trim()
+
+/** 小猫屋：给界面用的 ID，开了「显示 @」就加上 @；没设置时是空串 */
+fun Assistant.formattedRemark(): String {
+    val plain = plainRemark()
+    if (plain.isEmpty()) return ""
+    return if (remarkShowAt) "@$plain" else plain
+}
 
 @Serializable
 data class QuickMessage(

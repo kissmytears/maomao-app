@@ -188,6 +188,65 @@ enum class BubbleShape {
     SQUARE,
 }
 
+// 小猫屋：聊天头像形状
+@Serializable
+enum class ChatAvatarShape {
+    @SerialName("circle")
+    CIRCLE,
+
+    @SerialName("rounded_square")
+    ROUNDED_SQUARE,
+
+    @SerialName("square")
+    SQUARE,
+}
+
+// 小猫屋：聊天头像位置。HEADER 是原来的样子（头像和名字在气泡上面一行），
+// SIDE_TOP / SIDE_BOTTOM 是像微信那样摆在气泡旁边，分别和气泡顶部、底部对齐
+@Serializable
+enum class ChatAvatarPosition {
+    @SerialName("header")
+    HEADER,
+
+    @SerialName("side_top")
+    SIDE_TOP,
+
+    @SerialName("side_bottom")
+    SIDE_BOTTOM,
+
+    @SerialName("hidden")
+    HIDDEN,
+}
+
+// 小猫屋：消息时间显示位置。HIDDEN 不单独存，由 showDateTimeInMessage = false 表示，
+// 这样老用户的开关原样生效
+@Serializable
+enum class MessageTimePosition {
+    @SerialName("hidden")
+    HIDDEN,
+
+    @SerialName("above")
+    ABOVE,
+
+    @SerialName("below")
+    BELOW,
+
+    @SerialName("inside")
+    INSIDE,
+}
+
+// 小猫屋：聊天页顶栏样式
+@Serializable
+enum class ChatTopBarStyle {
+    // 头像和名字靠左，挨着抽屉按钮
+    @SerialName("start")
+    START,
+
+    // 头像在正中间，名字在头像下面（像 iMessage）
+    @SerialName("center")
+    CENTER,
+}
+
 @Serializable
 enum class ChainOfThoughtStyle {
     // 卡片包裹，步骤之间用时间线串起来
@@ -210,6 +269,13 @@ data class DisplaySetting(
     val bubbleShape: BubbleShape = BubbleShape.ROUNDED,
     /** 小猫屋：气泡按文字长短收窄，像微信 QQ 的小气泡 */
     val compactBubble: Boolean = true,
+    /** 小猫屋：对话设置里的头像大小（dp），28 是原来的大小 */
+    val chatAvatarSize: Int = 28,
+    val chatAvatarShape: ChatAvatarShape = ChatAvatarShape.CIRCLE,
+    val chatAvatarPosition: ChatAvatarPosition = ChatAvatarPosition.HEADER,
+    /** 小猫屋：时间显示在哪；只在 showDateTimeInMessage 打开时生效，默认气泡下方（原来的位置） */
+    val messageTimePosition: MessageTimePosition = MessageTimePosition.BELOW,
+    val chatTopBarStyle: ChatTopBarStyle = ChatTopBarStyle.START,
     val inputBarStyle: InputBarStyle = InputBarStyle.OFFICIAL,
     val showModelIcon: Boolean = false,
     val showModelName: Boolean = false,
@@ -257,6 +323,16 @@ data class DisplaySetting(
     val volumeKeyScrollRatio: Float = 1.0f,
     val conversationSortOrder: ConversationSortOrder = ConversationSortOrder.UPDATE_TIME,
 )
+
+/** 小猫屋：实际生效的时间位置，开关关着就是不显示 */
+val DisplaySetting.effectiveMessageTimePosition: MessageTimePosition
+    get() = if (!showDateTimeInMessage) {
+        MessageTimePosition.HIDDEN
+    } else if (messageTimePosition == MessageTimePosition.HIDDEN) {
+        MessageTimePosition.BELOW
+    } else {
+        messageTimePosition
+    }
 
 @Serializable
 data class WebDavConfig(
