@@ -1,5 +1,6 @@
 package me.rerere.rikkahub.ui.components.ai
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -244,4 +245,63 @@ private fun AssistantItem(
         },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     )
+}
+
+/**
+ * 小猫屋：侧边栏顶部的助手卡片，样式照抄原来的用户头像区。
+ * 点名字换助手，点头像进助手设置。
+ */
+@Composable
+fun AssistantHeader(
+    settings: Settings,
+    onSelectAssistant: (Assistant) -> Unit,
+    onClickSetting: () -> Unit,
+    modifier: Modifier = Modifier,
+    subtitle: @Composable () -> Unit = {},
+) {
+    val state = rememberAssistantState(settings, onSelectAssistant)
+    val defaultAssistantName = stringResource(R.string.assistant_page_default_assistant)
+    var showPicker by remember { mutableStateOf(false) }
+    val name = state.currentAssistant.name.ifEmpty { defaultAssistantName }
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        UIAvatar(
+            name = name,
+            value = state.currentAssistant.avatar,
+            onClick = onClickSetting,
+            modifier = Modifier.size(50.dp),
+        )
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .clickable { showPicker = true },
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = name,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            subtitle()
+        }
+    }
+
+    if (showPicker) {
+        AssistantPickerSheet(
+            settings = settings,
+            currentAssistant = state.currentAssistant,
+            onAssistantSelected = { assistant ->
+                showPicker = false
+                state.setSelectAssistant(assistant)
+            },
+            onDismiss = { showPicker = false }
+        )
+    }
 }
