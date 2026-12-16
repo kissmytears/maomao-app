@@ -261,7 +261,8 @@ fun ChatDrawerContent(
                 }
             }
 
-            DrawerActions(navController = navController)
+            // 小猫屋：不要 聊天历史 / 媒体创作 / AI翻译 三个固定入口
+            // DrawerActions(navController = navController)
 
             Row(
                 modifier = Modifier
