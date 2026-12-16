@@ -326,7 +326,7 @@ fun ChatDrawerContent(
             }
 
             Row(
-                horizontalArrangement = Arrangement.SpaceAround,
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -343,7 +343,21 @@ fun ChatDrawerContent(
                         Text(stringResource(R.string.assistant_page_title))
                     },
                     onClick = {
-                        navController.navigate(Screen.Assistant)
+                        // 小猫屋：直接打开当前助手，不再进助手列表（切换在顶部名字上）
+                        navController.navigate(Screen.AssistantDetail(id = settings.assistantId.toString()))
+                    },
+                )
+
+                // 小猫屋：对话设置占位，以后放聊天室美化
+                DrawerAction(
+                    icon = {
+                        Icon(HugeIcons.Settings03, contentDescription = "对话设置")
+                    },
+                    label = {
+                        Text("对话设置")
+                    },
+                    onClick = {
+                        android.widget.Toast.makeText(context, "对话设置还在做，美化会放这里", android.widget.Toast.LENGTH_SHORT).show()
                     },
                 )
 
