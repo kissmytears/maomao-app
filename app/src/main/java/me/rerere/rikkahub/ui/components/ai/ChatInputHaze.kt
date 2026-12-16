@@ -44,9 +44,10 @@ internal fun Modifier.chatInputHaze(
 
         BackgroundEffectType.GLASS -> {
             val darkMode = LocalDarkMode.current
+            // 小猫屋：浅色下白色铺底叠白色 tint 会糊成一片白，浅色只给很淡的 tint
             val baseStyle = GlassStyle.material3(
                 containerColor = containerColor,
-                tint = containerColor.copy(alpha = 0.3f),
+                tint = containerColor.copy(alpha = if (darkMode) 0.3f else 0.12f),
             )
             // 2.1.0 起样式按实例比较，记住它，避免每次重组都换一个新样式
             val style = remember(baseStyle, darkMode, shape) {
@@ -81,11 +82,13 @@ private fun GlassStyleScope.appearanceResponse(dark: Boolean) {
         whitePoint(-0.22f)
         chromaMultiplier(1.1f)
     } else {
-        specularIntensity(GlassDefaults.specularIntensity)
-        edgeShadow(GlassDefaults.edgeShadow)
-        ambientResponse(GlassDefaults.ambientResponse)
-        contrast(GlassDefaults.contrast)
-        whitePoint(GlassDefaults.whitePoint)
-        chromaMultiplier(GlassDefaults.chromaMultiplier)
+        // 小猫屋：库默认 whitePoint 0.55、contrast 0，浅色背景上会把底下内容提亮成一片白，
+        // 看不出玻璃。压低白点、加一点对比和边缘阴影，让浅色也像深色那样通透
+        specularIntensity(0.42f)
+        edgeShadow(Color.Black.copy(alpha = 0.18f))
+        ambientResponse(0.10f)
+        contrast(0.10f)
+        whitePoint(0.06f)
+        chromaMultiplier(1.2f)
     }
 }

@@ -2072,4 +2072,11 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="setting_provider_page_remove_provider_override">移除提供商重写</string>
   <string name="error_card_copy_message">复制错误消息</string>
   <string name="reasoning_thinking_now">哥哥在想</string>
+  <string name="setting_display_page_compact_bubble_title">小气泡</string>
+  <string name="setting_display_page_compact_bubble_desc">气泡跟着字数变窄，像微信 QQ</string>
+  <string name="setting_display_page_bubble_shape_title">气泡形状</string>
+  <string name="setting_display_page_bubble_shape_rounded">圆润</string>
+  <string name="setting_display_page_bubble_shape_wechat">微信</string>
+  <string name="setting_display_page_bubble_shape_qq">QQ</string>
+  <string name="setting_display_page_bubble_shape_square">方角</string>
 </resources>

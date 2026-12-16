@@ -162,6 +162,22 @@ enum class ConversationSortOrder {
     CREATE_TIME,
 }
 
+// 小猫屋：气泡形状
+@Serializable
+enum class BubbleShape {
+    @SerialName("rounded")
+    ROUNDED,
+
+    @SerialName("wechat")
+    WECHAT,
+
+    @SerialName("qq")
+    QQ,
+
+    @SerialName("square")
+    SQUARE,
+}
+
 @Serializable
 enum class ChainOfThoughtStyle {
     // 卡片包裹，步骤之间用时间线串起来
@@ -181,6 +197,9 @@ data class DisplaySetting(
     val showAssistantBubble: Boolean = false,
     val splitAssistantBubbleByParagraph: Boolean = false,
     val bubbleOpacity: Float = 1.0f,
+    val bubbleShape: BubbleShape = BubbleShape.ROUNDED,
+    /** 小猫屋：气泡按文字长短收窄，像微信 QQ 的小气泡 */
+    val compactBubble: Boolean = true,
     val showModelIcon: Boolean = false,
     val showModelName: Boolean = false,
     val showDateTimeInMessage: Boolean = false,

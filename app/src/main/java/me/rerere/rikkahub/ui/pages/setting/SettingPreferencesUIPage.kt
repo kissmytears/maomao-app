@@ -51,6 +51,7 @@ import me.rerere.hugeicons.stroke.Delete02
 import me.rerere.hugeicons.stroke.FileImport
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.data.datastore.ChainOfThoughtStyle
+import me.rerere.rikkahub.data.datastore.BubbleShape
 import me.rerere.rikkahub.data.datastore.ChatFontFamily
 import me.rerere.rikkahub.data.datastore.DisplaySetting
 import me.rerere.rikkahub.data.files.FileFolders
@@ -156,6 +157,31 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
                             supportingContent = { Text(stringResource(R.string.setting_display_page_split_assistant_bubble_desc)) },
                             headlineContent = { Text(stringResource(R.string.setting_display_page_split_assistant_bubble_title)) },
                         )
+                    }
+                    switchItem(
+                        checked = displaySetting.compactBubble,
+                        onCheckedChange = { updateDisplaySetting(displaySetting.copy(compactBubble = it)) },
+                        supportingContent = { Text(stringResource(R.string.setting_display_page_compact_bubble_desc)) },
+                        headlineContent = { Text(stringResource(R.string.setting_display_page_compact_bubble_title)) },
+                    )
+                    formItem(
+                        headlineContent = { Text(stringResource(R.string.setting_display_page_bubble_shape_title)) },
+                    ) {
+                        ConnectedChoiceButtons(
+                            options = BubbleShape.entries,
+                            selected = displaySetting.bubbleShape,
+                            onSelect = { updateDisplaySetting(displaySetting.copy(bubbleShape = it)) },
+                        ) { shape, selected ->
+                            ConnectedChoiceLabel(
+                                text = when (shape) {
+                                    BubbleShape.ROUNDED -> stringResource(R.string.setting_display_page_bubble_shape_rounded)
+                                    BubbleShape.WECHAT -> stringResource(R.string.setting_display_page_bubble_shape_wechat)
+                                    BubbleShape.QQ -> stringResource(R.string.setting_display_page_bubble_shape_qq)
+                                    BubbleShape.SQUARE -> stringResource(R.string.setting_display_page_bubble_shape_square)
+                                },
+                                selected = selected,
+                            )
+                        }
                     }
                     formItem(
                         headlineContent = { Text(stringResource(R.string.setting_display_page_bubble_opacity_title)) },

@@ -2029,4 +2029,11 @@
   <string name="setting_provider_page_remove_provider_override">إزالة تجاوز المزوّد</string>
   <string name="error_card_copy_message">نسخ رسالة الخطأ</string>
   <string name="reasoning_thinking_now">Thinking</string>
+  <string name="setting_display_page_compact_bubble_title">Compact bubbles</string>
+  <string name="setting_display_page_compact_bubble_desc">Bubbles shrink to fit short text</string>
+  <string name="setting_display_page_bubble_shape_title">Bubble shape</string>
+  <string name="setting_display_page_bubble_shape_rounded">Rounded</string>
+  <string name="setting_display_page_bubble_shape_wechat">WeChat</string>
+  <string name="setting_display_page_bubble_shape_qq">QQ</string>
+  <string name="setting_display_page_bubble_shape_square">Square</string>
 </resources>

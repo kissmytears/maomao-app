@@ -29,6 +29,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import me.rerere.rikkahub.data.datastore.BubbleShape
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.BoxWithConstraints
 import me.rerere.ui.components.RikkaConfirmDialog
 import me.rerere.rikkahub.utils.copyMessageToClipboard
 import androidx.compose.ui.input.pointer.pointerInput
@@ -485,6 +490,7 @@ private fun MessagePartsBlock(
                             if (role == MessageRole.USER) {
                                 ChatMessageBubble(
                                     role = role,
+                                    text = part.text,
                                     color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = settings.displaySetting.bubbleOpacity),
                                     onClick = { onUserMessageClick?.invoke() },
                                     // 用户气泡不占满整行，和助手的回复错开
@@ -522,6 +528,7 @@ private fun MessagePartsBlock(
                                             key(index) {
                                                 ChatMessageBubble(
                                                     role = role,
+                                                    text = paragraph,
                                                     color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = settings.displaySetting.bubbleOpacity),
                                                     modifier = Modifier.animateContentSize(),
                                                 ) {
@@ -653,34 +660,71 @@ private fun ChatMessageBubble(
     color: Color,
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
+    text: String? = null,
     content: @Composable () -> Unit,
 ) {
+    val displaySetting = LocalSettings.current.displaySetting
     val interactionSource = remember { MutableInteractionSource() }
     val pressProgress by animatePressProgress(interactionSource)
-    val corner = lerp(BubbleCorner, BubblePressedCorner, pressProgress)
+    val (baseCorner, tailCorner) = when (displaySetting.bubbleShape) {
+        BubbleShape.ROUNDED -> BubbleCorner to BubbleTailCorner
+        BubbleShape.WECHAT -> 6.dp to 6.dp
+        BubbleShape.QQ -> 20.dp to 20.dp
+        BubbleShape.SQUARE -> 2.dp to 2.dp
+    }
+    val corner = lerp(baseCorner, minOf(baseCorner, BubblePressedCorner), pressProgress)
     val shape = if (role == MessageRole.USER) {
-        RoundedCornerShape(topStart = corner, topEnd = BubbleTailCorner, bottomEnd = corner, bottomStart = corner)
+        RoundedCornerShape(topStart = corner, topEnd = tailCorner, bottomEnd = corner, bottomStart = corner)
     } else {
-        RoundedCornerShape(topStart = BubbleTailCorner, topEnd = corner, bottomEnd = corner, bottomStart = corner)
+        RoundedCornerShape(topStart = tailCorner, topEnd = corner, bottomEnd = corner, bottomStart = corner)
     }
     val contentColor = contentColorFor(color)
-    Box(
-        modifier = modifier
-            .clipDrawing(shape)
-            .background(color)
-            .then(
-                if (onClick != null) {
-                    Modifier.clickable(interactionSource = interactionSource, indication = ripple(), onClick = onClick)
-                } else {
-                    Modifier
-                },
-            )
-            // MarkdownBlock 自带 4dp 的水平内边距
-            .padding(horizontal = 10.dp, vertical = 10.dp),
-    ) {
-        CompositionLocalProvider(LocalContentColor provides contentColor) { content() }
+    BoxWithConstraints {
+        // 小猫屋：纯文字的气泡按最长一行收窄，最宽到 78%，像微信 QQ；含代码、表格、公式、图片的保持原宽
+        val textStyle = LocalTextStyle.current
+        val measurer = rememberTextMeasurer()
+        val density = LocalDensity.current
+        val compactWidth = if (displaySetting.compactBubble && text != null && text.isSimpleBubbleText()) {
+            val plain = remember(text) { text.toBubbleMeasureText() }
+            val measured = remember(plain, textStyle, density) {
+                with(density) { measurer.measure(plain, textStyle).size.width.toDp() }
+            }
+            // 左右内边距 10dp + Markdown 自带 4dp，再留一点余量给加粗等
+            (measured + 28.dp + 6.dp).coerceAtMost(maxWidth * 0.78f)
+        } else {
+            null
+        }
+        Box(
+            modifier = modifier
+                .then(if (compactWidth != null) Modifier.width(compactWidth) else Modifier)
+                .clipDrawing(shape)
+                .background(color)
+                .then(
+                    if (onClick != null) {
+                        Modifier.clickable(interactionSource = interactionSource, indication = ripple(), onClick = onClick)
+                    } else {
+                        Modifier
+                    },
+                )
+                // MarkdownBlock 自带 4dp 的水平内边距
+                .padding(horizontal = 10.dp, vertical = 10.dp),
+        ) {
+            CompositionLocalProvider(LocalContentColor provides contentColor) { content() }
+        }
     }
 }
+
+private val ComplexBubbleMarkers = listOf("```", "|", "$$", "![", "<", "\\[", "~~~")
+
+private fun String.isSimpleBubbleText(): Boolean =
+    ComplexBubbleMarkers.none { contains(it) } && lines().none { it.trimStart().startsWith("#") }
+
+// 去掉常见的行内 Markdown 记号，只留看得见的字，用来量宽度
+private fun String.toBubbleMeasureText(): String =
+    replace(Regex("\\[([^\\]]*)\\]\\([^)]*\\)"), "$1")
+        .replace(Regex("[*_`]"), "")
+        .lines()
+        .joinToString("\n") { it.trimEnd() }
 
 /**
  * 只裁剪绘制内容，不像 [clip] 那样把形状设成图层轮廓。
