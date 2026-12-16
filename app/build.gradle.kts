@@ -78,7 +78,7 @@ android {
         release {
             signingConfig = signingConfigs.getByName("release")
             // 本地并存包：与官方 me.rerere.rikkahub、debug 的 .debug 都区分开
-            applicationIdSuffix = ".fork"
+            applicationIdSuffix = ".maomao"
             optimization {
                 enable = true
                 keepRules {
