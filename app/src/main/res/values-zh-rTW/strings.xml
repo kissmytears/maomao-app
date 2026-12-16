@@ -546,7 +546,7 @@
   <string name="regenerate_confirm_message">您確定要重新生成此訊息嗎？此訊息下方的所有訊息都會被刪除。</string>
   <string name="render_with_webview">網頁視圖渲染</string>
   <string name="rikkahub_provider_description">官方免費 AI 服務，使用用戶贊助資金為新用戶提供部分免費模型作為備用，無需 API 金鑰。具有嚴格速率限制，若您已購買自己的提供者，請盡量使用自有提供者。</string>
-  <string name="safe_mode_assistants">他</string>
+  <string name="safe_mode_assistants">哥哥</string>
   <string name="safe_mode_copy">複製</string>
   <string name="safe_mode_crash_report">當機報告</string>
   <string name="safe_mode_current_assistant">現在的他：%s</string>
@@ -763,7 +763,7 @@
   <string name="setting_model_page_translate_prompt_vars">變數: 原始文字: {source_text}, 目標語言: {target_lang}</string>
   <string name="setting_page_about">關於</string>
   <string name="setting_page_about_desc">關於本APP</string>
-  <string name="setting_page_assistant">他</string>
+  <string name="setting_page_assistant">哥哥</string>
   <string name="setting_page_assistant_desc">他的名字、頭像、人設和記憶</string>
   <string name="setting_page_built_in_tools">內置工具</string>
   <string name="setting_page_built_in_tools_desc">選擇模型支援的內置工具，這些工具直接由API內置，無需APP提供，目前此功能僅支援Gemini官方API。</string>
@@ -2031,7 +2031,7 @@
   <string name="setting_display_page_swipe_to_conversation_map_title">左滑進入對話地圖</string>
   <string name="setting_display_page_swipe_to_conversation_map_desc">在聊天頁面向左滑動即可開啟對話地圖。關閉此功能可避免在捲動公式或程式碼時不小心開啟</string>
   <string name="home_page_tab_conversations">聊天</string>
-  <string name="home_page_tab_assistants">他</string>
+  <string name="home_page_tab_assistants">哥哥</string>
   <string name="home_page_replying">他在回覆…</string>
   <string name="home_page_empty_hint">輕觸右下角的按鈕，開始你的第一次對話</string>
   <string name="home_page_detail_placeholder">選擇對話以開始</string>
