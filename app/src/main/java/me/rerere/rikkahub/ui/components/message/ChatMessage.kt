@@ -29,6 +29,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import me.rerere.ui.components.RikkaConfirmDialog
+import me.rerere.rikkahub.utils.copyMessageToClipboard
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -156,6 +160,8 @@ fun ChatMessage(
         fontFamily = chatFontFamily
     )
     var showActionsSheet by remember { mutableStateOf(false) }
+    var showTranslateDialog by remember { mutableStateOf(false) }
+    var showRegenerateConfirm by remember { mutableStateOf(false) }
     var showSelectCopySheet by remember { mutableStateOf(false) }
     val navController = LocalNavController.current
     val context = LocalContext.current
@@ -187,10 +193,19 @@ fun ChatMessage(
                 )
             }
         }
+        val canOpenSheet = if (lastMessage) !loading else message.parts.isEmptyUIMessage().not()
         CompositionLocalProvider(
             LocalTextStyle provides textStyle,
             LocalWorkspaceId provides assistant?.workspaceId?.toString(),
         ) {
+          // 小猫屋：长按气泡弹出操作菜单
+          Column(
+            horizontalAlignment = if (message.role == MessageRole.USER) Alignment.End else Alignment.Start,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.pointerInput(canOpenSheet) {
+                detectTapGestures(onLongPress = { if (canOpenSheet) showActionsSheet = true })
+            },
+          ) {
             MessagePartsBlock(
                 assistant = assistant,
                 role = message.role,
@@ -209,6 +224,7 @@ fun ChatMessage(
                     onClickCitation = {}
                 )
             }
+          }
         }
 
         val showActions = if (lastMessage) {
@@ -230,14 +246,8 @@ fun ChatMessage(
             ) {
                 ChatMessageActionButtons(
                     message = message,
-                    onRegenerate = onRegenerate,
                     node = node,
                     onUpdate = onUpdate,
-                    onOpenActionSheet = {
-                        showActionsSheet = true
-                    },
-                    onTranslate = onTranslate,
-                    onClearTranslation = onClearTranslation
                 )
             }
         }
@@ -291,11 +301,44 @@ fun ChatMessage(
                     navController.navigate(Screen.WebView(contentId = contentId))
                 }
             },
+            onCopy = { context.copyMessageToClipboard(message) },
+            // 主动消息没有对应的提问，不能重新生成
+            onRegenerate = if (message.isProactive) null else ({
+                if (message.role == MessageRole.USER) showRegenerateConfirm = true else onRegenerate()
+            }),
+            onTranslate = if (onTranslate != null) ({ showTranslateDialog = true }) else null,
             onDismissRequest = {
                 showActionsSheet = false
             }
         )
     }
+
+    if (showTranslateDialog && onTranslate != null) {
+        LanguageSelectionDialog(
+            onLanguageSelected = { language ->
+                showTranslateDialog = false
+                onTranslate(message, language)
+            },
+            onClearTranslation = {
+                showTranslateDialog = false
+                onClearTranslation(message)
+            },
+            onDismissRequest = { showTranslateDialog = false },
+        )
+    }
+
+    RikkaConfirmDialog(
+        show = showRegenerateConfirm,
+        title = stringResource(R.string.regenerate),
+        confirmText = stringResource(R.string.confirm),
+        dismissText = stringResource(R.string.cancel),
+        onConfirm = {
+            showRegenerateConfirm = false
+            onRegenerate()
+        },
+        onDismiss = { showRegenerateConfirm = false },
+        text = { Text(stringResource(R.string.regenerate_confirm_message)) }
+    )
 
     if (showSelectCopySheet) {
         ChatMessageCopySheet(

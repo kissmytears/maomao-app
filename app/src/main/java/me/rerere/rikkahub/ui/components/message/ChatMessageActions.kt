@@ -72,111 +72,13 @@ fun ColumnScope.ChatMessageActionButtons(
     message: UIMessage,
     node: MessageNode,
     onUpdate: (MessageNode) -> Unit,
-    onRegenerate: () -> Unit,
-    onOpenActionSheet: () -> Unit,
-    onTranslate: ((UIMessage, Locale) -> Unit)? = null,
-    onClearTranslation: (UIMessage) -> Unit = {},
 ) {
-    val context = LocalContext.current
     val settings = LocalSettings.current
-    var isPendingDelete by remember { mutableStateOf(false) }
-    var showTranslateDialog by remember { mutableStateOf(false) }
-    var showRegenerateConfirm by remember { mutableStateOf(false) }
-
-    LaunchedEffect(isPendingDelete) {
-        if (isPendingDelete) {
-            delay(3000) // 3秒后自动取消
-            isPendingDelete = false
-        }
-    }
-
+    // 小猫屋：气泡下面只留时间（靠左）和分支切换，其余操作长按气泡出弹窗
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        ChatMessageActionButton(
-            icon = HugeIcons.Copy01,
-            contentDescription = stringResource(R.string.copy),
-            onClick = { context.copyMessageToClipboard(message) },
-        )
-
-        // 主动消息没有可以"重新生成"的提问：它前面没有对应的用户输入，重新生成会退化成
-        // 接着自己上一条往下续写，语义是错的
-        if (!message.isProactive) {
-            ChatMessageActionButton(
-                icon = HugeIcons.Refresh03,
-                contentDescription = stringResource(R.string.regenerate),
-                onClick = {
-                    if (message.role == MessageRole.USER) {
-                        showRegenerateConfirm = true
-                    } else {
-                        onRegenerate()
-                    }
-                },
-            )
-        }
-
-        if (message.role == MessageRole.ASSISTANT) {
-            val tts = LocalTTSState.current
-            val isSpeaking by tts.isSpeaking.collectAsState()
-            val isAvailable by tts.isAvailable.collectAsState()
-            // 朗读中换成带底色的方角按钮
-            CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
-                IconToggleButton(
-                    checked = isSpeaking,
-                    onCheckedChange = { speak ->
-                        if (speak) {
-                            val text = message.toText()
-                            var textToSpeak = text
-                            if (settings.displaySetting.ttsOnlyReadQuoted) {
-                                textToSpeak = textToSpeak.extractQuotedContentAsText() ?: textToSpeak
-                            }
-                            if (settings.displaySetting.ttsOnlyReadOutsideBrackets) {
-                                textToSpeak = textToSpeak.removeBracketedContent() ?: textToSpeak
-                            }
-                            tts.speak(textToSpeak)
-                        } else {
-                            tts.stop()
-                        }
-                    },
-                    shapes = IconButtonDefaults.toggleableShapes(),
-                    modifier = Modifier.size(IconButtonDefaults.extraSmallContainerSize()),
-                    enabled = isAvailable,
-                    colors = IconButtonDefaults.iconToggleButtonColors(
-                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        checkedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    ),
-                ) {
-                    Icon(
-                        imageVector = if (isSpeaking) HugeIcons.StopCircle else HugeIcons.VolumeHigh,
-                        contentDescription = stringResource(R.string.tts),
-                        modifier = Modifier.size(ActionIconSize),
-                    )
-                }
-            }
-
-            // Translation button
-            if (onTranslate != null) {
-                ChatMessageActionButton(
-                    icon = HugeIcons.Translate,
-                    contentDescription = stringResource(R.string.translate),
-                    onClick = { showTranslateDialog = true },
-                )
-            }
-        }
-
-        ChatMessageActionButton(
-            icon = HugeIcons.MoreVertical,
-            contentDescription = stringResource(R.string.more_options),
-            onClick = onOpenActionSheet,
-        )
-
-        ChatMessageBranchSelector(
-            node = node,
-            onUpdate = onUpdate,
-        )
-
         if (settings.displaySetting.showDateTimeInMessage) {
             Text(
                 text = message.createdAt.toJavaLocalDateTime().toMessageTimeString(),
@@ -186,38 +88,13 @@ fun ColumnScope.ChatMessageActionButtons(
                 modifier = Modifier.padding(horizontal = 4.dp),
             )
         }
+        if (node.messages.size > 1) {
+            ChatMessageBranchSelector(
+                node = node,
+                onUpdate = onUpdate,
+            )
+        }
     }
-
-    // Translation dialog
-    if (showTranslateDialog && onTranslate != null) {
-        LanguageSelectionDialog(
-            onLanguageSelected = { language ->
-                showTranslateDialog = false
-                onTranslate(message, language)
-            },
-            onClearTranslation = {
-                showTranslateDialog = false
-                onClearTranslation(message)
-            },
-            onDismissRequest = {
-                showTranslateDialog = false
-            },
-        )
-    }
-
-    // Regenerate confirmation dialog
-    RikkaConfirmDialog(
-        show = showRegenerateConfirm,
-        title = stringResource(R.string.regenerate),
-        confirmText = stringResource(R.string.confirm),
-        dismissText = stringResource(R.string.cancel),
-        onConfirm = {
-            showRegenerateConfirm = false
-            onRegenerate()
-        },
-        onDismiss = { showRegenerateConfirm = false },
-        text = { Text(stringResource(R.string.regenerate_confirm_message)) }
-    )
 }
 
 private val ActionIconSize = 18.dp
@@ -270,8 +147,15 @@ fun ChatMessageActionsSheet(
     isFavorite: Boolean = false,
     onToggleFavorite: (() -> Unit)? = null,
     onWebViewPreview: () -> Unit,
+    onCopy: () -> Unit = {},
+    onRegenerate: (() -> Unit)? = null,
+    onTranslate: (() -> Unit)? = null,
     onDismissRequest: () -> Unit
 ) {
+    val settings = LocalSettings.current
+    val tts = LocalTTSState.current
+    val isSpeaking by tts.isSpeaking.collectAsState()
+    val ttsAvailable by tts.isAvailable.collectAsState()
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)),
@@ -280,6 +164,35 @@ fun ChatMessageActionsSheet(
         val hasTextContent = message.parts.filterIsInstance<UIMessagePart.Text>()
             .any { it.text.isNotBlank() }
         val actions = buildList {
+            add(MessageSheetAction(HugeIcons.Copy01, stringResource(R.string.copy), onClick = onCopy))
+            if (onRegenerate != null) {
+                add(MessageSheetAction(HugeIcons.Refresh03, stringResource(R.string.regenerate), onClick = onRegenerate))
+            }
+            if (message.role == MessageRole.ASSISTANT && ttsAvailable) {
+                add(
+                    MessageSheetAction(
+                        icon = if (isSpeaking) HugeIcons.StopCircle else HugeIcons.VolumeHigh,
+                        label = stringResource(R.string.tts),
+                        onClick = {
+                            if (isSpeaking) {
+                                tts.stop()
+                            } else {
+                                var textToSpeak = message.toText()
+                                if (settings.displaySetting.ttsOnlyReadQuoted) {
+                                    textToSpeak = textToSpeak.extractQuotedContentAsText() ?: textToSpeak
+                                }
+                                if (settings.displaySetting.ttsOnlyReadOutsideBrackets) {
+                                    textToSpeak = textToSpeak.removeBracketedContent() ?: textToSpeak
+                                }
+                                tts.speak(textToSpeak)
+                            }
+                        },
+                    )
+                )
+            }
+            if (message.role == MessageRole.ASSISTANT && onTranslate != null) {
+                add(MessageSheetAction(HugeIcons.Translate, stringResource(R.string.translate), onClick = onTranslate))
+            }
             add(MessageSheetAction(HugeIcons.TextSelection, stringResource(R.string.select_and_copy), onClick = onSelectAndCopy))
             if (hasTextContent) {
                 add(MessageSheetAction(HugeIcons.WebDesign01, stringResource(R.string.render_with_webview), onClick = onWebViewPreview))

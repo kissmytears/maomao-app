@@ -151,10 +151,7 @@ private fun ActiveReasoningSummary(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = title ?: stringResource(
-                R.string.deep_thinking_seconds,
-                duration.toDouble(DurationUnit.SECONDS).toFloat()
-            ),
+            text = title ?: stringResource(R.string.reasoning_thinking_now),
             style = textStyle,
             color = color,
             maxLines = 1,

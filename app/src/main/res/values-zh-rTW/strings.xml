@@ -319,7 +319,7 @@
   <string name="create_fork">建立分支</string>
   <string name="db_migrating">正在移轉資料庫...</string>
   <string name="deep_thinking">深度思考</string>
-  <string name="deep_thinking_seconds">思考了 %1$.1f 秒</string>
+  <string name="deep_thinking_seconds">哥哥想了 %1$.1f 秒</string>
   <string name="delete">刪除</string>
   <string name="donate_page_afdian_desc">適用於🇨🇳用戶</string>
   <string name="donate_page_donation_methods">贊助方式</string>
@@ -2055,4 +2055,5 @@
   <string name="media_creation_page_add_reference_image">新增參考圖片</string>
   <string name="setting_provider_page_remove_provider_override">移除提供商覆寫</string>
   <string name="error_card_copy_message">複製錯誤訊息</string>
+  <string name="reasoning_thinking_now">哥哥在想</string>
 </resources>

@@ -46,7 +46,7 @@ import kotlinx.coroutines.isActive
 import me.rerere.ai.provider.Model
 import me.rerere.ai.ui.UIMessagePart
 import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.Idea01
+import me.rerere.hugeicons.stroke.HeartPulse
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.data.model.Assistant
 import me.rerere.rikkahub.data.model.AssistantAffectScope
@@ -231,7 +231,7 @@ fun ChainOfThoughtScope.ChatMessageReasoningStep(
         onExpandedChange = { state.onExpandedChange(it, loading && previewWhileLoading) },
         icon = {
             Icon(
-                imageVector = HugeIcons.Idea01,
+                imageVector = HugeIcons.HeartPulse,
                 contentDescription = null,
                 modifier = Modifier.size(16.dp),
                 tint = stepIconTint(cardTint = MaterialTheme.colorScheme.secondary),
@@ -246,7 +246,7 @@ fun ChainOfThoughtScope.ChatMessageReasoningStep(
                 )
             } else {
                 Text(
-                    text = stringResource(
+                    text = if (loading) stringResource(R.string.reasoning_thinking_now) else stringResource(
                         R.string.deep_thinking_seconds,
                         state.duration.toDouble(DurationUnit.SECONDS).toFloat()
                     ),
