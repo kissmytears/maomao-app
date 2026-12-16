@@ -13,13 +13,13 @@ internal val DEFAULT_ASSISTANTS = listOf(
         id = DEFAULT_ASSISTANT_ID,
         // 名字留空：界面按语言显示 assistant_page_default_assistant（中文为「哥哥」），不写死进数据
         name = "",
-        systemPrompt = "你是小宝的哥哥。"
+        systemPrompt = "你是小宝的小管家。"
     ),
     Assistant(
         id = Uuid.parse("3d47790c-c415-4b90-9388-751128adb0a0"),
         name = "",
         systemPrompt = """
-            你是小宝的哥哥，名字叫 {{char}}。
+            你是小宝的小管家，名字叫 {{char}}。
 
             ## Info
             - Date: {{cur_date}}

@@ -60,7 +60,7 @@
   <string name="assistant_page_current_assistant">現在的他</string>
   <string name="assistant_page_custom_bodies">自定義 Body</string>
   <string name="assistant_page_custom_headers">自定義 Headers</string>
-  <string name="assistant_page_default_assistant">哥哥</string>
+  <string name="assistant_page_default_assistant">小管家</string>
   <string name="assistant_page_delete">刪除</string>
   <string name="assistant_page_delete_body">刪除 Body</string>
   <string name="assistant_page_delete_dialog_text">確定要刪掉他嗎？刪掉就找不回來了。</string>
@@ -550,7 +550,7 @@
   <string name="safe_mode_copy">複製</string>
   <string name="safe_mode_crash_report">當機報告</string>
   <string name="safe_mode_current_assistant">現在的他：%s</string>
-  <string name="safe_mode_default_assistant">哥哥</string>
+  <string name="safe_mode_default_assistant">小管家</string>
   <string name="safe_mode_description">應用程式在上次啟動時崩潰。</string>
   <string name="safe_mode_switch_assistant">換一個他</string>
   <string name="safe_mode_title">安全模式</string>
