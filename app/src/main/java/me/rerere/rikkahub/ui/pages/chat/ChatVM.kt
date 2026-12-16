@@ -436,6 +436,29 @@ class ChatVM(
             chatService.deleteConversation(conversation.id)
         }
 
+    // ---- 小猫屋：主线 / 支线 ----
+    val isSideThread: Boolean
+        get() = me.rerere.rikkahub.data.thread.ThreadLinks.isSide(context, _conversationId)
+
+    /** 从当前窗口（或它的主线）开一条支线，返回支线 id；主线会被置顶 */
+    fun createSideThread(): Uuid {
+        val current = conversation.value
+        val mainId = me.rerere.rikkahub.data.thread.ThreadLinks.mainOf(context, current.id) ?: current.id
+        val sideId = Uuid.random()
+        me.rerere.rikkahub.data.thread.ThreadLinks.link(context, sideId, mainId)
+        viewModelScope.launch {
+            val main = chatService.getConversation(mainId)
+            if (main != null && !main.isPinned) chatService.toggleConversationPinned(mainId)
+        }
+        return sideId
+    }
+
+    fun writeBackToMain(onDone: (Result<Unit>) -> Unit) {
+        viewModelScope.launch {
+            onDone(chatService.writeBackToMain(_conversationId))
+        }
+    }
+
     fun updatePinnedStatus(conversation: Conversation) {
         viewModelScope.launch {
             chatService.toggleConversationPinned(conversation.id)

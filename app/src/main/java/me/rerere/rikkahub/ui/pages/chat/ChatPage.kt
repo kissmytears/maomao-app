@@ -68,6 +68,8 @@ import me.rerere.ai.provider.Model
 import me.rerere.ai.provider.ProviderSetting
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.ArrowLeft01
+import me.rerere.hugeicons.stroke.ArrowTurnBackward
+import me.rerere.hugeicons.stroke.GitFork
 import me.rerere.hugeicons.stroke.Delete01
 import me.rerere.hugeicons.stroke.LeftToRightListBullet
 import me.rerere.hugeicons.stroke.Menu03
@@ -386,7 +388,19 @@ private fun ChatPageContent(
                     },
                     onUpdateTitle = {
                         vm.updateTitle(it)
-                    }
+                    },
+                    isSideThread = vm.isSideThread,
+                    onBranch = {
+                        val sideId = vm.createSideThread()
+                        navigateToChatPage(navController, chatId = sideId, assistantId = conversation.assistantId)
+                    },
+                    onWriteBack = {
+                        toaster.show("哥哥在整理支线…")
+                        vm.writeBackToMain { result ->
+                            result.onSuccess { toaster.show("已经写回主线啦") }
+                                .onFailure { toaster.show("写回失败：${it.message}", type = ToastType.Error) }
+                        }
+                    },
                 )
             },
             bottomBar = {
@@ -654,7 +668,10 @@ private fun TopBar(
     onShowOverview: () -> Unit,
     onExport: () -> Unit,
     onDelete: () -> Unit,
-    onUpdateTitle: (String) -> Unit
+    onUpdateTitle: (String) -> Unit,
+    isSideThread: Boolean = false,
+    onBranch: () -> Unit = {},
+    onWriteBack: () -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
     val toaster = LocalToaster.current
@@ -746,6 +763,9 @@ private fun TopBar(
                     onShowOverview = onShowOverview,
                     onExport = onExport,
                     onDelete = onDelete,
+                    isSideThread = isSideThread,
+                    onBranch = onBranch,
+                    onWriteBack = onWriteBack,
                 )
             }
         },
@@ -795,6 +815,9 @@ private fun ChatPageMenu(
     onShowOverview: () -> Unit,
     onExport: () -> Unit,
     onDelete: () -> Unit,
+    isSideThread: Boolean = false,
+    onBranch: () -> Unit = {},
+    onWriteBack: () -> Unit = {},
 ) {
     var expanded by remember { mutableStateOf(false) }
 
@@ -850,7 +873,27 @@ private fun ChatPageMenu(
                 )
             }
             Spacer(Modifier.height(MenuDefaults.GroupSpacing))
-            DropdownMenuGroup(shapes = MenuDefaults.groupShape(index = 1, count = 2)) {
+            // 小猫屋：主线 / 支线
+            DropdownMenuGroup(shapes = MenuDefaults.groupShape(index = 1, count = 3)) {
+                MenuItem(
+                    text = "开一条支线",
+                    icon = HugeIcons.GitFork,
+                    index = 0,
+                    count = if (isSideThread) 2 else 1,
+                    onClick = onBranch,
+                )
+                if (isSideThread) {
+                    MenuItem(
+                        text = "写回主线",
+                        icon = HugeIcons.ArrowTurnBackward,
+                        index = 1,
+                        count = 2,
+                        onClick = onWriteBack,
+                    )
+                }
+            }
+            Spacer(Modifier.height(MenuDefaults.GroupSpacing))
+            DropdownMenuGroup(shapes = MenuDefaults.groupShape(index = 2, count = 3)) {
                 MenuItem(
                     text = stringResource(R.string.delete),
                     icon = HugeIcons.Delete01,

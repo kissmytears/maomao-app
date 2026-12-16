@@ -246,7 +246,9 @@ fun ChatDrawerContent(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                FolderBar(
+                // 小猫屋：不要对话分类，主线/支线代替
+                Spacer(Modifier.weight(1f))
+                if (false) FolderBar(
                     folders = folders,
                     selectedFolderId = selectedFolderId,
                     onSelect = { drawerVm.selectFolder(it) },

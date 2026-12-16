@@ -332,12 +332,38 @@ private fun ConversationItem(
                 .padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // 小猫屋：主线 / 支线 标记
+            val threadContext = androidx.compose.ui.platform.LocalContext.current
+            val isSide = remember(conversation.id) {
+                me.rerere.rikkahub.data.thread.ThreadLinks.isSide(threadContext, conversation.id)
+            }
+            Text(
+                text = if (isSide) "支线" else "主线",
+                style = MaterialTheme.typography.labelSmall,
+                color = if (isSide) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .padding(end = 6.dp)
+                    .background(
+                        color = if (isSide) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.primaryContainer,
+                        shape = RoundedCornerShape(6.dp),
+                    )
+                    .padding(horizontal = 5.dp, vertical = 1.dp),
+            )
             Text(
                 text = conversation.title.ifBlank { stringResource(id = R.string.chat_page_new_message) },
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
             )
             Spacer(Modifier.weight(1f))
+            if (conversation.messageCount > 0) {
+                Text(
+                    text = "${conversation.messageCount}条",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 6.dp),
+                )
+            }
 
             // 置顶图标
             AnimatedVisibility(conversation.isPinned) {

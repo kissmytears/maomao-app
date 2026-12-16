@@ -670,6 +670,7 @@ class ConversationRepository(
             messageNodes = emptyList(),
             folderId = entity.folderId.ifEmpty { null }?.let { Uuid.parse(it) },
             preview = entity.preview,
+            messageCount = entity.messageCount,
         )
     }
 
@@ -762,6 +763,7 @@ data class LightConversationEntity(
     val updateAt: Long,
     val folderId: String = "",
     val preview: String = "",
+    val messageCount: Int = 0,
 )
 
 data class ConversationPageResult(

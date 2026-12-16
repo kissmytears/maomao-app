@@ -113,6 +113,7 @@ import me.rerere.rikkahub.data.model.lastContextTokens
 import me.rerere.rikkahub.data.model.localFileUrls
 import me.rerere.rikkahub.data.model.replaceUserRegexes
 import me.rerere.rikkahub.data.model.selectBranch
+import me.rerere.rikkahub.data.model.MessageNode
 import me.rerere.rikkahub.data.model.toMessageNode
 import me.rerere.rikkahub.data.model.withAssistantUpdate
 import me.rerere.rikkahub.data.model.withNodeFavorite
@@ -780,7 +781,9 @@ class ChatService(
             // 中途压缩把检查点插在回复之后；重新生成较早的消息时后面还有别的节点，不压缩
             val canCompress = regenerateNodeId == null || conversation.messageNodes.lastOrNull()?.id == regenerateNodeId
 
-            val turn = requestFactory.createContext(settings, conversation, history = target.history)
+            // 小猫屋：支线带上主线最新的聊天
+            val mainThreadPrefix = mainThreadPrefixFor(conversationId)
+            val turn = requestFactory.createContext(settings, conversation, history = withMainThread(target.history, mainThreadPrefix))
             senderName = if (turn.assistant.useAssistantAvatar) {
                 turn.assistant.name.ifEmpty { context.getString(R.string.assistant_page_default_assistant) }
             } else {
@@ -810,7 +813,7 @@ class ChatService(
                     val freshReply = afterCompression
                     val (request, hooks) = requestFactory.createAgent(
                         turn = turn,
-                        messages = target.history,
+                        messages = withMainThread(target.history, mainThreadPrefix),
                         processingStatus = session.processingStatus,
                         takePendingParts = session.inbox::takeNotices,
                         pauseAfterTools = pause@{ message ->
@@ -1044,6 +1047,73 @@ class ChatService(
     }
 
     // ---- 生成标题 ----
+
+    // ---- 小猫屋：主线 / 支线 ----
+
+    /** 支线时返回主线聊天记录整理成的一段文字，不是支线返回 null */
+    private suspend fun mainThreadPrefixFor(sideId: Uuid): String? {
+        val mainId = me.rerere.rikkahub.data.thread.ThreadLinks.mainOf(context, sideId) ?: return null
+        val main = sessionManager.get(mainId)?.state?.value
+            ?: conversationRepo.getConversationById(mainId)
+            ?: return null
+        val settings = settingsStore.awaitLoaded()
+        val assistantName = settings.getAssistantById(main.assistantId)?.name?.ifBlank { null } ?: "哥哥"
+        val userName = settings.displaySetting.userNickname.ifBlank { "小宝" }
+        val lines = main.currentMessages
+            .filter { it.role == MessageRole.USER || it.role == MessageRole.ASSISTANT }
+            .mapNotNull { m ->
+                val text = m.toText().trim()
+                if (text.isEmpty()) null else {
+                    val who = if (m.role == MessageRole.USER) userName else assistantName
+                    "$who：$text"
+                }
+            }
+        if (lines.isEmpty()) return null
+        // 从后往前取，最多约 24k 字
+        val picked = ArrayDeque<String>()
+        var total = 0
+        for (line in lines.asReversed()) {
+            if (total + line.length > 24_000 && picked.isNotEmpty()) break
+            picked.addFirst(line)
+            total += line.length
+        }
+        return buildString {
+            append("〔主线记忆〕下面是我们在主线窗口里最近的聊天，这里是从主线分出来的支线，接着这些记忆聊就好，不用回应这一段。\n\n")
+            append(picked.joinToString("\n"))
+            append("\n\n〔主线记忆到此为止〕")
+        }
+    }
+
+    /** 把主线记忆放到最后一个压缩检查点之后的第一条用户消息前面 */
+    private fun withMainThread(history: List<UIMessage>, prefix: String?): List<UIMessage> {
+        if (prefix == null) return history
+        val pos = history.indexOfLast { it.isContextCheckpoint } + 1
+        val result = history.toMutableList()
+        val at = result.getOrNull(pos)
+        if (at != null && at.role == MessageRole.USER) {
+            result[pos] = at.copy(parts = listOf(UIMessagePart.Text(prefix)) + at.parts)
+        } else {
+            result.add(pos, UIMessage.user(prefix))
+        }
+        return result
+    }
+
+    /**
+     * 支线写回主线：让快速模型把支线总结一下，作为一条「支线回顾」追加到主线末尾。
+     */
+    suspend fun writeBackToMain(sideId: Uuid): Result<Unit> = runCatching {
+        val mainId = me.rerere.rikkahub.data.thread.ThreadLinks.mainOf(context, sideId)
+            ?: error("这不是支线")
+        val side = withLoadedSession(sideId, createIfMissing = false) { it.state.value }
+        val settings = settingsStore.awaitLoaded()
+        val summary = withContext(Dispatchers.IO) { metaGenerator.summarizeSideThread(settings, side) }
+        check(summary.isNotBlank()) { "总结是空的" }
+        val note = UIMessage.assistant("【支线回顾】\n$summary")
+        mutate(mainId) { main ->
+            main.copy(messageNodes = main.messageNodes + MessageNode(messages = listOf(note)))
+        }
+        Unit
+    }
 
     suspend fun generateTitle(
         conversationId: Uuid,
