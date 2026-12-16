@@ -160,6 +160,13 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null, as
         }
     }
 
+    // 小猫屋：聊天页按返回回桌面。正常情况下聊天页压在桌面上，返回由 NavDisplay 出栈回到桌面；
+    // 万一聊天页成了栈底（旧版本恢复出来的栈），这里兜底回桌面，不直接退出 App。
+    // 侧栏开着时上面/下面关侧栏的 BackHandler 优先。
+    BackHandler(enabled = !imMode && !drawerState.isOpen && navController.isChatAtRoot) {
+        navController.navigateToDesktop()
+    }
+
     // Clear input focus so popup transitions cannot reopen the keyboard.
     LaunchedEffect(drawerState.isOpen) {
         if (drawerState.isOpen) {

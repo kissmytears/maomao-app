@@ -210,11 +210,11 @@ class ChatVM(
     private fun flushDraft() {
         if (!draftRestored.isCompleted) return
         val draft = inputState.toDraft()
-        // 没落库的新会话只有“启动时打开上次的会话”才回得去；IM 模式启动进首页，列表里也没有它
+        // 没落库的新会话只有经桌面上的「聊天」（打开上次的会话）才回得去；IM 模式进会话列表，列表里没有它
+        // 小猫屋：从聊天页返回桌面再点「聊天」会接着这个会话，所以不再要求关掉「启动时新建会话」
         val reachable = chatService.isConversationPersisted(_conversationId) ||
             (
                 !context.readBooleanPreference(IM_MODE_PREFERENCE, false) &&
-                    !context.readBooleanPreference("create_new_conversation_on_start", true) &&
                     context.readStringPreference("lastConversationId") == _conversationId.toString()
                 )
         appScope.launch {

@@ -92,6 +92,7 @@ import me.rerere.rikkahub.ui.components.ui.UpdateCard
 import androidx.compose.ui.draw.clip
 import me.rerere.rikkahub.ui.context.LocalToaster
 import me.rerere.rikkahub.ui.context.Navigator
+import me.rerere.rikkahub.ui.pages.desktop.DesktopIcons
 import me.rerere.ui.toast.ToastType
 import me.rerere.rikkahub.ui.hooks.EditStateContent
 import me.rerere.rikkahub.ui.hooks.readBooleanPreference
@@ -337,6 +338,21 @@ fun ChatDrawerContent(
                     .fillMaxWidth()
                     .padding(horizontal = 8.dp)
             ) {
+                // 小猫屋：左下角的小房子，点了回桌面（40dp 圆钮，20dp 图标，和右边两个同款）
+                DrawerAction(
+                    icon = {
+                        Icon(DesktopIcons.House, contentDescription = "回桌面")
+                    },
+                    label = {
+                        Text("回桌面")
+                    },
+                    onClick = {
+                        navController.navigateToDesktop()
+                    },
+                )
+
+                Spacer(Modifier.weight(1f))
+
                 DrawerAction(
                     icon = {
                         Icon(

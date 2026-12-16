@@ -82,7 +82,6 @@ import me.rerere.rikkahub.ui.context.LocalTTSState
 import me.rerere.rikkahub.ui.context.LocalToaster
 import me.rerere.rikkahub.ui.context.Navigator
 import me.rerere.rikkahub.ui.hooks.readBooleanPreference
-import me.rerere.rikkahub.ui.hooks.readStringPreference
 import me.rerere.rikkahub.ui.hooks.rememberCustomAsrState
 import me.rerere.rikkahub.ui.hooks.rememberCustomTtsState
 import me.rerere.rikkahub.ui.pages.assistant.AssistantPage
@@ -98,6 +97,7 @@ import me.rerere.rikkahub.ui.pages.assistant.detail.AssistantRequestPage
 import me.rerere.rikkahub.ui.pages.backup.BackupPage
 import me.rerere.rikkahub.ui.pages.chat.ChatPage
 import me.rerere.rikkahub.ui.pages.debug.DebugPage
+import me.rerere.rikkahub.ui.pages.desktop.DesktopPage
 import me.rerere.rikkahub.ui.pages.extensions.ExtensionsPage
 import me.rerere.rikkahub.ui.pages.extensions.PromptPage
 import me.rerere.rikkahub.ui.pages.extensions.QuickMessagesPage
@@ -266,14 +266,10 @@ class RouteActivity : ComponentActivity() {
             else -> mediaCreationDestination(intent)
                 ?: intent.getStringExtra(EXTRA_CONVERSATION_ID)?.let { conversationId ->
                     val chat = Screen.Chat(conversationId)
-                    val navigator = Navigator(backStack)
-                    // IM 模式下聊天页要紧挨着栈底的 Home，宽屏才能并排显示
-                    if (navigator.isImMode) {
-                        if (navigator.currentChat?.id != conversationId) navigator.navigateToChat(chat)
-                        null
-                    } else {
-                        chat
-                    }
+                    val navigator = Navigator(backStack) { readBooleanPreference(IM_MODE_PREFERENCE, false) }
+                    // 小猫屋：栈底是桌面，聊天页压在桌面（IM 模式是桌面上的 Home）上面，返回时回桌面
+                    if (navigator.currentChat?.id != conversationId) navigator.navigateToChat(chat)
+                    null
                 }
         }
         if (destination != null && backStack.lastOrNull() != destination) {
@@ -316,24 +312,10 @@ class RouteActivity : ComponentActivity() {
         }
         val migrationState by DatabaseMigrationTracker.state.collectAsStateWithLifecycle()
 
-        // IM 模式开关放在 SharedPreferences 里：启动时 Settings 可能还没读完，栈底要同步决定
-        val startScreen = if (readBooleanPreference(IM_MODE_PREFERENCE, false)) {
-            Screen.Home
-        } else {
-            Screen.Chat(
-                id = if (readBooleanPreference("create_new_conversation_on_start", true)) {
-                    Uuid.random().toString()
-                } else {
-                    readStringPreference(
-                        "lastConversationId",
-                        Uuid.random().toString()
-                    ) ?: Uuid.random().toString()
-                }
-            )
-        }
-
-        val backStack = rememberNavBackStack(startScreen)
-        val imMode by remember(backStack) { derivedStateOf { backStack.firstOrNull() == Screen.Home } }
+        // 小猫屋：打开 App 先到桌面。经典模式和 IM 模式都以桌面为栈底，
+        // 进哪个对话（新开还是接着上次）等点了桌面上的「聊天」再按设置决定
+        val backStack = rememberNavBackStack(Screen.Desktop)
+        val imMode by remember(backStack) { derivedStateOf { backStack.any { it == Screen.Home } } }
         // IM 模式宽屏时首页和聊天页并排；返回键先关掉右侧的会话，和手机上从聊天页返回首页一致
         val listDetailStrategy = rememberListDetailSceneStrategy<NavKey>(
             backNavigationBehavior = BackNavigationBehavior.PopLatest,
@@ -348,7 +330,7 @@ class RouteActivity : ComponentActivity() {
 
         SharedTransitionLayout {
             CompositionLocalProvider(
-                LocalNavController provides Navigator(backStack),
+                LocalNavController provides Navigator(backStack) { readBooleanPreference(IM_MODE_PREFERENCE, false) },
                 LocalSharedTransitionScope provides this,
                 LocalSettings provides settings,
                 LocalToaster provides toastState,
@@ -388,8 +370,12 @@ class RouteActivity : ComponentActivity() {
                                 slideOutHorizontally { it }
                         },
                         entryProvider = entryProvider {
+                            entry<Screen.Desktop> {
+                                DesktopPage()
+                            }
+
                             entry<Screen.Chat>(
-                                // 经典模式下聊天页是栈底，切换会话用淡入淡出；
+                                // 经典模式下聊天页压在桌面上，切换会话用淡入淡出；
                                 // IM 模式下它是从 Home 推进来的二级页面，宽屏时作为 Home 右侧的详情栏
                                 metadata = if (imMode) {
                                     ListDetailSceneStrategy.detailPane()
@@ -732,7 +718,11 @@ class RouteActivity : ComponentActivity() {
 const val IM_MODE_PREFERENCE = "im_mode"
 
 sealed interface Screen : NavKey {
-    /** IM 模式的首页（会话 / 助手 tab），只在 IM 模式下作为栈底出现 */
+    /** 小猫屋：桌面，打开 App 的第一页，也是所有页面的栈底；在桌面再返回才退出 App */
+    @Serializable
+    data object Desktop : Screen
+
+    /** IM 模式的首页（会话 / 助手 tab），只在 IM 模式下出现，紧挨在桌面上面 */
     @Serializable
     data object Home : Screen
 
