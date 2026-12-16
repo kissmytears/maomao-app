@@ -75,6 +75,7 @@ import me.rerere.hugeicons.stroke.Tick01
 import me.rerere.hugeicons.stroke.TransactionHistory
 import me.rerere.rikkahub.BuildConfig
 import me.rerere.rikkahub.R
+import me.rerere.rikkahub.data.datastore.findModelById
 import me.rerere.rikkahub.Screen
 import me.rerere.rikkahub.data.datastore.ConversationSortOrder
 import me.rerere.rikkahub.data.datastore.Settings
@@ -235,6 +236,8 @@ fun ChatDrawerContent(
 
             // 小猫屋：不要 聊天历史 / 媒体创作 / AI翻译 三个固定入口
             // DrawerActions(navController = navController)
+
+            CurrentWindowCard(current = current, settings = settings)
 
             Row(
                 modifier = Modifier
@@ -993,6 +996,89 @@ private fun AssistantItem(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+            }
+        }
+    }
+}
+
+/**
+ * 小猫屋：会话列表上方的「当前窗口」卡片：上下文占用、条数、累计用量。
+ */
+@Composable
+private fun CurrentWindowCard(
+    current: Conversation,
+    settings: me.rerere.rikkahub.data.datastore.Settings,
+) {
+    val stats = remember(current, settings.providers) {
+        val messages = runCatching { current.currentMessages }.getOrDefault(emptyList())
+        val last = messages.lastOrNull { it.lastRequestUsage() != null }
+        val lastUsage = last?.lastRequestUsage()
+        val contextTokens = lastUsage?.let { it.promptTokens + it.completionTokens } ?: 0
+        val contextLength = last?.let {
+            settings.findModelById(it.modelId)?.contextLength?.takeIf { len -> len > 0 }
+        }
+        var input = 0L
+        var output = 0L
+        messages.forEach { m ->
+            m.usage?.let { u ->
+                input += u.promptTokens
+                output += u.completionTokens
+            }
+        }
+        listOf(messages.size.toLong(), contextTokens.toLong(), (contextLength ?: 0).toLong(), input, output)
+    }
+    val (count, ctx, ctxLen, input, output) = stats
+    fun k(n: Long): String = when {
+        n >= 1_000_000 -> String.format(java.util.Locale.US, "%.1fM", n / 1_000_000.0)
+        n >= 1_000 -> String.format(java.util.Locale.US, "%.1fk", n / 1_000.0)
+        else -> n.toString()
+    }
+
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 4.dp),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = "当前窗口",
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text = "$count 条",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (count == 0L) {
+                Text(
+                    text = "还没开始聊",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                Text(
+                    text = if (ctxLen > 0) "上下文 ${k(ctx)} / ${k(ctxLen)}" else "上下文 ${k(ctx)}",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                if (ctxLen > 0) {
+                    androidx.compose.material3.LinearProgressIndicator(
+                        progress = { (ctx.toFloat() / ctxLen).coerceIn(0f, 1f) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                Text(
+                    text = "累计 输入 ${k(input)} · 输出 ${k(output)}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }
