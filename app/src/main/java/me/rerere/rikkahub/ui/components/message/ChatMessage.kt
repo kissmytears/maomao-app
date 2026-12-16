@@ -273,7 +273,7 @@ fun ChatMessage(
                     assistant = assistant,
                     onEntryForgotten = onRecallEntryForgotten,
                 )
-                ChatMessageNerdLine(message = message)
+                // 小猫屋：上下文/缓存/用量藏进长按弹窗
             }
         }
 
