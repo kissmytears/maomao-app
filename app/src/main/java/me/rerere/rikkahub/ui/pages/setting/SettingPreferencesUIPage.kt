@@ -177,6 +177,7 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
                                 text = when (style) {
                                     InputBarStyle.OFFICIAL -> stringResource(R.string.setting_display_page_input_bar_style_official)
                                     InputBarStyle.COMPACT -> stringResource(R.string.setting_display_page_input_bar_style_compact)
+                                    InputBarStyle.VIRGO -> "胶囊"
                                 },
                                 selected = selected,
                             )

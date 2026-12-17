@@ -1,6 +1,9 @@
 package me.rerere.rikkahub.ui.components.message
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -33,6 +36,38 @@ import me.rerere.rikkahub.ui.hooks.rememberAvatarShape
 /** 小猫屋：对话设置里的头像大小，限制在合理范围内 */
 internal val DisplaySetting.chatAvatarSizeDp: Dp
     get() = chatAvatarSize.coerceIn(20, 64).dp
+
+/** 小猫屋：头像「每一句」时，每个气泡旁边画头像用的槽 */
+internal class BubbleAvatarSlot(
+    val inset: Dp,
+    val isUser: Boolean,
+    val content: @Composable () -> Unit,
+)
+
+internal val LocalBubbleAvatar = staticCompositionLocalOf<BubbleAvatarSlot?> { null }
+
+/**
+ * 小猫屋：把头像画在气泡外侧（外层已经缩进了一个头像位），不占气泡自己的宽度。
+ * 没有槽时原样画气泡。
+ */
+@Composable
+internal fun WithBubbleAvatar(bubble: @Composable () -> Unit) {
+    val slot = LocalBubbleAvatar.current
+    if (slot == null) {
+        bubble()
+        return
+    }
+    Box {
+        bubble()
+        Box(
+            modifier = Modifier
+                .align(if (slot.isUser) Alignment.TopEnd else Alignment.TopStart)
+                .offset(x = if (slot.isUser) slot.inset else -slot.inset)
+        ) {
+            slot.content()
+        }
+    }
+}
 
 /** 小猫屋：头像在气泡旁边（而不是上面一行） */
 internal val DisplaySetting.isSideAvatar: Boolean

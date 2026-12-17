@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -30,6 +31,7 @@ import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import me.rerere.rikkahub.data.datastore.BubbleShape
+import me.rerere.rikkahub.data.datastore.ChatAvatarAnchor
 import me.rerere.rikkahub.data.datastore.ChatAvatarPosition
 import me.rerere.rikkahub.data.datastore.MessageTimePosition
 import me.rerere.rikkahub.data.datastore.effectiveMessageTimePosition
@@ -142,6 +144,9 @@ fun ChatMessage(
     onRecallEntryForgotten: (String) -> Unit = {},
     /** 小猫屋：点压缩分界线打开这次压缩的存档详情；null 时分界线照旧折叠展开 */
     onOpenCheckpoint: (() -> Unit)? = null,
+    /** 小猫屋：上一条 / 下一条是不是同一个人发的（头像「句首 / 句尾」用） */
+    sameRoleBefore: Boolean = false,
+    sameRoleAfter: Boolean = false,
 ) {
     val message = node.messages[node.selectIndex]
     if (message.isContextCheckpoint) {
@@ -190,6 +195,19 @@ fun ChatMessage(
         if (it == MessageTimePosition.INSIDE && !hasBubble) MessageTimePosition.BELOW else it
     }
     val timeText = remember(message.createdAt) { message.createdAt.toJavaLocalDateTime().toMessageTimeString() }
+    // 小猫屋：头像跟哪一句。句首只画一组的第一条、句尾只画最后一条（其余留空位对齐）；
+    // 每一句且有气泡时，头像画到每个气泡旁边
+    val avatarAnchor = settings.chatAvatarAnchor
+    val perBubbleAvatar = showSideAvatar && avatarAnchor == ChatAvatarAnchor.EVERY && hasBubble
+    val drawSideAvatar = when (avatarAnchor) {
+        ChatAvatarAnchor.TOP, ChatAvatarAnchor.EVERY -> true
+        ChatAvatarAnchor.FIRST -> !sameRoleBefore
+        ChatAvatarAnchor.LAST -> !sameRoleAfter
+    }
+    val sideAvatarAlignment = if (
+        avatarAnchor == ChatAvatarAnchor.LAST ||
+        (settings.chatAvatarPosition == ChatAvatarPosition.SIDE_BOTTOM && avatarAnchor == ChatAvatarAnchor.TOP)
+    ) Alignment.Bottom else Alignment.Top
     val userNickname = assistant?.userRemark?.takeIf { it.isNotBlank() } ?: settings.userNickname
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -267,14 +285,43 @@ fun ChatMessage(
           }
         }
         }
-        if (showSideAvatar) {
+        if (perBubbleAvatar) {
+            // 小猫屋：每一句——整条往里缩一个头像位，每个气泡自己把头像画在缩进的空位里
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(insetModifier),
+                contentAlignment = if (isUser) Alignment.TopEnd else Alignment.TopStart,
+            ) {
+                CompositionLocalProvider(
+                    LocalBubbleAvatar provides BubbleAvatarSlot(
+                        inset = sideInset,
+                        isUser = isUser,
+                        content = {
+                            ChatMessageSideAvatar(
+                                message = message,
+                                loading = loading,
+                                model = model,
+                                assistant = assistant,
+                                userAvatar = settings.userAvatar,
+                                userNickname = userNickname,
+                            )
+                        },
+                    )
+                ) {
+                    messageBody()
+                }
+            }
+        } else if (showSideAvatar) {
             // 小猫屋：头像摆在气泡旁边，按设置和气泡顶部或底部对齐
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = if (isUser) Arrangement.spacedBy(8.dp, Alignment.End) else Arrangement.spacedBy(8.dp),
-                verticalAlignment = if (settings.chatAvatarPosition == ChatAvatarPosition.SIDE_BOTTOM) Alignment.Bottom else Alignment.Top,
+                verticalAlignment = sideAvatarAlignment,
             ) {
-                if (!isUser) {
+                if (!isUser && !drawSideAvatar) {
+                    Spacer(Modifier.size(settings.chatAvatarSizeDp))
+                } else if (!isUser) {
                     ChatMessageSideAvatar(
                         message = message,
                         loading = loading,
@@ -290,7 +337,9 @@ fun ChatMessage(
                 ) {
                     messageBody()
                 }
-                if (isUser) {
+                if (isUser && !drawSideAvatar) {
+                    Spacer(Modifier.size(settings.chatAvatarSizeDp))
+                } else if (isUser) {
                     ChatMessageSideAvatar(
                         message = message,
                         loading = loading,
@@ -567,6 +616,7 @@ private fun MessagePartsBlock(
                         val streamingText = loading && block.index == parts.lastIndex
                         val textContent = @Composable {
                             if (role == MessageRole.USER) {
+                                WithBubbleAvatar {
                                 ChatMessageBubble(
                                     role = role,
                                     text = part.text,
@@ -587,6 +637,7 @@ private fun MessagePartsBlock(
                                         onClickCitation = handleClickCitation
                                     )
                                 }
+                                }
                             } else {
                                 if (settings.displaySetting.showAssistantBubble) {
                                     val content = part.text.replaceRegexes(
@@ -606,6 +657,7 @@ private fun MessagePartsBlock(
                                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                         paragraphs.fastForEachIndexed { index, paragraph ->
                                             key(index) {
+                                                WithBubbleAvatar {
                                                 ChatMessageBubble(
                                                     role = role,
                                                     text = paragraph,
@@ -620,6 +672,7 @@ private fun MessagePartsBlock(
                                                         streaming = streamingText && index == paragraphs.lastIndex,
                                                         onClickCitation = handleClickCitation,
                                                     )
+                                                }
                                                 }
                                             }
                                         }

@@ -384,8 +384,13 @@ private fun ChatListNormal(
                         selectedKeys = selectedItems,
                         enabled = selectionState.selecting,
                     ) {
+                        val nodeRole = node.currentMessage.role
                         ChatMessage(
                             node = node,
+                            sameRoleBefore = conversation.messageNodes.getOrNull(index - 1)?.currentMessage
+                                ?.let { it.role == nodeRole && !it.isContextCheckpoint } == true,
+                            sameRoleAfter = conversation.messageNodes.getOrNull(index + 1)?.currentMessage
+                                ?.let { it.role == nodeRole && !it.isContextCheckpoint } == true,
                             model = node.currentMessage.modelId?.let(modelById::get)
                                 ?: node.currentMessage.snapshotModel(),
                             assistant = assistant,

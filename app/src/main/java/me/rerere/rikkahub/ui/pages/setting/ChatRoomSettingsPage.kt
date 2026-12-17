@@ -37,7 +37,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.data.datastore.BubbleShape
+import me.rerere.rikkahub.data.datastore.ChatAvatarAnchor
 import me.rerere.rikkahub.data.datastore.ChatAvatarPosition
+import me.rerere.rikkahub.data.datastore.InputBarStyle
 import me.rerere.rikkahub.data.datastore.ChatAvatarShape
 import me.rerere.rikkahub.data.datastore.ChatTopBarStyle
 import me.rerere.rikkahub.data.datastore.DisplaySetting
@@ -89,6 +91,7 @@ fun ChatRoomSettingsPage(assistantId: String, vm: SettingVM = koinViewModel()) {
     // 输入框用本地状态，免得每打一个字都等设置写回来、光标乱跳
     var assistantRemark by remember(assistant.id) { mutableStateOf(assistant.assistantRemark) }
     var userRemark by remember(assistant.id) { mutableStateOf(assistant.userRemark) }
+    var userNickname by remember { mutableStateOf(settings.displaySetting.userNickname) }
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
@@ -121,7 +124,7 @@ fun ChatRoomSettingsPage(assistantId: String, vm: SettingVM = koinViewModel()) {
                 CardGroup(title = { Text("顶栏") }) {
                     formItem(
                         headlineContent = { Text("顶栏样式") },
-                        supportingContent = { Text("靠左：头像和名字挨着左边的按钮；居中：头像在正中间，名字在下面") },
+                        supportingContent = { Text("靠左：头像和名字挨着左边的按钮；居中：头像在正中间；奶白：整条奶白底；胶囊：头像和 ⋯ 一颗胶囊，旁边是对话标题") },
                     ) {
                         ConnectedChoiceButtons(
                             options = ChatTopBarStyle.entries,
@@ -132,6 +135,33 @@ fun ChatRoomSettingsPage(assistantId: String, vm: SettingVM = koinViewModel()) {
                                 text = when (style) {
                                     ChatTopBarStyle.START -> "靠左"
                                     ChatTopBarStyle.CENTER -> "居中"
+                                    ChatTopBarStyle.CREAM -> "奶白"
+                                    ChatTopBarStyle.VIRGO -> "胶囊"
+                                },
+                                selected = selected,
+                            )
+                        }
+                    }
+                }
+            }
+
+            // 输入框
+            item {
+                CardGroup(title = { Text("输入框") }) {
+                    formItem(
+                        headlineContent = { Text("输入框样式") },
+                        supportingContent = { Text("官方：原来的输入框加下面一排按钮；长条：一行；胶囊：左边 +，右边圆形麦克风") },
+                    ) {
+                        ConnectedChoiceButtons(
+                            options = InputBarStyle.entries,
+                            selected = displaySetting.inputBarStyle,
+                            onSelect = { updateDisplaySetting(displaySetting.copy(inputBarStyle = it)) },
+                        ) { style, selected ->
+                            ConnectedChoiceLabel(
+                                text = when (style) {
+                                    InputBarStyle.OFFICIAL -> "官方"
+                                    InputBarStyle.COMPACT -> "长条"
+                                    InputBarStyle.VIRGO -> "胶囊"
                                 },
                                 selected = selected,
                             )
@@ -179,23 +209,73 @@ fun ChatRoomSettingsPage(assistantId: String, vm: SettingVM = koinViewModel()) {
                         }
                     }
                     formItem(
+                        headlineContent = { Text("我的头像") },
+                        supportingContent = { Text("点头像换图片或表情；聊天里我的消息旁边显示这个") },
+                        trailingContent = {
+                            UIAvatar(
+                                name = displaySetting.userNickname,
+                                value = displaySetting.userAvatar,
+                                onUpdate = { avatar -> updateDisplaySetting(displaySetting.copy(userAvatar = avatar)) },
+                                modifier = Modifier.size(48.dp),
+                            )
+                        },
+                    ) {
+                        OutlinedTextField(
+                            value = userNickname,
+                            onValueChange = { value ->
+                                userNickname = value
+                                updateDisplaySetting(displaySetting.copy(userNickname = value))
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            placeholder = { Text("我的昵称") },
+                        )
+                    }
+                    formItem(
                         headlineContent = { Text("头像位置") },
-                        supportingContent = { Text("上方：头像和名字在气泡上面一行（原来的样子）；顶对齐 / 底对齐：头像摆在气泡旁边") },
+                        supportingContent = { Text("上方：头像和名字在气泡上面一行（原来的样子）；旁边：头像摆在气泡旁边") },
                     ) {
                         ConnectedChoiceButtons(
-                            options = ChatAvatarPosition.entries,
-                            selected = displaySetting.chatAvatarPosition,
+                            options = listOf(ChatAvatarPosition.HEADER, ChatAvatarPosition.SIDE_TOP, ChatAvatarPosition.HIDDEN),
+                            selected = if (displaySetting.chatAvatarPosition == ChatAvatarPosition.SIDE_BOTTOM) {
+                                ChatAvatarPosition.SIDE_TOP
+                            } else {
+                                displaySetting.chatAvatarPosition
+                            },
                             onSelect = { updateDisplaySetting(displaySetting.copy(chatAvatarPosition = it)) },
                         ) { position, selected ->
                             ConnectedChoiceLabel(
                                 text = when (position) {
                                     ChatAvatarPosition.HEADER -> "上方"
-                                    ChatAvatarPosition.SIDE_TOP -> "顶对齐"
-                                    ChatAvatarPosition.SIDE_BOTTOM -> "底对齐"
+                                    ChatAvatarPosition.SIDE_TOP, ChatAvatarPosition.SIDE_BOTTOM -> "旁边"
                                     ChatAvatarPosition.HIDDEN -> "隐藏"
                                 },
                                 selected = selected,
                             )
+                        }
+                    }
+                    if (displaySetting.chatAvatarPosition == ChatAvatarPosition.SIDE_TOP ||
+                        displaySetting.chatAvatarPosition == ChatAvatarPosition.SIDE_BOTTOM
+                    ) {
+                        formItem(
+                            headlineContent = { Text("头像跟哪一句") },
+                            supportingContent = { Text("靠上：每条消息顶部；句首：连着的几条只在第一条；句尾：只在最后一条、底部对齐；每一句：每个气泡旁边都有") },
+                        ) {
+                            ConnectedChoiceButtons(
+                                options = ChatAvatarAnchor.entries,
+                                selected = displaySetting.chatAvatarAnchor,
+                                onSelect = { updateDisplaySetting(displaySetting.copy(chatAvatarAnchor = it)) },
+                            ) { anchor, selected ->
+                                ConnectedChoiceLabel(
+                                    text = when (anchor) {
+                                        ChatAvatarAnchor.TOP -> "靠上"
+                                        ChatAvatarAnchor.FIRST -> "句首"
+                                        ChatAvatarAnchor.LAST -> "句尾"
+                                        ChatAvatarAnchor.EVERY -> "每一句"
+                                    },
+                                    selected = selected,
+                                )
+                            }
                         }
                     }
                     switchItem(
@@ -510,7 +590,10 @@ private fun PreviewMessage(
         if (side) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = if (position == ChatAvatarPosition.SIDE_BOTTOM) Alignment.Bottom else Alignment.Top,
+                verticalAlignment = if (
+                    displaySetting.chatAvatarAnchor == ChatAvatarAnchor.LAST ||
+                    (position == ChatAvatarPosition.SIDE_BOTTOM && displaySetting.chatAvatarAnchor == ChatAvatarAnchor.TOP)
+                ) Alignment.Bottom else Alignment.Top,
             ) {
                 if (!isUser) avatar(avatarSize, avatarShape)
                 body()

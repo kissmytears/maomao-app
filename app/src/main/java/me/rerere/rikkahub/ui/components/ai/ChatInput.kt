@@ -96,6 +96,8 @@ import me.rerere.hugeicons.stroke.ArrowUp02
 import me.rerere.hugeicons.stroke.Cancel01
 import me.rerere.hugeicons.stroke.ComputerTerminal01
 import me.rerere.hugeicons.stroke.Fullscreen
+import me.rerere.hugeicons.stroke.Mic01
+import me.rerere.hugeicons.stroke.Stop
 import me.rerere.hugeicons.stroke.Zap
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.data.datastore.Settings
@@ -158,7 +160,7 @@ fun ChatInput(
     val focusManager = LocalFocusManager.current
 
     val themeShape = MaterialTheme.shapes.largeIncreased
-    val containerShape = if (settings.displaySetting.inputBarStyle == InputBarStyle.COMPACT) RoundedCornerShape(28.dp) else RoundedCornerShape(
+    val containerShape = if (settings.displaySetting.inputBarStyle != InputBarStyle.OFFICIAL) RoundedCornerShape(28.dp) else RoundedCornerShape(
         topStart = themeShape.topStart,
         topEnd = themeShape.topEnd,
         bottomEnd = themeShape.bottomEnd,
@@ -234,6 +236,7 @@ fun ChatInput(
     }
 
     val compactBar = settings.displaySetting.inputBarStyle == InputBarStyle.COMPACT
+    val virgoBar = settings.displaySetting.inputBarStyle == InputBarStyle.VIRGO
 
     // 底部渐变遮罩：从输入区顶部一直过渡到屏幕底部（键盘弹出时到键盘上沿），避免消息透到系统导航栏
     val scrimColor = MaterialTheme.colorScheme.background
@@ -297,7 +300,74 @@ fun ChatInput(
                         MediaFileInputRow(state = state)
                     }
 
-                    if (compactBar) {
+                    if (virgoBar) {
+                        // 小猫屋：胶囊输入框（Virgo 式）：左边 +，中间「说点什么」，右边圆形麦克风，有字时换成发送
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            ActionIconButton(onClick = onMoreClick) {
+                                Icon(
+                                    imageVector = HugeIcons.Add01,
+                                    contentDescription = stringResource(R.string.more_options)
+                                )
+                            }
+                            Box(modifier = Modifier.weight(1f)) {
+                                TextInputRow(
+                                    state = state,
+                                    assistant = assistant,
+                                    completionProviders = completionProviders,
+                                    onSendMessage = { sendMessage() },
+                                    placeholder = "说点什么",
+                                )
+                            }
+                            if (runningBackgroundTasks > 0) {
+                                BackgroundTasksButton(
+                                    running = runningBackgroundTasks,
+                                    onClick = onShowBackgroundTasks,
+                                )
+                            }
+                            if (loading || asrState.isRecording) {
+                                KeepScreenOn()
+                            }
+                            val showMic = asrState.isRecording ||
+                                (state.isEmpty() && !loading && !voiceState.isActive)
+                            if (showMic) {
+                                Surface(
+                                    onClick = {
+                                        if (asrState.isAvailable || asrState.isRecording) {
+                                            onAsrClick()
+                                        } else {
+                                            toaster.show("先在设置里配置语音识别")
+                                        }
+                                    },
+                                    shape = CircleShape,
+                                    color = if (asrState.isRecording) {
+                                        MaterialTheme.colorScheme.primaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.surfaceContainerHigh
+                                    },
+                                    modifier = Modifier.size(40.dp),
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            imageVector = if (asrState.isRecording) HugeIcons.Stop else HugeIcons.Mic01,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(20.dp),
+                                        )
+                                    }
+                                }
+                            } else {
+                                SendButton(
+                                    loading = loading,
+                                    empty = state.isEmpty(),
+                                    onClick = { sendMessage() },
+                                    onLongClick = { sendMessageWithoutAnswer() },
+                                )
+                            }
+                        }
+                    } else if (compactBar) {
                         // 小猫屋：长条输入框，加号、输入、语音、发送排成一行
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -538,6 +608,7 @@ private fun TextInputRow(
     assistant: Assistant,
     completionProviders: List<ChatCompletionProvider>,
     onSendMessage: () -> Unit,
+    placeholder: String? = null,
 ) {
     val settings = LocalSettings.current
     val filesManager: FilesManager = koinInject()
@@ -683,7 +754,7 @@ private fun TextInputRow(
                 },
             shape = MaterialTheme.shapes.largeIncreased,
             placeholder = {
-                Text(stringResource(R.string.chat_input_placeholder))
+                Text(placeholder ?: stringResource(R.string.chat_input_placeholder))
             },
             lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 5),
             keyboardOptions = KeyboardOptions(
