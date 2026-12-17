@@ -6,6 +6,10 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
+import androidx.compose.material3.Shapes
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.unit.dp
+import me.rerere.rikkahub.ui.theme.presets.WHITE_THEME_ID
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
@@ -76,6 +80,12 @@ fun RikkahubTheme(
         }
     }
     val extendColors = if (darkTheme) ExtendDarkColors else ExtendLightColors
+    // 小猫屋「白色」：卡片圆角 18、大卡 / 底部弹层 24，其余照默认
+    val shapes = if (!settings.dynamicColor && settings.themeId == WHITE_THEME_ID && !darkTheme) {
+        WhiteThemeShapes
+    } else {
+        null
+    }
 
     // 更新状态栏图标颜色
     val view = LocalView.current
@@ -106,12 +116,19 @@ fun RikkahubTheme(
     ) {
         MaterialExpressiveTheme(
             colorScheme = colorSchemeConverted,
+            shapes = shapes,
             typography = Typography,
             content = content,
             motionScheme = MotionScheme.expressive()
         )
     }
 }
+
+private val WhiteThemeShapes = Shapes(
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(18.dp),
+    extraLarge = RoundedCornerShape(24.dp),
+)
 
 val MaterialTheme.extendColors
     @Composable
