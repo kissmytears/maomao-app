@@ -153,7 +153,7 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = CustomColors.topBarColors.containerColor
     ) { innerPadding ->
-        val stampWhite = me.rerere.rikkahub.ui.theme.LocalWhiteTheme.current
+        val stampWhite = me.rerere.rikkahub.ui.theme.LocalStampHeader.current
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = innerPadding + PaddingValues(horizontal = 16.dp, vertical = 8.dp),
@@ -210,6 +210,12 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                         leadingContent = { CardGroupIcon(HugeIcons.PaintBoard, containerColor = containerColor, contentColor = contentColor) },
                         supportingContent = { Text(stringResource(R.string.setting_page_preferences_ui_desc)) },
                         headlineContent = { Text(stringResource(R.string.setting_page_preferences_ui)) },
+                    )
+                    item(
+                        onClick = { navController.navigate(Screen.ChatRoomSettings(assistantId = settings.assistantId.toString())) },
+                        leadingContent = { CardGroupIcon(HugeIcons.PaintBoard, containerColor = containerColor, contentColor = contentColor) },
+                        supportingContent = { Text("气泡、头像、顶栏和输入框长什么样") },
+                        headlineContent = { Text("聊天外观") },
                     )
                     item(
                         onClick = { navController.navigate(Screen.SettingPreferencesNetwork) },

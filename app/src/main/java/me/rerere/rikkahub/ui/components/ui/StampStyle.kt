@@ -34,6 +34,13 @@ import androidx.compose.ui.unit.sp
 import me.rerere.rikkahub.ui.pages.desktop.DesktopIcons
 import me.rerere.rikkahub.ui.theme.LocalWhiteTheme
 import me.rerere.rikkahub.ui.theme.WhiteTokens
+import me.rerere.rikkahub.ui.theme.CardMaterial
+import me.rerere.rikkahub.ui.theme.LocalCardMaterial
+import me.rerere.rikkahub.ui.theme.LocalDarkMode
+import me.rerere.rikkahub.ui.theme.LocalStampHeader
+import me.rerere.rikkahub.ui.theme.LocalStampTokens
+import me.rerere.rikkahub.ui.theme.PaperFonts
+import me.rerere.rikkahub.ui.theme.PaperTokens
 
 /**
  * 小猫屋「小猫邮票」样式的公共小件：浅灰说明、浅灰预览胶囊、黑色 ON 胶囊、邮票头。
@@ -67,7 +74,7 @@ fun PreviewPill(
         modifier = modifier
             .fillMaxWidth()
             .background(
-                color = if (white) WhiteTokens.Pill else MaterialTheme.colorScheme.surfaceContainerHigh,
+                color = if (white) LocalStampTokens.current.pill else MaterialTheme.colorScheme.surfaceContainerHigh,
                 shape = RoundedCornerShape(14.dp),
             )
             .padding(horizontal = 14.dp, vertical = 10.dp),
@@ -75,7 +82,7 @@ fun PreviewPill(
         Text(
             text = text,
             style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp, lineHeight = 18.sp),
-            color = if (white) WhiteTokens.Ink.copy(alpha = 0.75f) else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (white) LocalStampTokens.current.ink.copy(alpha = 0.75f) else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -125,25 +132,33 @@ fun StampHeader(
     subtitle: String? = null,
     icon: ImageVector = DesktopIcons.Cat,
 ) {
-    if (!LocalWhiteTheme.current) return
+    if (!LocalStampHeader.current) return
+    // 纸质（浅色）用票夹小样的纸色和墨色、冷色长阴影和艺术体；其余跟着当前配色
+    val paper = LocalCardMaterial.current == CardMaterial.PAPER && !LocalDarkMode.current
+    val ink = if (paper) PaperTokens.Ink else MaterialTheme.colorScheme.onSurface
+    val note = if (paper) PaperTokens.Ink2 else MaterialTheme.colorScheme.onSurfaceVariant
+    val hairline = if (paper) PaperTokens.Hairline2 else MaterialTheme.colorScheme.outlineVariant
+    val shadowSpot = if (paper) PaperTokens.BigShadowSpot else WhiteTokens.ShadowSpot
+    val shadowAmbient = if (paper) PaperTokens.ShadowAmbient else WhiteTokens.ShadowAmbient
+    val labelFont = if (paper) PaperFonts.Script else null
     val pageColor = MaterialTheme.colorScheme.background
-    val stampColor = MaterialTheme.colorScheme.surface
+    val stampColor = if (paper) PaperTokens.Paper else MaterialTheme.colorScheme.surface
     Box(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 4.dp)
             .shadow(
-                elevation = 6.dp,
+                elevation = if (paper) PaperTokens.BigShadowElevation else 6.dp,
                 shape = RectangleShape,
                 clip = false,
-                ambientColor = WhiteTokens.ShadowAmbient,
-                spotColor = WhiteTokens.ShadowSpot,
+                ambientColor = shadowAmbient,
+                spotColor = shadowSpot,
             )
             .background(stampColor)
             // 齿孔：沿四边挖一排小半圆，颜色和页面底色一样
             .stampPerforation(pageColor)
             .padding(10.dp)
-            .border(0.8.dp, WhiteTokens.Hairline)
+            .border(0.8.dp, hairline)
             .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
         Column(
@@ -153,20 +168,28 @@ fun StampHeader(
             Row(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = "No.%03d".format(page.no),
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, letterSpacing = 1.5.sp),
-                    color = WhiteTokens.Note,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontSize = if (paper) 14.sp else 10.sp,
+                        letterSpacing = if (paper) 0.5.sp else 1.5.sp,
+                        fontFamily = labelFont,
+                    ),
+                    color = note,
                 )
                 Spacer(Modifier.weight(1f))
                 Text(
                     text = page.label,
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, letterSpacing = 2.sp),
-                    color = WhiteTokens.Note,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontSize = if (paper) 14.sp else 10.sp,
+                        letterSpacing = if (paper) 0.5.sp else 2.sp,
+                        fontFamily = labelFont,
+                    ),
+                    color = if (paper) PaperTokens.Seal else note,
                 )
             }
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = WhiteTokens.Ink.copy(alpha = 0.8f),
+                tint = ink.copy(alpha = 0.8f),
                 modifier = Modifier.size(30.dp),
             )
             Spacer(Modifier.height(2.dp))
@@ -177,13 +200,13 @@ fun StampHeader(
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 2.sp,
                 ),
-                color = WhiteTokens.Ink,
+                color = ink,
             )
             if (subtitle != null) {
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
-                    color = WhiteTokens.Note,
+                    color = note,
                     textAlign = TextAlign.Center,
                 )
             }

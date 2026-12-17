@@ -10,6 +10,7 @@ import me.rerere.rikkahub.ui.theme.presets.OceanThemePreset
 import me.rerere.rikkahub.ui.theme.presets.SakuraThemePreset
 import me.rerere.rikkahub.ui.theme.presets.SpringThemePreset
 import me.rerere.rikkahub.ui.theme.presets.WhiteThemePreset
+import me.rerere.rikkahub.ui.theme.presets.BlackStampThemePreset
 
 data class PresetTheme(
     val id: String,
@@ -32,6 +33,7 @@ val PresetThemes by lazy {
         MinimalThemePreset,
         ClaudeThemePreset,
         WhiteThemePreset,
+        BlackStampThemePreset,
     )
 }
 

@@ -65,3 +65,55 @@ private val whiteLightScheme = lightColorScheme(
     // 开关关闭的轨道色 #e3e4e8
     surfaceContainerHighest = Color(0xFFE3E4E8),
 )
+
+/** 小猫屋「黑色」：白色的深色版，固定深色。开关和 ON 胶囊反过来：白色强调、深色字 */
+const val BLACK_STAMP_THEME_ID = "stamp_black"
+
+val BlackStampThemePreset by lazy {
+    PresetTheme(
+        id = BLACK_STAMP_THEME_ID,
+        name = {
+            Text("黑色")
+        },
+        standardLight = blackStampScheme,
+        standardDark = blackStampScheme,
+    )
+}
+
+private val blackStampScheme = androidx.compose.material3.darkColorScheme(
+    primary = Color(0xFFF2F2F4),
+    onPrimary = Color(0xFF17181B),
+    primaryContainer = Color(0xFF2C2D32),
+    onPrimaryContainer = Color(0xFFF2F2F4),
+    secondary = Color(0xFF8A8D96),
+    onSecondary = Color(0xFF17181B),
+    secondaryContainer = Color(0xFF2C2D32),
+    onSecondaryContainer = Color(0xFFF2F2F4),
+    tertiary = Color(0xFFF2F2F4),
+    onTertiary = Color(0xFF17181B),
+    tertiaryContainer = Color(0xFF2C2D32),
+    onTertiaryContainer = Color(0xFFF2F2F4),
+    error = Color(0xFFFF6B6B),
+    onError = Color(0xFF17181B),
+    errorContainer = Color(0xFF4A1D1D),
+    onErrorContainer = Color(0xFFFFDAD6),
+    background = Color(0xFF17181B),
+    onBackground = Color(0xFFF2F2F4),
+    surface = Color(0xFF232428),
+    onSurface = Color(0xFFF2F2F4),
+    surfaceVariant = Color(0xFF2C2D32),
+    onSurfaceVariant = Color(0xFF8A8D96),
+    outline = Color(0xFF45464C),
+    outlineVariant = Color(0xFF33343A),
+    scrim = Color(0xFF000000),
+    inverseSurface = Color(0xFFF2F2F4),
+    inverseOnSurface = Color(0xFF17181B),
+    inversePrimary = Color(0xFF2B2E35),
+    surfaceDim = Color(0xFF141518),
+    surfaceBright = Color(0xFF232428),
+    surfaceContainerLowest = Color(0xFF111214),
+    surfaceContainerLow = Color(0xFF232428),
+    surfaceContainer = Color(0xFF2C2D32),
+    surfaceContainerHigh = Color(0xFF303136),
+    surfaceContainerHighest = Color(0xFF3A3B40),
+)

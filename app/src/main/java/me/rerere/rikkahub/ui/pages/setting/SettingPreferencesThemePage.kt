@@ -36,14 +36,19 @@ import me.rerere.rikkahub.ui.hooks.rememberAmoledDarkMode
 import me.rerere.rikkahub.ui.hooks.rememberColorMode
 import me.rerere.rikkahub.ui.theme.ColorMode
 import me.rerere.rikkahub.ui.theme.CustomColors
-import me.rerere.rikkahub.ui.theme.LocalWhiteTheme
+import me.rerere.rikkahub.ui.theme.LocalStampHeader
 import me.rerere.rikkahub.ui.theme.PresetThemes
 import me.rerere.rikkahub.ui.theme.presets.WHITE_THEME_ID
+import me.rerere.rikkahub.ui.theme.presets.BLACK_STAMP_THEME_ID
+import me.rerere.rikkahub.ui.theme.CARD_MATERIAL_PREF_KEY
+import me.rerere.rikkahub.ui.theme.CardMaterial
+import me.rerere.rikkahub.ui.theme.toCardMaterial
+import me.rerere.rikkahub.ui.hooks.rememberSharedPreferenceString
 import me.rerere.rikkahub.utils.plus
 import org.koin.androidx.compose.koinViewModel
 
 /**
- * 小猫屋「主题」页：颜色模式 + 主题（默认 · 原版极简 / 白色小猫邮票）+ 纯黑深色。
+ * 小猫屋「主题」页：颜色模式 + 配色方案（默认 / 白色 / 黑色）+ 材质（默认 / 简约 / 纸质）+ 纯黑深色。
  * 兔子原来的配色方案、动态取色入口不再显示；themeId / dynamicColor 这两个设置照旧保存：
  * 切到白色前记下原来的值，切回默认时还原，不丢数据。
  */
@@ -56,8 +61,15 @@ fun SettingPreferencesThemePage(vm: SettingVM = koinViewModel()) {
     val navController = LocalNavController.current
     val context = LocalContext.current
     val themePrefs = remember(context) { context.getSharedPreferences("maomao_theme", Context.MODE_PRIVATE) }
-    val isWhite = !settings.dynamicColor && settings.themeId == WHITE_THEME_ID
-    val stampWhite = LocalWhiteTheme.current
+    val currentScheme = when {
+        settings.dynamicColor -> SchemeChoice.DEFAULT
+        settings.themeId == WHITE_THEME_ID -> SchemeChoice.WHITE
+        settings.themeId == BLACK_STAMP_THEME_ID -> SchemeChoice.BLACK
+        else -> SchemeChoice.DEFAULT
+    }
+    var materialPref by rememberSharedPreferenceString(CARD_MATERIAL_PREF_KEY, CardMaterial.DEFAULT.name)
+    val cardMaterial = materialPref.toCardMaterial()
+    val stampWhite = LocalStampHeader.current
 
     Scaffold(
         topBar = {
@@ -85,7 +97,7 @@ fun SettingPreferencesThemePage(vm: SettingVM = koinViewModel()) {
                 CardGroup {
                     formItem(
                         headlineContent = { Text(stringResource(R.string.setting_page_color_mode)) },
-                        supportingContent = { Text("跟着手机走，或者一直亮着、一直暗着") },
+                        supportingContent = { Text("跟着手机走，或者一直亮着、一直暗着；配色选白色或黑色时以配色为准") },
                     ) {
                         ConnectedChoiceButtons(
                             options = ColorMode.entries,
@@ -103,35 +115,68 @@ fun SettingPreferencesThemePage(vm: SettingVM = koinViewModel()) {
                         }
                     }
                     formItem(
-                        headlineContent = { Text("主题") },
-                        supportingContent = { Text("默认是原来的样子；白色是小猫邮票：白卡片、黑色点缀、浅灰小字，浅色模式下生效") },
+                        headlineContent = { Text("配色方案") },
+                        supportingContent = { Text("默认跟着上面的亮暗走；白色一直是浅色，黑色一直是深色") },
                     ) {
                         ConnectedChoiceButtons(
-                            options = listOf(false, true),
-                            selected = isWhite,
-                            onSelect = { white ->
-                                if (white != isWhite) {
+                            options = SchemeChoice.entries,
+                            selected = currentScheme,
+                            onSelect = { choice ->
+                                if (choice != currentScheme) {
                                     vm.updateSettings { latest ->
-                                        if (white) {
+                                        val latestIsStamp = !latest.dynamicColor &&
+                                            (latest.themeId == WHITE_THEME_ID || latest.themeId == BLACK_STAMP_THEME_ID)
+                                        if (!latestIsStamp) {
+                                            // 第一次离开默认：记下原来的配色，回到默认时还原
                                             themePrefs.edit()
                                                 .putString("prev_theme_id", latest.themeId)
                                                 .putBoolean("prev_dynamic_color", latest.dynamicColor)
                                                 .apply()
-                                            latest.copy(themeId = WHITE_THEME_ID, dynamicColor = false)
-                                        } else {
-                                            val prevId = themePrefs.getString("prev_theme_id", null)
-                                                ?.takeIf { it != WHITE_THEME_ID }
-                                                ?: PresetThemes.first().id
-                                            latest.copy(
-                                                themeId = prevId,
-                                                dynamicColor = themePrefs.getBoolean("prev_dynamic_color", latest.dynamicColor),
-                                            )
+                                        }
+                                        when (choice) {
+                                            SchemeChoice.WHITE -> latest.copy(themeId = WHITE_THEME_ID, dynamicColor = false)
+                                            SchemeChoice.BLACK -> latest.copy(themeId = BLACK_STAMP_THEME_ID, dynamicColor = false)
+                                            SchemeChoice.DEFAULT -> {
+                                                val prevId = themePrefs.getString("prev_theme_id", null)
+                                                    ?.takeIf { it != WHITE_THEME_ID && it != BLACK_STAMP_THEME_ID }
+                                                    ?: PresetThemes.first().id
+                                                latest.copy(
+                                                    themeId = prevId,
+                                                    dynamicColor = themePrefs.getBoolean("prev_dynamic_color", false),
+                                                )
+                                            }
                                         }
                                     }
                                 }
                             },
-                        ) { white, selected ->
-                            ConnectedChoiceLabel(text = if (white) "白色" else "默认 · 原版极简", selected = selected)
+                        ) { choice, selected ->
+                            ConnectedChoiceLabel(
+                                text = when (choice) {
+                                    SchemeChoice.DEFAULT -> "默认"
+                                    SchemeChoice.WHITE -> "白色"
+                                    SchemeChoice.BLACK -> "黑色"
+                                },
+                                selected = selected,
+                            )
+                        }
+                    }
+                    formItem(
+                        headlineContent = { Text("材质") },
+                        supportingContent = { Text("默认是圆角白卡；简约是平平的卡片；纸质像票夹里的小票，细边、淡淡的长影子和花体字") },
+                    ) {
+                        ConnectedChoiceButtons(
+                            options = CardMaterial.entries,
+                            selected = cardMaterial,
+                            onSelect = { materialPref = it.name },
+                        ) { material, selected ->
+                            ConnectedChoiceLabel(
+                                text = when (material) {
+                                    CardMaterial.DEFAULT -> "默认"
+                                    CardMaterial.SIMPLE -> "简约"
+                                    CardMaterial.PAPER -> "纸质"
+                                },
+                                selected = selected,
+                            )
                         }
                     }
                     switchItem(
@@ -153,3 +198,5 @@ fun SettingPreferencesThemePage(vm: SettingVM = koinViewModel()) {
         }
     }
 }
+
+private enum class SchemeChoice { DEFAULT, WHITE, BLACK }

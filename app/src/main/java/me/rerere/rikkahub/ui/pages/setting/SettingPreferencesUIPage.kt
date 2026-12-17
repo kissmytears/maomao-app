@@ -130,7 +130,7 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = CustomColors.topBarColors.containerColor
     ) { contentPadding ->
-        val stampWhite = me.rerere.rikkahub.ui.theme.LocalWhiteTheme.current
+        val stampWhite = me.rerere.rikkahub.ui.theme.LocalStampHeader.current
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = contentPadding + PaddingValues(horizontal = 16.dp, vertical = 8.dp),

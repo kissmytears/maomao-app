@@ -10,6 +10,8 @@ import androidx.compose.material3.Shapes
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import me.rerere.rikkahub.ui.theme.presets.WHITE_THEME_ID
+import me.rerere.rikkahub.ui.theme.presets.BLACK_STAMP_THEME_ID
+import me.rerere.rikkahub.ui.hooks.rememberSharedPreferenceString
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
@@ -47,14 +49,26 @@ enum class ColorMode {
 @Composable
 fun RikkahubTheme(
     colorMode: ColorMode = rememberCurrentColorMode(),
+    /** 小猫屋：白色/黑色配色固定亮暗；终端这种强制深色的页面传 false */
+    allowSchemeOverride: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val settings by rememberUserSettingsState()
+    val materialPref by rememberSharedPreferenceString(CARD_MATERIAL_PREF_KEY, CardMaterial.DEFAULT.name)
+    val cardMaterial = materialPref.toCardMaterial()
+    val stampScheme = when {
+        settings.dynamicColor -> StampScheme.NONE
+        settings.themeId == WHITE_THEME_ID -> StampScheme.WHITE
+        settings.themeId == BLACK_STAMP_THEME_ID -> StampScheme.BLACK
+        else -> StampScheme.NONE
+    }
 
-    val darkTheme = when (colorMode) {
-        ColorMode.SYSTEM -> isSystemInDarkTheme()
-        ColorMode.LIGHT -> false
-        ColorMode.DARK -> true
+    val darkTheme = when {
+        allowSchemeOverride && stampScheme == StampScheme.WHITE -> false
+        allowSchemeOverride && stampScheme == StampScheme.BLACK -> true
+        colorMode == ColorMode.SYSTEM -> isSystemInDarkTheme()
+        colorMode == ColorMode.LIGHT -> false
+        else -> true
     }
     val amoledDarkMode by rememberAmoledDarkMode()
 
@@ -81,10 +95,12 @@ fun RikkahubTheme(
     }
     val extendColors = if (darkTheme) ExtendDarkColors else ExtendLightColors
     // 小猫屋「白色」：卡片圆角 18、大卡 / 底部弹层 24，其余照默认
-    val shapes = if (!settings.dynamicColor && settings.themeId == WHITE_THEME_ID && !darkTheme) {
-        WhiteThemeShapes
-    } else {
-        null
+    // 小猫屋：白色/黑色是小猫邮票（只在它固定的亮暗下生效），纸质是小圆角
+    val stampActive = (stampScheme == StampScheme.WHITE && !darkTheme) || (stampScheme == StampScheme.BLACK && darkTheme)
+    val shapes = when {
+        cardMaterial == CardMaterial.PAPER -> PaperShapes
+        stampActive -> WhiteThemeShapes
+        else -> null
     }
 
     // 更新状态栏图标颜色
@@ -113,7 +129,10 @@ fun RikkahubTheme(
         LocalDarkMode provides darkTheme,
         LocalExtendColors provides extendColors,
         LocalOverscrollFactory provides null,
-        LocalWhiteTheme provides (shapes != null),
+        LocalWhiteTheme provides stampActive,
+        LocalStampHeader provides (stampActive || cardMaterial == CardMaterial.PAPER),
+        LocalCardMaterial provides cardMaterial,
+        LocalStampTokens provides if (stampScheme == StampScheme.BLACK) WhiteTokens.Dark else WhiteTokens.Light,
     ) {
         MaterialExpressiveTheme(
             colorScheme = colorSchemeConverted,
@@ -129,6 +148,14 @@ private val WhiteThemeShapes = Shapes(
     medium = RoundedCornerShape(12.dp),
     large = RoundedCornerShape(20.dp),
     extraLarge = RoundedCornerShape(24.dp),
+)
+
+private val PaperShapes = Shapes(
+    extraSmall = RoundedCornerShape(4.dp),
+    small = RoundedCornerShape(PaperTokens.Radius),
+    medium = RoundedCornerShape(PaperTokens.Radius),
+    large = RoundedCornerShape(8.dp),
+    extraLarge = RoundedCornerShape(16.dp),
 )
 
 val MaterialTheme.extendColors
