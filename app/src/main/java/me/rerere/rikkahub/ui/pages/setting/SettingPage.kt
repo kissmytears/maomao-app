@@ -47,6 +47,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.rerere.hugeicons.HugeIcons
+import me.rerere.hugeicons.stroke.Wrench01
 import me.rerere.hugeicons.stroke.LanguageCircle
 import me.rerere.hugeicons.stroke.ImageToVideo
 import me.rerere.hugeicons.stroke.ChartColumn
@@ -189,7 +190,7 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                 val containerColor = MaterialTheme.colorScheme.primaryContainer
                 val contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 CardGroup(
-                    title = { Text("外观") },
+                    title = { Text("外观与交互") },
                 ) {
                     item(
                         onClick = { navController.navigate(Screen.SettingPreferencesTheme) },
@@ -209,14 +210,20 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                         supportingContent = { Text(stringResource(R.string.setting_page_preferences_ui_desc)) },
                         headlineContent = { Text(stringResource(R.string.setting_page_preferences_ui)) },
                     )
+                    item(
+                        onClick = { navController.navigate(Screen.SettingPreferencesGeneral) },
+                        leadingContent = { CardGroupIcon(HugeIcons.Settings03, containerColor = containerColor, contentColor = contentColor) },
+                        supportingContent = { Text(stringResource(R.string.setting_page_preferences_general_desc)) },
+                        headlineContent = { Text(stringResource(R.string.setting_page_preferences_general)) },
+                    )
                 }
             }
 
-            item("chat") {
-                val containerColor = MaterialTheme.colorScheme.primaryContainer
-                val contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+            item("ability") {
+                val containerColor = MaterialTheme.colorScheme.tertiaryContainer
+                val contentColor = MaterialTheme.colorScheme.onTertiaryContainer
                 CardGroup(
-                    title = { Text("聊天") },
+                    title = { Text("他的能力") },
                 ) {
                     item(
                         onClick = { navController.navigate(Screen.Assistant) },
@@ -225,10 +232,52 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                         headlineContent = { Text(stringResource(R.string.setting_page_assistant)) },
                     )
                     item(
-                        onClick = { navController.navigate(Screen.SettingPreferencesGeneral) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Settings03, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_preferences_general_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_preferences_general)) },
+                        onClick = { navController.navigate(Screen.AssistantMemory(settings.assistantId.toString())) },
+                        leadingContent = { CardGroupIcon(HugeIcons.Brain02, containerColor = containerColor, contentColor = contentColor) },
+                        supportingContent = { Text("他记住的关于我们的事，可以看也可以改") },
+                        headlineContent = { Text("记忆") },
+                    )
+                    item(
+                        onClick = { navController.navigate(Screen.AssistantLocalTool(id = settings.assistantId.toString())) },
+                        leadingContent = { CardGroupIcon(HugeIcons.Wrench01, containerColor = containerColor, contentColor = contentColor) },
+                        supportingContent = { Text("打开哪一样，他就多会一样本事：时间、剪贴板、日历、画图表") },
+                        headlineContent = { Text("工具箱") },
+                    )
+                    item(
+                        onClick = { navController.navigate(Screen.SettingModels) },
+                        leadingContent = { CardGroupIcon(HugeIcons.AiMagic, containerColor = containerColor, contentColor = contentColor) },
+                        supportingContent = { Text(stringResource(R.string.setting_page_default_model_desc)) },
+                        headlineContent = { Text(stringResource(R.string.setting_page_default_model)) },
+                    )
+                    item(
+                        onClick = { navController.navigate(Screen.SettingProvider) },
+                        leadingContent = { CardGroupIcon(HugeIcons.Brain02, containerColor = containerColor, contentColor = contentColor) },
+                        supportingContent = { Text(stringResource(R.string.setting_page_providers_desc)) },
+                        headlineContent = { Text(stringResource(R.string.setting_page_providers)) },
+                    )
+                    item(
+                        onClick = { navController.navigate(Screen.SettingSearch) },
+                        leadingContent = { CardGroupIcon(HugeIcons.GlobalSearch, containerColor = containerColor, contentColor = contentColor) },
+                        supportingContent = { Text(stringResource(R.string.setting_page_search_service_desc)) },
+                        headlineContent = { Text(stringResource(R.string.setting_page_search_service)) },
+                    )
+                    item(
+                        onClick = { navController.navigate(Screen.SettingSpeech) },
+                        leadingContent = { CardGroupIcon(HugeIcons.Megaphone01, containerColor = containerColor, contentColor = contentColor) },
+                        supportingContent = { Text(stringResource(R.string.setting_page_tts_service_desc)) },
+                        headlineContent = { Text(stringResource(R.string.setting_page_tts_service)) },
+                    )
+                    item(
+                        onClick = { navController.navigate(Screen.SettingMedia) },
+                        leadingContent = { CardGroupIcon(HugeIcons.Image02, containerColor = containerColor, contentColor = contentColor) },
+                        supportingContent = { Text(stringResource(R.string.setting_page_media_desc)) },
+                        headlineContent = { Text(stringResource(R.string.setting_page_media)) },
+                    )
+                    item(
+                        onClick = { navController.navigate(Screen.SettingMcp) },
+                        leadingContent = { CardGroupIcon(HugeIcons.McpServer, containerColor = containerColor, contentColor = contentColor) },
+                        supportingContent = { Text(stringResource(R.string.setting_page_mcp_desc)) },
+                        headlineContent = { Text(stringResource(R.string.setting_page_mcp)) },
                     )
                     item(
                         onClick = { navController.navigate(Screen.Extensions) },
@@ -237,35 +286,32 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                         headlineContent = { Text(stringResource(R.string.setting_page_extensions)) },
                     )
                     item(
-                        onClick = { navController.navigate(Screen.SettingModels) },
-                        leadingContent = { CardGroupIcon(HugeIcons.AiMagic, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_default_model_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_default_model)) },
+                        onClick = { navController.navigate(Screen.MediaCreationSessions) },
+                        leadingContent = { CardGroupIcon(HugeIcons.ImageToVideo, containerColor = containerColor, contentColor = contentColor) },
+                        supportingContent = { Text("让他画图、做视频") },
+                        headlineContent = { Text("媒体创作") },
+                    )
+                    item(
+                        onClick = { navController.navigate(Screen.Translator) },
+                        leadingContent = { CardGroupIcon(HugeIcons.LanguageCircle, containerColor = containerColor, contentColor = contentColor) },
+                        supportingContent = { Text("让他帮忙翻译一段话") },
+                        headlineContent = { Text("AI翻译") },
                     )
                 }
             }
 
-            item("notify") {
+            item("life") {
                 val containerColor = MaterialTheme.colorScheme.secondaryContainer
                 val contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                 CardGroup(
-                    title = { Text("通知与提醒") },
+                    title = { Text("他的生活") },
                 ) {
                     item(
-                        onClick = { navController.navigate(Screen.SettingPreferencesNotification) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Notification01, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_preferences_notification_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_preferences_notification)) },
+                        onClick = { navController.navigate(Screen.AssistantProactive(settings.assistantId.toString())) },
+                        leadingContent = { CardGroupIcon(HugeIcons.Megaphone01, containerColor = containerColor, contentColor = contentColor) },
+                        supportingContent = { Text("他什么时候会主动找我说话、要不要带上天气") },
+                        headlineContent = { Text("主动消息") },
                     )
-                }
-            }
-
-            item("records") {
-                val containerColor = MaterialTheme.colorScheme.secondaryContainer
-                val contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                CardGroup(
-                    title = { Text("记录") },
-                ) {
                     item(
                         onClick = { navController.navigate(Screen.Favorite) },
                         leadingContent = { CardGroupIcon(HugeIcons.Favourite, containerColor = containerColor, contentColor = contentColor) },
@@ -287,66 +333,6 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                 }
             }
 
-            item("create") {
-                val containerColor = MaterialTheme.colorScheme.tertiaryContainer
-                val contentColor = MaterialTheme.colorScheme.onTertiaryContainer
-                CardGroup(
-                    title = { Text("创作") },
-                ) {
-                    item(
-                        onClick = { navController.navigate(Screen.MediaCreationSessions) },
-                        leadingContent = { CardGroupIcon(HugeIcons.ImageToVideo, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text("让他画图、做视频") },
-                        headlineContent = { Text("媒体创作") },
-                    )
-                    item(
-                        onClick = { navController.navigate(Screen.Translator) },
-                        leadingContent = { CardGroupIcon(HugeIcons.LanguageCircle, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text("让他帮忙翻译一段话") },
-                        headlineContent = { Text("AI翻译") },
-                    )
-                    item(
-                        onClick = { navController.navigate(Screen.SettingMedia) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Image02, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_media_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_media)) },
-                    )
-                }
-            }
-
-            item("modelServices") {
-                val containerColor = MaterialTheme.colorScheme.tertiaryContainer
-                val contentColor = MaterialTheme.colorScheme.onTertiaryContainer
-                CardGroup(
-                    title = { Text("模型与服务") },
-                ) {
-                    item(
-                        onClick = { navController.navigate(Screen.SettingProvider) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Brain02, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_providers_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_providers)) },
-                    )
-                    item(
-                        onClick = { navController.navigate(Screen.SettingSearch) },
-                        leadingContent = { CardGroupIcon(HugeIcons.GlobalSearch, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_search_service_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_search_service)) },
-                    )
-                    item(
-                        onClick = { navController.navigate(Screen.SettingSpeech) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Megaphone01, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_tts_service_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_tts_service)) },
-                    )
-                    item(
-                        onClick = { navController.navigate(Screen.SettingMcp) },
-                        leadingContent = { CardGroupIcon(HugeIcons.McpServer, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_mcp_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_mcp)) },
-                    )
-                }
-            }
-
             item("dataSettings") {
                 val storageState by produceState(-1 to 0L) {
                     value = filesManager.countChatFiles()
@@ -354,8 +340,14 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                 val containerColor = MaterialTheme.colorScheme.secondaryContainer
                 val contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                 CardGroup(
-                    title = { Text("网络与数据") },
+                    title = { Text("通用") },
                 ) {
+                    item(
+                        onClick = { navController.navigate(Screen.SettingPreferencesNotification) },
+                        leadingContent = { CardGroupIcon(HugeIcons.Notification01, containerColor = containerColor, contentColor = contentColor) },
+                        supportingContent = { Text(stringResource(R.string.setting_page_preferences_notification_desc)) },
+                        headlineContent = { Text(stringResource(R.string.setting_page_preferences_notification)) },
+                    )
                     item(
                         onClick = { navController.navigate(Screen.SettingPreferencesNetwork) },
                         leadingContent = { CardGroupIcon(HugeIcons.Internet, containerColor = containerColor, contentColor = contentColor) },

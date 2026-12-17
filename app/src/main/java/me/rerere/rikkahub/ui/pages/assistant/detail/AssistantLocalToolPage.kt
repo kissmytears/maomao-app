@@ -236,7 +236,13 @@ private fun AssistantLocalToolContent(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         StampHeader(page = StampPage.TOOLS, title = "工具箱", subtitle = "打开哪一样，他就多会一样本事")
-        CardGroup(title = { Text("环境感知") }) {
+        CardGroup {
+            toolItem(
+                option = LocalToolOption.JavascriptEngine,
+                icon = HugeIcons.JavaScript,
+                title = R.string.assistant_page_local_tools_javascript_engine_title,
+                description = R.string.assistant_page_local_tools_javascript_engine_desc,
+            )
             toolItem(
                 option = LocalToolOption.TimeInfo,
                 icon = HugeIcons.Clock01,
@@ -249,8 +255,24 @@ private fun AssistantLocalToolContent(
                     }
                 },
             )
-        }
-        CardGroup(title = { Text("查看我的手机") }) {
+            toolItem(
+                option = LocalToolOption.Clipboard,
+                icon = HugeIcons.ClipboardPaste,
+                title = R.string.assistant_page_local_tools_clipboard_title,
+                description = R.string.assistant_page_local_tools_clipboard_desc,
+            )
+            toolItem(
+                option = LocalToolOption.Tts,
+                icon = HugeIcons.VolumeHigh,
+                title = R.string.assistant_page_local_tools_tts_title,
+                description = R.string.assistant_page_local_tools_tts_desc,
+            )
+            toolItem(
+                option = LocalToolOption.AskUser,
+                icon = HugeIcons.MessageQuestion,
+                title = R.string.assistant_page_local_tools_ask_user_title,
+                description = R.string.assistant_page_local_tools_ask_user_desc,
+            )
             toolItem(
                 option = LocalToolOption.ScreenTime,
                 icon = HugeIcons.SmartPhone01,
@@ -264,68 +286,36 @@ private fun AssistantLocalToolContent(
                 description = R.string.assistant_page_local_tools_calendar_desc,
             )
             toolItem(
-                option = LocalToolOption.Clipboard,
-                icon = HugeIcons.ClipboardPaste,
-                title = R.string.assistant_page_local_tools_clipboard_title,
-                description = R.string.assistant_page_local_tools_clipboard_desc,
-            )
-        }
-        CardGroup(title = { Text("记事") }) {
-            toolItem(
-                option = LocalToolOption.AskUser,
-                icon = HugeIcons.MessageQuestion,
-                title = R.string.assistant_page_local_tools_ask_user_title,
-                description = R.string.assistant_page_local_tools_ask_user_desc,
-            )
-        }
-        CardGroup(title = { Text("声音") }) {
-            toolItem(
-                option = LocalToolOption.Tts,
-                icon = HugeIcons.VolumeHigh,
-                title = R.string.assistant_page_local_tools_tts_title,
-                description = R.string.assistant_page_local_tools_tts_desc,
-            )
-        }
-        CardGroup(title = { Text("算一算") }) {
-            toolItem(
-                option = LocalToolOption.JavascriptEngine,
-                icon = HugeIcons.JavaScript,
-                title = R.string.assistant_page_local_tools_javascript_engine_title,
-                description = R.string.assistant_page_local_tools_javascript_engine_desc,
-            )
-            toolItem(
                 option = LocalToolOption.ChartDisplay,
                 icon = HugeIcons.ChartLineData01,
                 title = R.string.assistant_page_local_tools_chart_display_title,
                 description = R.string.assistant_page_local_tools_chart_display_desc,
             )
-        }
-        // 只有 github 渠道的 Android 11 及以上才有
-        if (PhoneUseManager.isSupported) {
-            CardGroup(title = { Text("帮你动手") }) {
-                toolItem(
-                    option = LocalToolOption.PhoneUse,
-                    icon = HugeIcons.Tap01,
-                    title = { Text(stringResource(R.string.assistant_page_local_tools_phone_use_title)) },
-                    description = {
-                        Column {
-                            Text(stringResource(R.string.assistant_page_local_tools_phone_use_desc))
-                            // 开了工具但服务没开时模型调用会直接报错，在这里说明原因
-                            if (LocalToolOption.PhoneUse in assistant.localTools && !phoneUseServiceOn) {
-                                Text(
-                                    text = stringResource(
-                                        if (phoneUseServiceStopped) {
-                                            R.string.assistant_page_local_tools_phone_use_service_stopped
-                                        } else {
-                                            R.string.assistant_page_local_tools_phone_use_service_off
-                                        }
-                                    ),
-                                    color = MaterialTheme.colorScheme.error,
-                                )
-                            }
+            // 只有 github 渠道的 Android 11 及以上才有
+            if (PhoneUseManager.isSupported) {
+            toolItem(
+                option = LocalToolOption.PhoneUse,
+                icon = HugeIcons.Tap01,
+                title = { Text(stringResource(R.string.assistant_page_local_tools_phone_use_title)) },
+                description = {
+                    Column {
+                        Text(stringResource(R.string.assistant_page_local_tools_phone_use_desc))
+                        // 开了工具但服务没开时模型调用会直接报错，在这里说明原因
+                        if (LocalToolOption.PhoneUse in assistant.localTools && !phoneUseServiceOn) {
+                            Text(
+                                text = stringResource(
+                                    if (phoneUseServiceStopped) {
+                                        R.string.assistant_page_local_tools_phone_use_service_stopped
+                                    } else {
+                                        R.string.assistant_page_local_tools_phone_use_service_off
+                                    }
+                                ),
+                                color = MaterialTheme.colorScheme.error,
+                            )
                         }
-                    },
-                )
+                    }
+                },
+            )
             }
         }
     }
