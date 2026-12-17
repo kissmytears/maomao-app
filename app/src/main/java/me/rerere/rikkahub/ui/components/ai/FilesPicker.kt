@@ -9,6 +9,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -59,6 +60,8 @@ import me.rerere.hugeicons.stroke.Codesandbox
 import me.rerere.hugeicons.stroke.ComputerTerminal01
 import me.rerere.hugeicons.stroke.Files02
 import me.rerere.hugeicons.stroke.Folder01
+import me.rerere.hugeicons.stroke.GlobalSearch
+import me.rerere.hugeicons.stroke.McpServer
 import me.rerere.hugeicons.stroke.Image02
 import me.rerere.hugeicons.stroke.MusicNote03
 import me.rerere.hugeicons.stroke.Package
@@ -190,50 +193,159 @@ internal fun FilesPicker(
                 onBack = { page = FilesPickerPage.SEARCH },
             )
 
-            // 矮屏上放不下时可以滚动，避免底部的压缩对话等入口被挤出屏幕
+            // 小猫屋：便当盒。所有入口一屏摆开不用滑：上面两块大的（拍照、照片），中间一排小方块，
+            // 下面两两一行的状态块（网络搜索、扩充功能、MCP、压缩历史）。矮屏上可以滚动
             FilesPickerPage.MAIN -> Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp)
                     .padding(bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                AttachmentGrid(
-                    actions = buildList {
-                        add(AttachmentAction(HugeIcons.Camera01, R.string.take_picture, onTakePic))
-                        add(AttachmentAction(HugeIcons.Image02, R.string.photo, onPickImage))
-                        add(AttachmentAction(HugeIcons.PaintBoard, R.string.sketch, onSketch))
-                        if (provider != null && provider is ProviderSetting.Google) {
-                            add(AttachmentAction(HugeIcons.Video01, R.string.video, onPickVideo))
-                            add(AttachmentAction(HugeIcons.MusicNote03, R.string.audio, onPickAudio))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    BentoTile(
+                        icon = HugeIcons.Camera01,
+                        label = stringResource(R.string.take_picture),
+                        large = true,
+                        onClick = onTakePic,
+                        modifier = Modifier.weight(1f),
+                    )
+                    BentoTile(
+                        icon = HugeIcons.Image02,
+                        label = stringResource(R.string.photo),
+                        large = true,
+                        onClick = onPickImage,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+
+                val smallTiles = buildList {
+                    add(AttachmentAction(HugeIcons.Files02, R.string.upload_file, onPickFile))
+                    add(AttachmentAction(HugeIcons.PaintBoard, R.string.sketch, onSketch))
+                    if (provider != null && provider is ProviderSetting.Google) {
+                        add(AttachmentAction(HugeIcons.Video01, R.string.video, onPickVideo))
+                        add(AttachmentAction(HugeIcons.MusicNote03, R.string.audio, onPickAudio))
+                    }
+                    onStartVoiceMode?.let { start ->
+                        add(AttachmentAction(HugeIcons.Voice, R.string.chat_page_voice_title, start))
+                    }
+                }
+                smallTiles.chunked(4).fastForEach { row ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        row.fastForEach { action ->
+                            BentoTile(
+                                icon = action.icon,
+                                label = stringResource(action.label),
+                                onClick = action.onClick,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .aspectRatio(1f),
+                            )
                         }
-                        add(AttachmentAction(HugeIcons.Files02, R.string.upload_file, onPickFile))
-                        onStartVoiceMode?.let { start ->
-                            add(AttachmentAction(HugeIcons.Voice, R.string.chat_page_voice_title, start))
+                        repeat(4 - row.size) {
+                            Spacer(Modifier.weight(1f))
                         }
                     }
-                )
+                }
 
-                // 分段列表：各项按显示条件依次占位，首尾项才有大圆角
-                val showWorkspace = workspaces.isNotEmpty()
+                // 状态块
+                val searchMode = searchModeOf(assistant.enableWebSearch, chatModel)
+                val currentService = settings.searchServices.getOrNull(settings.searchServiceSelected)
+                val extensionCount =
+                    assistant.quickMessageIds.size +
+                        assistant.modeInjectionIds.size +
+                        assistant.lorebookIds.size +
+                        assistant.enabledSkills.size
                 val showMcp = settings.mcpServers.isNotEmpty()
                 // 限制了上下文消息数就是滚动上下文，旧消息会自动移出，不需要压缩
                 val showCompress = assistant.contextMessageLimit <= 0
-                val itemCount = 2 + listOf(showWorkspace, showWorkspace && showCwd, showMcp, showCompress).count { it }
-                var itemIndex = 0
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-                ) {
-                    SearchPickerListItem(
-                        enableSearch = assistant.enableWebSearch,
-                        settings = settings,
-                        model = chatModel,
-                        shapes = ListItemDefaults.segmentedShapes(index = itemIndex++, count = itemCount),
-                        onClick = { page = FilesPickerPage.SEARCH },
-                    )
+                val enabledMcpCount = settings.mcpServers.count {
+                    it.commonOptions.enable && assistant.mcpServers.contains(it.id)
+                }
+                val contextTokens = remember(conversation.messageNodes) { conversation.lastContextTokens() }
+                val contextLength = chatModel?.contextLength?.takeIf { it > 0 }
 
-                    if (showWorkspace) {
+                val stateTiles = buildList<@Composable (Modifier) -> Unit> {
+                    // 网络搜索：点一下开关（本地搜索），右上角小箭头进去选搜索方式和服务
+                    add { mod ->
+                        BentoTile(
+                            icon = HugeIcons.GlobalSearch,
+                            label = stringResource(R.string.use_web_search),
+                            status = when (searchMode) {
+                                SearchMode.OFF -> stringResource(R.string.search_picker_status_off)
+                                SearchMode.LOCAL -> currentService?.displayName
+                                    ?: stringResource(R.string.search_picker_local_title)
+                                SearchMode.BUILT_IN -> stringResource(R.string.search_picker_model_title)
+                            },
+                            active = searchMode != SearchMode.OFF,
+                            onClick = {
+                                onUpdateSearchMode(if (searchMode == SearchMode.OFF) SearchMode.LOCAL else SearchMode.OFF)
+                            },
+                            onMore = { page = FilesPickerPage.SEARCH },
+                            modifier = mod,
+                        )
+                    }
+                    add { mod ->
+                        BentoTile(
+                            icon = HugeIcons.Package,
+                            label = stringResource(R.string.assistant_page_tab_extensions),
+                            status = if (extensionCount > 0) "已开 $extensionCount 项" else null,
+                            active = extensionCount > 0,
+                            onClick = { page = FilesPickerPage.EXTENSIONS },
+                            modifier = mod,
+                        )
+                    }
+                    if (showMcp) add { mod ->
+                        BentoTile(
+                            icon = HugeIcons.McpServer,
+                            label = stringResource(R.string.mcp_picker_title),
+                            status = if (enabledMcpCount > 0) "已开 $enabledMcpCount 个" else null,
+                            active = enabledMcpCount > 0,
+                            onClick = { page = FilesPickerPage.MCP },
+                            modifier = mod,
+                        )
+                    }
+                    if (showCompress) add { mod ->
+                        BentoTile(
+                            icon = HugeIcons.Package01,
+                            label = stringResource(R.string.chat_page_compress_context),
+                            status = if (contextTokens != null && contextLength != null) {
+                                "${contextTokens.formatNumber()} / ${contextLength.formatNumber()}"
+                            } else if (conversation.messageNodes.isNotEmpty()) {
+                                stringResource(R.string.chat_page_message_count, conversation.messageNodes.size)
+                            } else {
+                                null
+                            },
+                            onClick = { onShowCompressDialogChange(true) },
+                            modifier = mod,
+                        )
+                    }
+                }
+                stateTiles.chunked(2).fastForEach { row ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        row.fastForEach { tile -> tile(Modifier.weight(1f)) }
+                        if (row.size == 1) Spacer(Modifier.weight(1f))
+                    }
+                }
+
+                // 工作区不常用，留在底部的列表里
+                val showWorkspace = workspaces.isNotEmpty()
+                if (showWorkspace) {
+                    val itemCount = 1 + (if (showCwd) 1 else 0)
+                    var itemIndex = 0
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+                    ) {
                         WorkspacePickerListItem(
                             assistant = assistant,
                             workspaces = workspaces,
@@ -253,7 +365,6 @@ internal fun FilesPicker(
                             },
                         )
 
-                        // Workspace CWD
                         if (showCwd) {
                             SegmentedListItem(
                                 onClick = { showCwdSheet = true },
@@ -275,86 +386,6 @@ internal fun FilesPicker(
                                     overflow = TextOverflow.StartEllipsis,
                                 )
                             }
-                        }
-                    }
-
-                    if (showMcp) {
-                        McpPickerListItem(
-                            assistant = assistant,
-                            servers = settings.mcpServers,
-                            mcpManager = mcpManager,
-                            shapes = ListItemDefaults.segmentedShapes(index = itemIndex++, count = itemCount),
-                            onClick = { page = FilesPickerPage.MCP },
-                        )
-                    }
-
-                    // Extensions (Quick Messages + Prompt Injections + Skills)
-                    val activeCount =
-                        assistant.quickMessageIds.size +
-                            assistant.modeInjectionIds.size +
-                            assistant.lorebookIds.size +
-                            assistant.enabledSkills.size
-                    SegmentedListItem(
-                        onClick = { page = FilesPickerPage.EXTENSIONS },
-                        shapes = ListItemDefaults.segmentedShapes(index = itemIndex++, count = itemCount),
-                        leadingContent = {
-                            Icon(
-                                imageVector = HugeIcons.Package,
-                                contentDescription = null,
-                            )
-                        },
-                        trailingContent = {
-                            if (activeCount > 0) {
-                                CountBadge(count = activeCount)
-                            }
-                        },
-                    ) {
-                        Text(stringResource(R.string.assistant_page_tab_extensions))
-                    }
-
-                    // Compress History Button
-                    if (showCompress) {
-                        SegmentedListItem(
-                            onClick = { onShowCompressDialogChange(true) },
-                            shapes = ListItemDefaults.segmentedShapes(index = itemIndex++, count = itemCount),
-                            leadingContent = {
-                                Icon(
-                                    imageVector = HugeIcons.Package01,
-                                    contentDescription = null,
-                                )
-                            },
-                            trailingContent = {
-                                val contextTokens = remember(conversation.messageNodes) {
-                                    conversation.lastContextTokens()
-                                }
-                                val contextLength = chatModel?.contextLength?.takeIf { it > 0 }
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                ) {
-                                    Column(horizontalAlignment = Alignment.End) {
-                                        if (conversation.messageNodes.isNotEmpty()) {
-                                            Text(
-                                                text = stringResource(R.string.chat_page_message_count, conversation.messageNodes.size),
-                                                style = MaterialTheme.typography.labelMedium,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
-                                        }
-                                        if (contextTokens != null && contextLength != null) {
-                                            Text(
-                                                text = "${contextTokens.formatNumber()} / ${contextLength.formatNumber()}",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
-                                        }
-                                    }
-                                    if (contextTokens != null && contextLength != null) {
-                                        ContextUsageRing(fraction = contextTokens.toFloat() / contextLength)
-                                    }
-                                }
-                            },
-                        ) {
-                            Text(stringResource(R.string.chat_page_compress_context))
                         }
                     }
                 }
@@ -618,4 +649,95 @@ private fun AttachmentGridPreview() {
         ),
         modifier = Modifier.padding(16.dp),
     )
+}
+
+/**
+ * 小猫屋：便当盒里的一块圆角方块。large 是上面的大块（图标在上、字在左下）；
+ * 小块图标和字居中；有 status 时字下面多一行状态。active 时换成主色浅底。
+ * onMore 不为空时右上角有个小箭头（点了进二级页）。
+ */
+@Composable
+private fun BentoTile(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    large: Boolean = false,
+    status: String? = null,
+    active: Boolean = false,
+    onMore: (() -> Unit)? = null,
+) {
+    val container = if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh
+    val content = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+    androidx.compose.material3.Surface(
+        onClick = onClick,
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(if (large) 24.dp else 20.dp),
+        color = container,
+        contentColor = content,
+        modifier = modifier.then(
+            when {
+                large -> Modifier.height(112.dp)
+                status != null || onMore != null -> Modifier.heightIn(min = 76.dp)
+                else -> Modifier
+            }
+        ),
+    ) {
+        androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxWidth()) {
+            if (large || status != null || onMore != null) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(if (large) 18.dp else 6.dp),
+                ) {
+                    Icon(icon, contentDescription = null, modifier = Modifier.size(if (large) 30.dp else 22.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = label,
+                            style = if (large) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelLarge,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        if (status != null) {
+                            Text(
+                                text = status,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = content.copy(alpha = 0.7f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .align(Alignment.Center)
+                        .padding(horizontal = 4.dp, vertical = 10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
+                ) {
+                    Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp))
+                    Text(
+                        text = label,
+                        autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 13.sp),
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            if (onMore != null) {
+                IconButton(
+                    onClick = onMore,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .size(36.dp),
+                ) {
+                    Icon(HugeIcons.ArrowRight01, contentDescription = null, modifier = Modifier.size(18.dp))
+                }
+            }
+        }
+    }
 }
