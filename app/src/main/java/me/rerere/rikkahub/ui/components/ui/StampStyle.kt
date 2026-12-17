@@ -116,8 +116,9 @@ enum class StampPage(val no: Int, val label: String) {
     SETTINGS(1, "SETTINGS"),
     THEME(2, "THEME"),
     LOOK(3, "LOOK"),
-    DISPLAY(4, "DISPLAY"),
+    DISPLAY(4, "TOUCH"),
     TOOLS(5, "TOOLS"),
+    FONT(6, "FONT"),
 }
 
 /**

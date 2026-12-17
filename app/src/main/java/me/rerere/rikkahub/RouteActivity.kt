@@ -521,6 +521,10 @@ class RouteActivity : ComponentActivity() {
                                 SettingPreferencesUIPage()
                             }
 
+                            entry<Screen.SettingFonts> {
+                                SettingPreferencesUIPage(fontsOnly = true)
+                            }
+
                             entry<Screen.SettingPreferencesNetwork> {
                                 SettingPreferencesNetworkPage()
                             }
@@ -821,6 +825,10 @@ sealed interface Screen : NavKey {
 
     @Serializable
     data object SettingPreferencesUI : Screen
+
+    // 小猫屋：字体页（从界面偏好里拆出来）
+    @Serializable
+    data object SettingFonts : Screen
 
     @Serializable
     data object SettingPreferencesNetwork : Screen

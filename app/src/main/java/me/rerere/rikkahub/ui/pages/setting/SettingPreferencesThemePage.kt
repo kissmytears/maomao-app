@@ -92,31 +92,12 @@ fun SettingPreferencesThemePage(vm: SettingVM = koinViewModel()) {
             contentPadding = contentPadding + PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            stampHeaderItem(white = stampWhite, page = StampPage.THEME, title = "主题", subtitle = "亮一点、暗一点，换一身衣服")
+            stampHeaderItem(white = stampWhite, page = StampPage.THEME, title = "主题", subtitle = "换一身衣服：配色和材质")
             item {
                 CardGroup {
                     formItem(
-                        headlineContent = { Text(stringResource(R.string.setting_page_color_mode)) },
-                        supportingContent = { Text("跟着手机走，或者一直亮着、一直暗着；配色选白色或黑色时以配色为准") },
-                    ) {
-                        ConnectedChoiceButtons(
-                            options = ColorMode.entries,
-                            selected = colorMode,
-                            onSelect = { colorMode = it },
-                        ) { mode, selected ->
-                            ConnectedChoiceLabel(
-                                text = when (mode) {
-                                    ColorMode.SYSTEM -> stringResource(R.string.setting_page_color_mode_system)
-                                    ColorMode.LIGHT -> stringResource(R.string.setting_page_color_mode_light)
-                                    ColorMode.DARK -> stringResource(R.string.setting_page_color_mode_dark)
-                                },
-                                selected = selected,
-                            )
-                        }
-                    }
-                    formItem(
                         headlineContent = { Text("配色方案") },
-                        supportingContent = { Text("默认跟着上面的亮暗走；白色一直是浅色，黑色一直是深色") },
+                        supportingContent = { Text("默认跟着颜色模式走；白色一直是浅色，黑色一直是深色") },
                     ) {
                         ConnectedChoiceButtons(
                             options = SchemeChoice.entries,
@@ -189,7 +170,7 @@ fun SettingPreferencesThemePage(vm: SettingVM = koinViewModel()) {
                         onClick = {
                             navController.navigate(Screen.ChatRoomSettings(assistantId = settings.assistantId.toString()))
                         },
-                        headlineContent = { Text("聊天外观") },
+                        headlineContent = { Text("气泡") },
                         supportingContent = { Text("气泡、头像、顶栏和输入框长什么样") },
                         trailingContent = { Icon(HugeIcons.ArrowRight01, contentDescription = null) },
                     )

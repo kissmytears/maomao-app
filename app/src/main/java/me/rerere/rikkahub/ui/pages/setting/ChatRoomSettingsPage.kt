@@ -110,7 +110,7 @@ fun ChatRoomSettingsPage(assistantId: String, vm: SettingVM = koinViewModel()) {
     Scaffold(
         topBar = {
             LargeFlexibleTopAppBar(
-                title = { Text("聊天外观") },
+                title = { Text("气泡") },
                 navigationIcon = { BackButton() },
                 scrollBehavior = scrollBehavior,
                 colors = CustomColors.topBarColors
@@ -125,7 +125,7 @@ fun ChatRoomSettingsPage(assistantId: String, vm: SettingVM = koinViewModel()) {
             contentPadding = contentPadding + PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            stampHeaderItem(white = stampWhite, page = StampPage.LOOK, title = "聊天外观", subtitle = "聊天室的样子，跟着我喜欢的来")
+            stampHeaderItem(white = stampWhite, page = StampPage.LOOK, title = "气泡", subtitle = "聊天室的样子，跟着我喜欢的来")
             item {
                 ChatRoomPreview(
                     displaySetting = displaySetting,

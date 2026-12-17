@@ -49,6 +49,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.rerere.hugeicons.HugeIcons
+import me.rerere.hugeicons.stroke.ArrowRight01
+import me.rerere.rikkahub.Screen
 import me.rerere.hugeicons.stroke.Delete02
 import me.rerere.hugeicons.stroke.FileImport
 import me.rerere.rikkahub.R
@@ -73,7 +75,11 @@ import me.rerere.rikkahub.utils.plus
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
-fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
+fun SettingPreferencesUIPage(
+    /** 小猫屋：true 是「字体」页，只放字体那一组；false 是「交互」页，放其余显示和交互开关 */
+    fontsOnly: Boolean = false,
+    vm: SettingVM = koinViewModel(),
+) {
     val settings by vm.settings.collectAsStateWithLifecycle()
     var displaySetting by remember(settings) { mutableStateOf(settings.displaySetting) }
     val context = LocalContext.current
@@ -113,12 +119,13 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
     }
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val navController = me.rerere.rikkahub.ui.context.LocalNavController.current
 
     Scaffold(
         topBar = {
             LargeFlexibleTopAppBar(
                 title = {
-                    Text(stringResource(R.string.setting_page_preferences_ui))
+                    Text(if (fontsOnly) "字体" else "交互")
                 },
                 navigationIcon = {
                     BackButton()
@@ -136,8 +143,24 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
             contentPadding = contentPadding + PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            stampHeaderItem(white = stampWhite, page = StampPage.DISPLAY, title = "界面", subtitle = "消息长什么样、字多大")
-            item {
+            stampHeaderItem(
+                white = stampWhite,
+                page = if (fontsOnly) StampPage.FONT else StampPage.DISPLAY,
+                title = if (fontsOnly) "字体" else "交互",
+                subtitle = if (fontsOnly) "字多大、用什么字体" else "消息怎么显示、点起来什么手感",
+            )
+            // 小猫屋：原来「一般」页（滚动、输入等）从交互页进
+            if (!fontsOnly) item {
+                CardGroup {
+                    item(
+                        onClick = { navController.navigate(Screen.SettingPreferencesGeneral) },
+                        headlineContent = { Text("滚动和输入") },
+                        supportingContent = { Text("按回车发送、滚动方式、点按这些小习惯") },
+                        trailingContent = { Icon(HugeIcons.ArrowRight01, contentDescription = null) },
+                    )
+                }
+            }
+            if (!fontsOnly) item {
                 CardGroup(
                     title = { Text(stringResource(R.string.setting_page_message_display_settings)) },
                 ) {
@@ -223,7 +246,7 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
                 }
             }
 
-            item {
+            if (!fontsOnly) item {
                 CardGroup {
                     switchItem(
                         checked = displaySetting.showModelIcon,
@@ -252,7 +275,7 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
                 }
             }
 
-            item {
+            if (!fontsOnly) item {
                 CardGroup {
                     switchItem(
                         checked = displaySetting.showThinkingContent,
@@ -298,7 +321,7 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
                 }
             }
 
-            item {
+            if (fontsOnly) item {
                 CardGroup {
                     formItem(
                         headlineContent = { Text(stringResource(R.string.setting_display_page_chat_font_family_title)) },
@@ -414,7 +437,7 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
                 }
             }
 
-            item {
+            if (!fontsOnly) item {
                 CardGroup(
                     title = { Text(stringResource(R.string.setting_page_code_display_settings)) },
                 ) {

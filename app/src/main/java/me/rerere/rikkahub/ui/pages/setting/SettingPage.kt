@@ -1,6 +1,7 @@
 package me.rerere.rikkahub.ui.pages.setting
 
 import me.rerere.rikkahub.ui.components.ui.StampPage
+import me.rerere.rikkahub.ui.components.ui.SettingsNote
 import me.rerere.rikkahub.ui.components.ui.stampHeaderItem
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -47,6 +48,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.rerere.hugeicons.HugeIcons
+import me.rerere.hugeicons.stroke.Type
+import me.rerere.hugeicons.stroke.Touch01
 import me.rerere.hugeicons.stroke.Wrench01
 import me.rerere.hugeicons.stroke.LanguageCircle
 import me.rerere.hugeicons.stroke.ImageToVideo
@@ -187,34 +190,69 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
             }
 
             item("appearance") {
+                var colorMode by rememberColorMode()
                 val containerColor = MaterialTheme.colorScheme.primaryContainer
                 val contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 CardGroup(
                     title = { Text("外观") },
                 ) {
+                    formItem {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            CardGroupIcon(colorMode.icon(), containerColor = containerColor, contentColor = contentColor)
+                            Column {
+                                Text(stringResource(R.string.setting_page_color_mode))
+                                SettingsNote("跟着手机走，或者一直亮着、一直暗着")
+                            }
+                        }
+                        ConnectedChoiceButtons(
+                            options = ColorMode.entries,
+                            selected = colorMode,
+                            onSelect = {
+                                colorMode = it
+                                navController.navigate(Screen.Setting) {
+                                    popUpTo(Screen.Setting) {
+                                        inclusive = true
+                                    }
+                                }
+                            },
+                        ) { mode, selected ->
+                            ConnectedChoiceLabel(
+                                text = when (mode) {
+                                    ColorMode.SYSTEM -> stringResource(R.string.setting_page_color_mode_system)
+                                    ColorMode.LIGHT -> stringResource(R.string.setting_page_color_mode_light)
+                                    ColorMode.DARK -> stringResource(R.string.setting_page_color_mode_dark)
+                                },
+                                selected = selected,
+                                icon = mode.icon(),
+                            )
+                        }
+                    }
                     item(
                         onClick = { navController.navigate(Screen.SettingPreferencesTheme) },
                         leadingContent = { CardGroupIcon(HugeIcons.Sun01, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_preferences_theme_desc)) },
+                        supportingContent = { Text("配色和卡片的质感") },
                         headlineContent = { Text(stringResource(R.string.setting_page_preferences_theme)) },
                     )
                     item(
                         onClick = { navController.navigate(Screen.ChatRoomSettings(assistantId = settings.assistantId.toString())) },
                         leadingContent = { CardGroupIcon(HugeIcons.PaintBoard, containerColor = containerColor, contentColor = contentColor) },
                         supportingContent = { Text("气泡、头像、顶栏和输入框长什么样") },
-                        headlineContent = { Text("聊天外观") },
+                        headlineContent = { Text("气泡") },
+                    )
+                    item(
+                        onClick = { navController.navigate(Screen.SettingFonts) },
+                        leadingContent = { CardGroupIcon(HugeIcons.Type, containerColor = containerColor, contentColor = contentColor) },
+                        supportingContent = { Text("字多大、用什么字体，我看着舒服就好") },
+                        headlineContent = { Text("字体") },
                     )
                     item(
                         onClick = { navController.navigate(Screen.SettingPreferencesUI) },
-                        leadingContent = { CardGroupIcon(HugeIcons.PaintBoard, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_preferences_ui_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_preferences_ui)) },
-                    )
-                    item(
-                        onClick = { navController.navigate(Screen.SettingPreferencesGeneral) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Settings03, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_preferences_general_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_preferences_general)) },
+                        leadingContent = { CardGroupIcon(HugeIcons.Touch01, containerColor = containerColor, contentColor = contentColor) },
+                        supportingContent = { Text("消息怎么显示、思考要不要展开、按回车发不发") },
+                        headlineContent = { Text("交互") },
                     )
                     item(
                         onClick = { navController.navigate(Screen.SettingPreferencesNotification) },
