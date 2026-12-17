@@ -236,13 +236,7 @@ private fun AssistantLocalToolContent(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         StampHeader(page = StampPage.TOOLS, title = "工具箱", subtitle = "打开哪一样，他就多会一样本事")
-        CardGroup {
-            toolItem(
-                option = LocalToolOption.JavascriptEngine,
-                icon = HugeIcons.JavaScript,
-                title = R.string.assistant_page_local_tools_javascript_engine_title,
-                description = R.string.assistant_page_local_tools_javascript_engine_desc,
-            )
+        CardGroup(title = { Text("时间与设备") }) {
             toolItem(
                 option = LocalToolOption.TimeInfo,
                 icon = HugeIcons.Clock01,
@@ -256,34 +250,50 @@ private fun AssistantLocalToolContent(
                 },
             )
             toolItem(
-                option = LocalToolOption.Clipboard,
-                icon = HugeIcons.ClipboardPaste,
-                title = R.string.assistant_page_local_tools_clipboard_title,
-                description = R.string.assistant_page_local_tools_clipboard_desc,
+                option = LocalToolOption.ScreenTime,
+                icon = HugeIcons.SmartPhone01,
+                title = R.string.assistant_page_local_tools_screen_time_title,
+                description = R.string.assistant_page_local_tools_screen_time_desc,
             )
-            toolItem(
-                option = LocalToolOption.Tts,
-                icon = HugeIcons.VolumeHigh,
-                title = R.string.assistant_page_local_tools_tts_title,
-                description = R.string.assistant_page_local_tools_tts_desc,
-            )
+        }
+        CardGroup(title = { Text("对话") }) {
             toolItem(
                 option = LocalToolOption.AskUser,
                 icon = HugeIcons.MessageQuestion,
                 title = R.string.assistant_page_local_tools_ask_user_title,
                 description = R.string.assistant_page_local_tools_ask_user_desc,
             )
+        }
+        CardGroup(title = { Text("读写与剪贴板") }) {
             toolItem(
-                option = LocalToolOption.ScreenTime,
-                icon = HugeIcons.SmartPhone01,
-                title = R.string.assistant_page_local_tools_screen_time_title,
-                description = R.string.assistant_page_local_tools_screen_time_desc,
+                option = LocalToolOption.Clipboard,
+                icon = HugeIcons.ClipboardPaste,
+                title = R.string.assistant_page_local_tools_clipboard_title,
+                description = R.string.assistant_page_local_tools_clipboard_desc,
             )
+        }
+        CardGroup(title = { Text("日程") }) {
             toolItem(
                 option = LocalToolOption.Calendar,
                 icon = HugeIcons.Calendar03,
                 title = R.string.assistant_page_local_tools_calendar_title,
                 description = R.string.assistant_page_local_tools_calendar_desc,
+            )
+        }
+        CardGroup(title = { Text("语音") }) {
+            toolItem(
+                option = LocalToolOption.Tts,
+                icon = HugeIcons.VolumeHigh,
+                title = R.string.assistant_page_local_tools_tts_title,
+                description = R.string.assistant_page_local_tools_tts_desc,
+            )
+        }
+        CardGroup(title = { Text("计算与图表") }) {
+            toolItem(
+                option = LocalToolOption.JavascriptEngine,
+                icon = HugeIcons.JavaScript,
+                title = R.string.assistant_page_local_tools_javascript_engine_title,
+                description = R.string.assistant_page_local_tools_javascript_engine_desc,
             )
             toolItem(
                 option = LocalToolOption.ChartDisplay,
@@ -291,8 +301,10 @@ private fun AssistantLocalToolContent(
                 title = R.string.assistant_page_local_tools_chart_display_title,
                 description = R.string.assistant_page_local_tools_chart_display_desc,
             )
-            // 只有 github 渠道的 Android 11 及以上才有
-            if (PhoneUseManager.isSupported) {
+        }
+        // 只有 github 渠道的 Android 11 及以上才有
+        if (PhoneUseManager.isSupported) {
+            CardGroup(title = { Text("操作手机") }) {
                 toolItem(
                     option = LocalToolOption.PhoneUse,
                     icon = HugeIcons.Tap01,
