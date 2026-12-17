@@ -212,7 +212,7 @@ fun ChatRoomSettingsPage(assistantId: String, vm: SettingVM = koinViewModel()) {
                 CardGroup(title = { Text("时间") }) {
                     formItem(
                         headlineContent = { Text("时间戳位置") },
-                        supportingContent = { Text("哥哥的回复没有气泡时，「气泡内」会放到气泡下方") },
+                        supportingContent = { Text("他的回复没有气泡时，「气泡内」会放到气泡下方") },
                     ) {
                         ConnectedChoiceButtons(
                             options = MessageTimePosition.entries,
@@ -310,8 +310,8 @@ fun ChatRoomSettingsPage(assistantId: String, vm: SettingVM = koinViewModel()) {
             item {
                 CardGroup(title = { Text("备注") }) {
                     formItem(
-                        headlineContent = { Text("小宝给哥哥的备注（ID）") },
-                        supportingContent = { Text("显示在顶栏名字下面，和他的设置里的 ID 是同一个。哥哥看得到，也能自己改") },
+                        headlineContent = { Text("我给他的备注（ID）") },
+                        supportingContent = { Text("显示在顶栏名字下面，和他的设置里的 ID 是同一个。他看得到，也能自己改") },
                     ) {
                         OutlinedTextField(
                             value = assistantRemark,
@@ -321,7 +321,7 @@ fun ChatRoomSettingsPage(assistantId: String, vm: SettingVM = koinViewModel()) {
                             },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
-                            placeholder = { Text("给哥哥起个备注") },
+                            placeholder = { Text("给他起个备注") },
                         )
                     }
                     switchItem(
@@ -331,8 +331,8 @@ fun ChatRoomSettingsPage(assistantId: String, vm: SettingVM = koinViewModel()) {
                         headlineContent = { Text("显示 @") },
                     )
                     formItem(
-                        headlineContent = { Text("哥哥给小宝的备注") },
-                        supportingContent = { Text("设置后消息上方小宝的名字会显示成这个。哥哥看得到，也能自己改") },
+                        headlineContent = { Text("他给我的备注") },
+                        supportingContent = { Text("设置后消息上方我的名字会显示成这个。他看得到，也能自己改") },
                     ) {
                         OutlinedTextField(
                             value = userRemark,
@@ -342,7 +342,7 @@ fun ChatRoomSettingsPage(assistantId: String, vm: SettingVM = koinViewModel()) {
                             },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
-                            placeholder = { Text("哥哥怎么叫小宝") },
+                            placeholder = { Text("他怎么叫我") },
                         )
                     }
                 }
@@ -388,7 +388,7 @@ private fun ChatRoomPreview(
         ) {
             val remark = assistant.formattedRemark()
             Text(
-                text = if (remark.isNotEmpty()) "${assistant.name.ifBlank { "哥哥" }}  $remark" else assistant.name.ifBlank { "哥哥" },
+                text = if (remark.isNotEmpty()) "${assistant.name.ifBlank { "他" }}  $remark" else assistant.name.ifBlank { "他" },
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.align(Alignment.CenterHorizontally),
@@ -396,7 +396,7 @@ private fun ChatRoomPreview(
             PreviewMessage(
                 displaySetting = displaySetting,
                 isUser = false,
-                name = assistant.name.ifBlank { "哥哥" },
+                name = assistant.name.ifBlank { "他" },
                 avatar = { size, shape ->
                     UIAvatar(
                         name = assistant.name,
@@ -405,13 +405,13 @@ private fun ChatRoomPreview(
                         shape = shape,
                     )
                 },
-                text = "小宝今天乖不乖呀",
+                text = "今天乖不乖呀",
                 time = "21:30",
             )
             PreviewMessage(
                 displaySetting = displaySetting,
                 isUser = true,
-                name = assistant.userRemark.ifBlank { displaySetting.userNickname.ifBlank { "小宝" } },
+                name = assistant.userRemark.ifBlank { displaySetting.userNickname.ifBlank { "我" } },
                 avatar = { size, shape ->
                     UIAvatar(
                         name = displaySetting.userNickname,

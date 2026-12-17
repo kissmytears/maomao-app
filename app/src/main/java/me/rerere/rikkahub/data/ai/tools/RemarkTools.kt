@@ -20,7 +20,7 @@ private const val MAX_REMARK_CHARS = 30
 /**
  * 小猫屋：备注（像微信备注）。
  *
- * 小宝在「对话设置」里给哥哥、给自己起的备注会显示在聊天页顶栏和消息上方；
+ * 用户在「对话设置」里给哥哥、给自己起的备注会显示在聊天页顶栏和消息上方；
  * 哥哥每一轮都能在系统提示词里看到这两个备注，也可以用 set_remark 自己改。
  * 这个工具对所有对话常开，不需要在助手里单独打开。
  */
@@ -77,7 +77,7 @@ fun createRemarkTool(
                 settingsStore.updateAssistantRemark(assistant.id, userRemark = remark)
                 listOf(
                     UIMessagePart.Text(
-                        if (remark.isEmpty()) "已清除你给小宝的备注" else "已把你给小宝的备注改成「$remark」"
+                        if (remark.isEmpty()) "已清除你给用户的备注" else "已把你给用户的备注改成「$remark」"
                     )
                 )
             }
@@ -91,9 +91,9 @@ fun createRemarkTool(
 internal fun buildRemarkPrompt(assistantRemark: String, userRemark: String): String = buildString {
     append("<remark>\n")
     if (assistantRemark.isNotBlank() || userRemark.isNotBlank()) {
-        append(if (assistantRemark.isNotBlank()) "小宝给你的 ID/备注是「$assistantRemark」" else "小宝还没给你设 ID/备注")
+        append(if (assistantRemark.isNotBlank()) "用户给你的 ID/备注是「$assistantRemark」" else "用户还没给你设 ID/备注")
         append("；")
-        append(if (userRemark.isNotBlank()) "你给小宝的备注是「$userRemark」" else "你还没给小宝备注")
+        append(if (userRemark.isNotBlank()) "你给用户的备注是「$userRemark」" else "你还没给用户备注")
         append("。")
     }
     append("你可以用 set_remark 工具修改这两个备注。")

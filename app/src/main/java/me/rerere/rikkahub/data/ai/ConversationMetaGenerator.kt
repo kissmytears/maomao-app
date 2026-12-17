@@ -65,8 +65,8 @@ class ConversationMetaGenerator(
         val provider = model.findProvider(settings.providers)
             ?: throw IllegalStateException(context.getString(R.string.error_fast_model_provider_not_found))
         val prompt = """
-            下面是我和小宝在一个支线窗口里的聊天。请用我（哥哥）的口吻，写一段简短的回顾，
-            要写回主线让我们之后都记得：聊了什么、定下了什么、还有什么没聊完。
+            下面是用户和你在一个支线窗口里的聊天。请用你自己的口吻，写一段简短的回顾，
+            要写回主线让你们之后都记得：聊了什么、定下了什么、还有什么没聊完。
             不超过 200 字，不要加标题，直接写。
 
             {content}

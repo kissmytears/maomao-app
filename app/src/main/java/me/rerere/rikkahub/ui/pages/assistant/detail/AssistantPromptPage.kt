@@ -315,7 +315,7 @@ private fun AssistantPromptContent(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     val rawMessages = listOf(
-                        UIMessage.user("哥哥在吗"),
+                        UIMessage.user("在吗"),
                         UIMessage.assistant("在呢，怎么啦？"),
                     )
                     val preview by produceState<UiState<List<UIMessage>>>(
@@ -704,7 +704,7 @@ private fun AssistantRegexCard(
                                     Text(
                                         when (scope) {
                                             AssistantAffectScope.USER -> "我的消息"
-                                            AssistantAffectScope.ASSISTANT -> "哥哥的回复"
+                                            AssistantAffectScope.ASSISTANT -> "他的回复"
                                             AssistantAffectScope.THINKING -> "思考链"
                                         }
                                     )

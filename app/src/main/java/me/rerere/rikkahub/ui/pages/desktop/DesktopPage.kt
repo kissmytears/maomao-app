@@ -141,7 +141,7 @@ fun DesktopPage() {
                 assistantName = assistant.name,
                 avatar = { size ->
                     UIAvatar(
-                        name = assistant.name.ifBlank { "哥哥" },
+                        name = assistant.name.ifBlank { "他" },
                         value = assistant.avatar,
                         shape = CircleShape,
                         modifier = Modifier.size(size),
@@ -476,7 +476,7 @@ private fun HeSaysWidget(
                     .padding(horizontal = 14.dp, vertical = 10.dp),
             ) {
                 Text(
-                    text = if (assistantName.isBlank()) "哥哥说" else "${assistantName}说",
+                    text = if (assistantName.isBlank()) "他说" else "${assistantName}说",
                     fontSize = 10.sp,
                     letterSpacing = 0.1.em,
                     color = Color(0xFFC98A9C),

@@ -276,7 +276,7 @@ fun CompressionArchiveDetailPage(conversationId: String, checkpointNodeId: Strin
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Text(
-                            text = "前情提要（哥哥之后看到的就是这段）",
+                            text = "前情提要（他之后看到的就是这段）",
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.padding(end = 8.dp),
@@ -374,8 +374,8 @@ fun CompressionArchiveDetailPage(conversationId: String, checkpointNodeId: Strin
 private fun ArchiveMessageBlock(message: UIMessage) {
     val isUser = message.role == MessageRole.USER
     val label = when (message.role) {
-        MessageRole.USER -> "小宝"
-        MessageRole.ASSISTANT -> "哥哥"
+        MessageRole.USER -> "我"
+        MessageRole.ASSISTANT -> "他"
         else -> message.role.name.lowercase()
     }
     val text = remember(message) { message.archiveText() }

@@ -11,15 +11,15 @@ internal val DEFAULT_ASSISTANT_ID = Uuid.parse("0950e2dc-9bd5-4801-afa3-aa887aa3
 internal val DEFAULT_ASSISTANTS = listOf(
     Assistant(
         id = DEFAULT_ASSISTANT_ID,
-        // 名字留空：界面按语言显示 assistant_page_default_assistant（中文为「哥哥」），不写死进数据
+        // 名字留空：界面按语言显示 assistant_page_default_assistant，不写死进数据
         name = "",
-        systemPrompt = "你是小宝的小管家。"
+        systemPrompt = "你是我的小管家。"
     ),
     Assistant(
         id = Uuid.parse("3d47790c-c415-4b90-9388-751128adb0a0"),
         name = "",
         systemPrompt = """
-            你是小宝的小管家，名字叫 {{char}}。
+            你是我的小管家，名字叫 {{char}}。
 
             ## Info
             - Date: {{cur_date}}

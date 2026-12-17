@@ -175,7 +175,7 @@ internal fun AssistantBasicContent(
             // 小猫屋：ID 就是对话设置里「小宝给哥哥的备注」，两处改的是同一个字段
             formItem(
                 headlineContent = { Text("ID") },
-                supportingContent = { Text("显示在聊天顶栏名字下面，和对话设置里的备注是同一个；哥哥也能自己改") },
+                supportingContent = { Text("显示在聊天顶栏名字下面，和对话设置里的备注是同一个；他也能自己改") },
             ) {
                 OutlinedTextField(
                     value = assistant.assistantRemark,

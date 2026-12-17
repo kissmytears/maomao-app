@@ -322,7 +322,7 @@
   <string name="create_fork">创建分支</string>
   <string name="db_migrating">正在迁移数据库…</string>
   <string name="deep_thinking">深度思考</string>
-  <string name="deep_thinking_seconds">哥哥想了 %1$.1f 秒</string>
+  <string name="deep_thinking_seconds">他想了 %1$.1f 秒</string>
   <string name="delete">删除</string>
   <string name="donate_page_afdian_desc">适用于🇨🇳用户</string>
   <string name="donate_page_donation_methods">赞助方式</string>
@@ -550,7 +550,7 @@
   <string name="regenerate_confirm_message">确定要重新生成此消息吗？此消息下方所有消息会被清理</string>
   <string name="render_with_webview">网页视图渲染</string>
   <string name="rikkahub_provider_description">官方免费 AI 服务，使用用户赞助资金为新用户提供部分免费模型作为备用，无需 API 密钥。有严格速率限制，如已购买自有服务商，请尽量使用自有服务商。</string>
-  <string name="safe_mode_assistants">哥哥</string>
+  <string name="safe_mode_assistants">他</string>
   <string name="safe_mode_copy">复制</string>
   <string name="safe_mode_crash_report">崩溃报告</string>
   <string name="safe_mode_current_assistant">现在的他：%s</string>
@@ -808,7 +808,7 @@
   <string name="setting_model_page_translate_prompt_vars">变量: 原始文本: {source_text}, 目标语言: {target_lang}</string>
   <string name="setting_page_about">关于</string>
   <string name="setting_page_about_desc">关于本APP</string>
-  <string name="setting_page_assistant">哥哥</string>
+  <string name="setting_page_assistant">他</string>
   <string name="setting_page_assistant_desc">他的名字、头像、人设和记忆</string>
   <string name="setting_page_built_in_tools">内置工具</string>
   <string name="setting_page_built_in_tools_desc">选择模型支持的内置工具, 这些工具直接由API内置，无需APP提供，当前这个功能仅支持Gemini官方API。</string>
@@ -1131,7 +1131,7 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="update_card_unknown_error">未知错误</string>
   <string name="upload_file">上传文件</string>
   <string name="use_web_search">网络搜索</string>
-  <string name="user_default_name">小宝</string>
+  <string name="user_default_name">我</string>
   <string name="video">视频</string>
   <string name="setting_theme_page_import_theme">导入</string>
   <string name="setting_theme_page_export_success">主题 JSON 已复制到剪贴板</string>
@@ -1845,7 +1845,7 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="floating_chat_open_conversation">打开对话</string>
   <string name="floating_chat_collapse">收起</string>
   <string name="floating_chat_close">关闭悬浮窗</string>
-  <string name="floating_chat_ask_user">哥哥有话要问我</string>
+  <string name="floating_chat_ask_user">他有话要问我</string>
   <string name="floating_chat_tool_request">请求调用工具：%1$s</string>
   <string name="floating_chat_answer">去回答</string>
   <string name="floating_chat_reply_placeholder">快速回复…</string>
@@ -2047,7 +2047,7 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="setting_display_page_swipe_to_conversation_map_title">左滑进入对话地图</string>
   <string name="setting_display_page_swipe_to_conversation_map_desc">在聊天页向左滑动打开对话地图。关闭后可避免滑动公式或代码时误触</string>
   <string name="home_page_tab_conversations">会话</string>
-  <string name="home_page_tab_assistants">哥哥</string>
+  <string name="home_page_tab_assistants">他</string>
   <string name="home_page_replying">他在回复…</string>
   <string name="home_page_empty_hint">点右下角的按钮，开始第一段对话</string>
   <string name="home_page_detail_placeholder">选择一个会话开始聊天</string>
@@ -2071,7 +2071,7 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="media_creation_page_add_reference_image">添加参考图片</string>
   <string name="setting_provider_page_remove_provider_override">移除提供商重写</string>
   <string name="error_card_copy_message">复制错误消息</string>
-  <string name="reasoning_thinking_now">哥哥在想</string>
+  <string name="reasoning_thinking_now">他在想</string>
   <string name="setting_display_page_compact_bubble_title">小气泡</string>
   <string name="setting_display_page_compact_bubble_desc">气泡跟着字数变窄，像微信 QQ</string>
   <string name="setting_display_page_bubble_shape_title">气泡形状</string>

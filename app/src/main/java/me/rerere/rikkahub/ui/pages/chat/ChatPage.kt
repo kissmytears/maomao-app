@@ -430,7 +430,7 @@ private fun ChatPageContent(
                         navigateToChatPage(navController, chatId = sideId, assistantId = conversation.assistantId)
                     },
                     onWriteBack = {
-                        toaster.show("哥哥在整理支线…")
+                        toaster.show("他在整理支线…")
                         vm.writeBackToMain { result ->
                             result.onSuccess { toaster.show("已经写回主线啦") }
                                 .onFailure { toaster.show("写回失败：${it.message}", type = ToastType.Error) }
