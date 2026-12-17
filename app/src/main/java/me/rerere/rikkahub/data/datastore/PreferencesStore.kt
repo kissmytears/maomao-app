@@ -13,6 +13,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
 import kotlinx.coroutines.CancellationException
@@ -102,9 +103,48 @@ class SettingsStore internal constructor(
         val VERSION = intPreferencesKey("data_version")
 
         // UI设置
-        val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val THEME_ID = stringPreferencesKey("theme_id")
         val CUSTOM_THEMES = stringPreferencesKey("custom_themes")
+        val CARD_TEXTURE = stringPreferencesKey("card_texture")
+        val CUSTOM_THEME_COLOR = longPreferencesKey("custom_theme_color_argb")
+        val CARD_MATERIAL = stringPreferencesKey("card_material")
+        val DESKTOP_LAYOUT = stringPreferencesKey("desktop_layout")
+        val DESKTOP_STYLE = stringPreferencesKey("desktop_style")
+        val DIARY_ENTRIES = stringPreferencesKey("diary_entries")
+        val MOMENT_POSTS = stringPreferencesKey("moment_posts")
+        val DIARY_AI_READ = booleanPreferencesKey("diary_ai_read")
+        val ANNIVERSARIES = stringPreferencesKey("anniversaries")
+        val LETTERS = stringPreferencesKey("letters")
+        val SPLASH_ENABLED = booleanPreferencesKey("splash_enabled")
+        val DESKTOP_SCHEMES = stringPreferencesKey("desktop_schemes")
+        val CHAT_APPEARANCE_PACKS = stringPreferencesKey("chat_appearance_packs")
+        val RELAY_SITES = stringPreferencesKey("relay_sites")
+        val ACTIVE_DESKTOP_SCHEME = stringPreferencesKey("active_desktop_scheme")
+        val STICKER_PACKS = stringPreferencesKey("sticker_packs")
+        val STICKERS = stringPreferencesKey("stickers")
+        val DESKTOP_PHOTO_WIDGETS = stringPreferencesKey("desktop_photo_widgets")
+        val COTTAGE_APP_ORDER = stringPreferencesKey("cottage_app_order")
+        val COTTAGE_HIDDEN_APPS = stringPreferencesKey("cottage_hidden_apps")
+        val ALBUM_PHOTOS = stringPreferencesKey("album_photos")
+        val BOOKS = stringPreferencesKey("books")
+        val READING_SESSIONS = stringPreferencesKey("reading_sessions")
+        val MOOD_ENTRIES = stringPreferencesKey("mood_entries")
+        val CYCLE_ENTRIES = stringPreferencesKey("cycle_entries")
+        val SPACE_INTRO = stringPreferencesKey("space_intro")
+        val SPACE_INTRO_FOR_HIM = booleanPreferencesKey("space_intro_for_him")
+        val DESK_NOTE = stringPreferencesKey("desk_note")
+        val MET_EPOCH_DAY = longPreferencesKey("met_epoch_day")
+        val MUSIC_TRACKS = stringPreferencesKey("music_tracks")
+        val MUSIC_SETTINGS = stringPreferencesKey("music_settings")
+        val ENV_SETTINGS = stringPreferencesKey("env_settings")
+        val NOTEBOOK_ENTRIES = stringPreferencesKey("notebook_entries")
+        val MINI_APPS = stringPreferencesKey("mini_apps")
+        val PATROL_ENABLED = booleanPreferencesKey("patrol_enabled")
+        val APP_LOCK_ENABLED = booleanPreferencesKey("app_lock_enabled")
+        val HIDE_DRAWER = booleanPreferencesKey("hide_drawer")
+        val APP_LOCK_PACKAGES = stringPreferencesKey("app_lock_packages")
+        val HIM_DIARY_SCHEDULE = stringPreferencesKey("him_diary_schedule")
+        val HIM_MOMENT_SCHEDULE = stringPreferencesKey("him_moment_schedule")
         val DISPLAY_SETTING = stringPreferencesKey("display_setting")
         val NETWORK_SETTING = stringPreferencesKey("network_setting")
         val DEVELOPER_MODE = booleanPreferencesKey("developer_mode")
@@ -133,6 +173,7 @@ class SettingsStore internal constructor(
         // 自动压缩
         val ENABLE_AUTO_COMPRESS = booleanPreferencesKey("enable_auto_compress")
         val AUTO_COMPRESS_THRESHOLD = floatPreferencesKey("auto_compress_threshold")
+        val AUTO_COMPRESS_MESSAGE_COUNT = intPreferencesKey("auto_compress_message_count")
 
         // 提供商
         val PROVIDERS = stringPreferencesKey("providers")

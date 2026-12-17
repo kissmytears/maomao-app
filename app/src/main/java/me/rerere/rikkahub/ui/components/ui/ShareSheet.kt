@@ -1,5 +1,9 @@
 package me.rerere.rikkahub.ui.components.ui
 
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialSheetShape
+
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -38,7 +42,7 @@ fun ShareSheet(
 ) {
     val context = LocalContext.current
     if (state.isShow) {
-        ModalBottomSheet(
+        ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), 
             onDismissRequest = {
                 state.dismiss()
             },
@@ -57,7 +61,7 @@ fun ShareSheet(
                 ) {
                     Text("共享你的LLM模型", style = MaterialTheme.typography.titleLarge)
 
-                    IconButton(
+                    IconButton(colors = materialIconButtonColors(), 
                         onClick = {
                             val intent = Intent(Intent.ACTION_SEND)
                             intent.type = "text/plain"

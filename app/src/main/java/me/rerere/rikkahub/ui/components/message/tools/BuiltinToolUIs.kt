@@ -1,5 +1,9 @@
 package me.rerere.rikkahub.ui.components.message.tools
 
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialCardElevation
+import me.rerere.rikkahub.ui.theme.materialTonalIconButtonColors
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -355,7 +359,7 @@ object TextToSpeechToolUI : ToolUIRenderer {
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
-            FilledTonalIconButton(
+            FilledTonalIconButton(colors = materialTonalIconButtonColors(), 
                 onClick = { scope.launch { eventBus.emit(AppEvent.Speak(text)) } },
                 modifier = Modifier.size(28.dp),
             ) {
@@ -777,7 +781,7 @@ private fun SearchWebPreview(
 
         if (answer != null) {
             item {
-                Card(
+                Card(border = materialBorder(), elevation = materialCardElevation(), 
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.primaryContainer
                     )
@@ -831,7 +835,7 @@ private fun SearchWebPreview(
                     }
                 }
 
-                Card(
+                Card(border = materialBorder(), elevation = materialCardElevation(), 
                     onClick = { context.openUrl(url) },
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.tertiaryContainer,

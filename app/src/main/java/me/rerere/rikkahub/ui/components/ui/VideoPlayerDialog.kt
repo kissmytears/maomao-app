@@ -1,5 +1,9 @@
 package me.rerere.rikkahub.ui.components.ui
 
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialOutlinedButtonColors
+
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -104,7 +108,7 @@ fun VideoPlayerDialog(
                         style = MaterialTheme.typography.bodyMedium,
                         textAlign = TextAlign.Center,
                     )
-                    OutlinedButton(
+                    OutlinedButton(colors = materialOutlinedButtonColors(), border = materialBorder(), 
                         onClick = {
                             val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
                             val intent = Intent(Intent.ACTION_VIEW).apply {
@@ -118,7 +122,7 @@ fun VideoPlayerDialog(
                     }
                 }
             }
-            IconButton(
+            IconButton(colors = materialIconButtonColors(), 
                 onClick = onDismissRequest,
                 modifier = Modifier
                     .align(Alignment.TopStart)

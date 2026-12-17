@@ -1,5 +1,8 @@
 package me.rerere.rikkahub.ui.components.ai
 
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialRadioColors
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandHorizontally
@@ -150,7 +153,7 @@ internal fun SearchPickerPage(
         SheetHeader(
             title = stringResource(R.string.use_web_search),
             navigationIcon = {
-                IconButton(onClick = onBack) {
+                IconButton(colors = materialIconButtonColors(), onClick = onBack) {
                     Icon(HugeIcons.ArrowLeft01, contentDescription = stringResource(R.string.back))
                 }
             },
@@ -317,7 +320,7 @@ private fun SearchPicker(
                 trailingContent = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         // 搜索设置只和本地搜索的服务商有关，跟着这一行一起出现
-                        IconButton(
+                        IconButton(colors = materialIconButtonColors(), 
                             onClick = {
                                 onDismiss()
                                 navBackStack.navigate(Screen.SettingSearch)
@@ -369,7 +372,7 @@ internal fun SearchProviderPicker(
         SheetHeader(
             title = stringResource(R.string.search_picker_select_provider),
             navigationIcon = {
-                IconButton(onClick = onBack) {
+                IconButton(colors = materialIconButtonColors(), onClick = onBack) {
                     Icon(HugeIcons.ArrowLeft01, contentDescription = stringResource(R.string.back))
                 }
             },
@@ -397,7 +400,7 @@ internal fun SearchProviderPicker(
                         SearchAbilityTagLine(options = service)
                     },
                     trailingContent = {
-                        RadioButton(selected = selected, onClick = null)
+                        RadioButton(colors = materialRadioColors(), selected = selected, onClick = null)
                     },
                 ) {
                     Text(service.displayName)

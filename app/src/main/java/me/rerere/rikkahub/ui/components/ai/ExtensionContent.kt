@@ -1,5 +1,8 @@
 package me.rerere.rikkahub.ui.components.ai
 
+import me.rerere.rikkahub.ui.theme.materialSwitchColors
+import me.rerere.rikkahub.ui.theme.materialTonalButtonColors
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -208,7 +211,7 @@ private fun ExtensionListItem(
         } else null,
         trailingContent = {
             // 整行都能点击切换，开关只用来显示状态
-            Switch(checked = checked, onCheckedChange = null)
+            Switch(colors = materialSwitchColors(), checked = checked, onCheckedChange = null)
         },
     ) {
         Text(title)
@@ -223,7 +226,7 @@ private fun ManageButton(onClick: () -> Unit) {
             .padding(top = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
-        FilledTonalButton(onClick = onClick) {
+        FilledTonalButton(colors = materialTonalButtonColors(), onClick = onClick) {
             Icon(
                 imageVector = HugeIcons.Settings03,
                 contentDescription = null,
@@ -286,7 +289,7 @@ fun ExtensionEmptyState(
             }
         }
         if (buttonText != null && onAction != null) {
-            FilledTonalButton(onClick = onAction) {
+            FilledTonalButton(colors = materialTonalButtonColors(), onClick = onAction) {
                 Icon(
                     imageVector = HugeIcons.Link01,
                     contentDescription = null,

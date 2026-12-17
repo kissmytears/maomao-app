@@ -1,5 +1,12 @@
 package me.rerere.rikkahub.ui.pages.chat
 
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialDialogShape
+import me.rerere.rikkahub.ui.theme.materialMenuShape
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+import me.rerere.rikkahub.ui.theme.materialSheetShape
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -298,7 +305,7 @@ fun ChatDrawerContent(
         }
     }
 
-    ModalDrawerSheet(
+    ModalDrawerSheet(drawerContainerColor = materialContainer(), 
         modifier = Modifier.width(300.dp)
     ) {
         Column(
@@ -411,7 +418,7 @@ fun ChatDrawerContent(
                             showMenuPopup = true
                         },
                     )
-                    DropdownMenu(
+                    DropdownMenu(containerColor = materialContainer(), shape = materialMenuShape(), 
                         expanded = showMenuPopup,
                         onDismissRequest = { showMenuPopup = false }
                     ) {
@@ -467,7 +474,7 @@ fun ChatDrawerContent(
 
     // 昵称编辑对话框
     nicknameEditState.EditStateContent { nickname, onUpdate ->
-        AlertDialog(
+        AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
             onDismissRequest = {
                 nicknameEditState.dismiss()
             },
@@ -475,7 +482,7 @@ fun ChatDrawerContent(
                 Text(stringResource(R.string.chat_page_edit_nickname))
             },
             text = {
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = nickname,
                     onValueChange = onUpdate,
                     modifier = Modifier.fillMaxWidth(),
@@ -484,7 +491,7 @@ fun ChatDrawerContent(
                 )
             },
             confirmButton = {
-                TextButton(
+                TextButton(colors = materialTextButtonColors(), 
                     onClick = {
                         nicknameEditState.confirm()
                     }
@@ -493,7 +500,7 @@ fun ChatDrawerContent(
                 }
             },
             dismissButton = {
-                TextButton(
+                TextButton(colors = materialTextButtonColors(), 
                     onClick = {
                         nicknameEditState.dismiss()
                     }
@@ -517,7 +524,7 @@ fun ChatDrawerContent(
                 }
             }
         }
-        ModalBottomSheet(
+        ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), 
             onDismissRequest = {
                 showMoveToFolderSheet = false
                 conversationToMoveFolder = null
@@ -604,11 +611,11 @@ fun ChatDrawerContent(
     // 新建文件夹对话框
     if (showCreateFolderDialog) {
         var name by remember { mutableStateOf("") }
-        AlertDialog(
+        AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
             onDismissRequest = { showCreateFolderDialog = false },
             title = { Text(stringResource(R.string.chat_page_create_folder)) },
             text = {
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = name,
                     onValueChange = { name = it },
                     modifier = Modifier.fillMaxWidth(),
@@ -617,7 +624,7 @@ fun ChatDrawerContent(
                 )
             },
             confirmButton = {
-                TextButton(
+                TextButton(colors = materialTextButtonColors(), 
                     onClick = {
                         drawerVm.createFolder(name)
                         showCreateFolderDialog = false
@@ -626,7 +633,7 @@ fun ChatDrawerContent(
                 ) { Text(stringResource(R.string.chat_page_save)) }
             },
             dismissButton = {
-                TextButton(onClick = { showCreateFolderDialog = false }) {
+                TextButton(colors = materialTextButtonColors(), onClick = { showCreateFolderDialog = false }) {
                     Text(stringResource(R.string.chat_page_cancel))
                 }
             }
@@ -636,11 +643,11 @@ fun ChatDrawerContent(
     // 重命名文件夹对话框
     folderToRename?.let { folder ->
         var name by remember(folder.id) { mutableStateOf(folder.name) }
-        AlertDialog(
+        AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
             onDismissRequest = { folderToRename = null },
             title = { Text(stringResource(R.string.chat_page_rename_folder)) },
             text = {
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = name,
                     onValueChange = { name = it },
                     modifier = Modifier.fillMaxWidth(),
@@ -648,7 +655,7 @@ fun ChatDrawerContent(
                 )
             },
             confirmButton = {
-                TextButton(
+                TextButton(colors = materialTextButtonColors(), 
                     onClick = {
                         drawerVm.renameFolder(folder.id, name)
                         folderToRename = null
@@ -657,7 +664,7 @@ fun ChatDrawerContent(
                 ) { Text(stringResource(R.string.chat_page_save)) }
             },
             dismissButton = {
-                TextButton(onClick = { folderToRename = null }) {
+                TextButton(colors = materialTextButtonColors(), onClick = { folderToRename = null }) {
                     Text(stringResource(R.string.chat_page_cancel))
                 }
             }
@@ -666,12 +673,12 @@ fun ChatDrawerContent(
 
     // 删除文件夹确认
     folderToDelete?.let { folder ->
-        AlertDialog(
+        AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
             onDismissRequest = { folderToDelete = null },
             title = { Text(stringResource(R.string.chat_page_delete_folder)) },
             text = { Text(stringResource(R.string.chat_page_delete_folder_confirm, folder.name)) },
             confirmButton = {
-                TextButton(
+                TextButton(colors = materialTextButtonColors(), 
                     onClick = {
                         if (drawerVm.deleteFolder(folder.id)) {
                             folderToDelete = null
@@ -683,7 +690,7 @@ fun ChatDrawerContent(
                 ) { Text(stringResource(R.string.chat_page_delete)) }
             },
             dismissButton = {
-                TextButton(onClick = { folderToDelete = null }) {
+                TextButton(colors = materialTextButtonColors(), onClick = { folderToDelete = null }) {
                     Text(stringResource(R.string.chat_page_cancel))
                 }
             }
@@ -692,7 +699,7 @@ fun ChatDrawerContent(
 
     // 移动到助手 Bottom Sheet
     if (showMoveToAssistantSheet) {
-        ModalBottomSheet(
+        ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), 
             onDismissRequest = {
                 showMoveToAssistantSheet = false
                 conversationToMove = null
@@ -916,7 +923,7 @@ private fun FolderBar(
                     onClick = { onSelect(folder.id) },
                     onLongClick = { menuExpanded = true },
                 )
-                DropdownMenu(
+                DropdownMenu(containerColor = materialContainer(), shape = materialMenuShape(), 
                     expanded = menuExpanded,
                     onDismissRequest = { menuExpanded = false },
                 ) {
@@ -975,7 +982,7 @@ private fun ConversationSortButton(
                 )
             }
         }
-        DropdownMenu(
+        DropdownMenu(containerColor = materialContainer(), shape = materialMenuShape(), 
             expanded = menuExpanded,
             onDismissRequest = { menuExpanded = false },
         ) {

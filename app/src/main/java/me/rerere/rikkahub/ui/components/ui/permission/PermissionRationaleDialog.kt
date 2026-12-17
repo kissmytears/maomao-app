@@ -1,5 +1,10 @@
 package me.rerere.rikkahub.ui.components.ui.permission
 
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialButtonColors
+import me.rerere.rikkahub.ui.theme.materialCardElevation
+import me.rerere.rikkahub.ui.theme.materialOutlinedButtonColors
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,7 +52,7 @@ internal fun PermissionRationaleDialog(
     Dialog(
         onDismissRequest = onCancel,
     ) {
-        Card(
+        Card(border = materialBorder(), elevation = materialCardElevation(), 
             modifier = modifier
                 .fillMaxWidth()
                 .padding(16.dp),
@@ -120,14 +125,14 @@ internal fun PermissionRationaleDialog(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        OutlinedButton(
+                        OutlinedButton(colors = materialOutlinedButtonColors(), border = materialBorder(), 
                             onClick = onCancel,
                             modifier = Modifier.weight(1f)
                         ) {
                             Text(stringResource(R.string.cancel))
                         }
 
-                        Button(
+                        Button(colors = materialButtonColors(), 
                             onClick = onProceed, // 这里会跳转到设置
                             modifier = Modifier.weight(1f)
                         ) {
@@ -140,14 +145,14 @@ internal fun PermissionRationaleDialog(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        OutlinedButton(
+                        OutlinedButton(colors = materialOutlinedButtonColors(), border = materialBorder(), 
                             onClick = onCancel,
                             modifier = Modifier.weight(1f)
                         ) {
                             Text(stringResource(R.string.cancel))
                         }
 
-                        Button(
+                        Button(colors = materialButtonColors(), 
                             onClick = onProceed,
                             modifier = Modifier.weight(1f)
                         ) {
@@ -169,7 +174,7 @@ private fun PermissionItem(
     modifier: Modifier = Modifier,
     isPermanentlyDenied: Boolean = false,
 ) {
-    Card(
+    Card(border = materialBorder(), elevation = materialCardElevation(), 
         modifier = modifier,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
@@ -195,7 +200,7 @@ private fun PermissionItem(
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     if (permissionInfo.required) {
-                        Card(
+                        Card(border = materialBorder(), elevation = materialCardElevation(), 
                             colors = CardDefaults.cardColors(
                                 containerColor = MaterialTheme.colorScheme.errorContainer
                             ),
@@ -211,7 +216,7 @@ private fun PermissionItem(
                     }
 
                     if (isPermanentlyDenied) {
-                        Card(
+                        Card(border = materialBorder(), elevation = materialCardElevation(), 
                             colors = CardDefaults.cardColors(
                                 containerColor = MaterialTheme.colorScheme.error.copy(alpha = 0.8f)
                             ),

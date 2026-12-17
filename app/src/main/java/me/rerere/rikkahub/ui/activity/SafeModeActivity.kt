@@ -1,5 +1,17 @@
 package me.rerere.rikkahub.ui.activity
 
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialButtonColors
+import me.rerere.rikkahub.ui.theme.materialCardElevation
+import me.rerere.rikkahub.ui.theme.materialChipColors
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialDialogShape
+import me.rerere.rikkahub.ui.theme.materialOutlinedButtonColors
+import me.rerere.rikkahub.ui.theme.materialSheetShape
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+import me.rerere.rikkahub.ui.theme.materialTonalButtonColors
+import me.rerere.rikkahub.ui.theme.materialTopBarColors
+
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -180,7 +192,7 @@ class SafeModeActivity : ComponentActivity() {
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     topBar = {
-                        TopAppBar(title = { Text(stringResource(R.string.safe_mode_title)) })
+                        TopAppBar(colors = materialTopBarColors(), title = { Text(stringResource(R.string.safe_mode_title)) })
                     }
                 ) { innerPadding ->
                     Column(
@@ -203,7 +215,7 @@ class SafeModeActivity : ComponentActivity() {
                             style = MaterialTheme.typography.bodyLarge,
                         )
 
-                        Button(
+                        Button(colors = materialButtonColors(), 
                             onClick = {
                                 startActivity(Intent(this@SafeModeActivity, RouteActivity::class.java))
                                 finish()
@@ -213,14 +225,14 @@ class SafeModeActivity : ComponentActivity() {
                             Text(stringResource(R.string.safe_mode_enter_app))
                         }
 
-                        OutlinedButton(
+                        OutlinedButton(colors = materialOutlinedButtonColors(), border = materialBorder(), 
                             onClick = { showAssistantPicker = true },
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(stringResource(R.string.safe_mode_switch_assistant))
                         }
 
-                        OutlinedButton(
+                        OutlinedButton(colors = materialOutlinedButtonColors(), border = materialBorder(), 
                             onClick = {
                                 val timestamp = LocalDateTime.now()
                                     .format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"))
@@ -236,7 +248,7 @@ class SafeModeActivity : ComponentActivity() {
                             )
                         }
 
-                        OutlinedButton(
+                        OutlinedButton(colors = materialOutlinedButtonColors(), border = materialBorder(), 
                             onClick = { showImportConfirm = true },
                             enabled = !busy,
                             modifier = Modifier.fillMaxWidth()
@@ -260,7 +272,7 @@ class SafeModeActivity : ComponentActivity() {
                                             Text("%.1f million characters".format(chars / 1_000_000f))
                                         },
                                         trailingContent = {
-                                            FilledTonalButton(
+                                            FilledTonalButton(colors = materialTonalButtonColors(), 
                                                 onClick = { pendingClearKey = key },
                                                 enabled = !clearing,
                                             ) {
@@ -281,7 +293,7 @@ class SafeModeActivity : ComponentActivity() {
                                     text = stringResource(R.string.safe_mode_crash_report),
                                     style = MaterialTheme.typography.titleSmall,
                                 )
-                                OutlinedButton(
+                                OutlinedButton(colors = materialOutlinedButtonColors(), border = materialBorder(), 
                                     onClick = {
                                         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                                         cm.setPrimaryClip(ClipData.newPlainText("crash", stackTrace))
@@ -290,7 +302,7 @@ class SafeModeActivity : ComponentActivity() {
                                     Text(stringResource(R.string.safe_mode_copy))
                                 }
                             }
-                            Card(
+                            Card(border = materialBorder(), elevation = materialCardElevation(), 
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .weight(1f),
@@ -315,12 +327,12 @@ class SafeModeActivity : ComponentActivity() {
                 }
 
                 if (showImportConfirm) {
-                    AlertDialog(
+                    AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
                         onDismissRequest = { showImportConfirm = false },
                         title = { Text(stringResource(R.string.backup_page_local_backup_import)) },
                         text = { Text(stringResource(R.string.backup_page_import_overwrite_confirm)) },
                         confirmButton = {
-                            TextButton(
+                            TextButton(colors = materialTextButtonColors(), 
                                 onClick = {
                                     showImportConfirm = false
                                     importLauncher.launch(arrayOf("application/zip"))
@@ -330,7 +342,7 @@ class SafeModeActivity : ComponentActivity() {
                             }
                         },
                         dismissButton = {
-                            TextButton(onClick = { showImportConfirm = false }) {
+                            TextButton(colors = materialTextButtonColors(), onClick = { showImportConfirm = false }) {
                                 Text(stringResource(R.string.cancel))
                             }
                         },
@@ -342,7 +354,7 @@ class SafeModeActivity : ComponentActivity() {
                 }
 
                 pendingClearKey?.let { key ->
-                    AlertDialog(
+                    AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
                         onDismissRequest = { pendingClearKey = null },
                         title = { Text("Clear ${storedFieldLabel(key)}?") },
                         text = {
@@ -352,7 +364,7 @@ class SafeModeActivity : ComponentActivity() {
                             )
                         },
                         confirmButton = {
-                            TextButton(
+                            TextButton(colors = materialTextButtonColors(), 
                                 onClick = {
                                     pendingClearKey = null
                                     clearing = true
@@ -369,7 +381,7 @@ class SafeModeActivity : ComponentActivity() {
                             }
                         },
                         dismissButton = {
-                            TextButton(onClick = { pendingClearKey = null }) { Text("Cancel") }
+                            TextButton(colors = materialTextButtonColors(), onClick = { pendingClearKey = null }) { Text("Cancel") }
                         },
                     )
                 }
@@ -413,7 +425,7 @@ private fun AssistantPickerSheet(
         else settings.assistants.filter { it.tags.any { id -> id in selectedTagIds } }
     }
 
-    ModalBottomSheet(
+    ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), 
         onDismissRequest = onDismiss,
         sheetState = sheetState,
     ) {
@@ -436,7 +448,7 @@ private fun AssistantPickerSheet(
                     contentPadding = PaddingValues(bottom = 8.dp)
                 ) {
                     items(settings.assistantTags, key = { it.id }) { tag ->
-                        FilterChip(
+                        FilterChip(colors = materialChipColors(), border = materialBorder(), 
                             onClick = {
                                 selectedTagIds = if (tag.id in selectedTagIds) {
                                     selectedTagIds - tag.id
@@ -458,7 +470,7 @@ private fun AssistantPickerSheet(
             ) {
                 items(filteredAssistants, key = { it.id }) { assistant ->
                     val checked = assistant.id == settings.assistantId
-                    Card(
+                    Card(border = materialBorder(), elevation = materialCardElevation(), 
                         onClick = {
                             scope.launch {
                                 sheetState.hide()

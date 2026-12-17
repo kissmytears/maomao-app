@@ -1,5 +1,12 @@
 package me.rerere.rikkahub.ui.components.ai
 
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialCardElevation
+import me.rerere.rikkahub.ui.theme.materialChipColors
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialSheetShape
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -133,7 +140,7 @@ private fun AssistantPickerSheet(
         }
     }
 
-    ModalBottomSheet(
+    ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), 
         onDismissRequest = onDismiss,
         sheetState = sheetState,
     ) {
@@ -157,7 +164,7 @@ private fun AssistantPickerSheet(
                     contentPadding = PaddingValues(bottom = 8.dp)
                 ) {
                     items(settings.assistantTags, key = { tag -> tag.id }) { tag ->
-                        FilterChip(
+                        FilterChip(colors = materialChipColors(), border = materialBorder(), 
                             onClick = {
                                 selectedTagIds = if (tag.id in selectedTagIds) {
                                     selectedTagIds - tag.id
@@ -182,7 +189,7 @@ private fun AssistantPickerSheet(
             ) {
                 items(filteredAssistants, key = { it.id }) { assistant ->
                     val checked = assistant.id == currentAssistant.id
-                    Card(
+                    Card(border = materialBorder(), elevation = materialCardElevation(), 
                         onClick = { onAssistantSelected(assistant) },
                         modifier = Modifier.animateItem(),
                         shape = MaterialTheme.shapes.large,
@@ -231,7 +238,7 @@ private fun AssistantItem(
             )
         },
         trailingContent = {
-            IconButton(
+            IconButton(colors = materialIconButtonColors(), 
                 onClick = {
                     onEdit()
                 }

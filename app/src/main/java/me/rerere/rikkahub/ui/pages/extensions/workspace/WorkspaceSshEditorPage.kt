@@ -1,5 +1,15 @@
 package me.rerere.rikkahub.ui.pages.extensions.workspace
 
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialDialogShape
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialOutlinedButtonColors
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+import me.rerere.rikkahub.ui.theme.materialSegmentedColors
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+import me.rerere.rikkahub.ui.theme.materialTonalButtonColors
+
 import android.net.Uri
 import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -100,7 +110,7 @@ fun WorkspaceSshEditorPage(id: String?) {
                 title = { Text(if (vm.isNew) stringResource(R.string.workspace_ssh_editor_title_new) else stringResource(R.string.workspace_ssh_editor_title_edit)) },
                 navigationIcon = { BackButton() },
                 actions = {
-                    IconButton(onClick = vm::save, enabled = !state.busy) {
+                    IconButton(colors = materialIconButtonColors(), onClick = vm::save, enabled = !state.busy) {
                         Icon(HugeIcons.Tick02, contentDescription = stringResource(R.string.workspace_ssh_editor_save))
                     }
                 },
@@ -124,7 +134,7 @@ fun WorkspaceSshEditorPage(id: String?) {
             item {
                 CardGroup(title = { Text(stringResource(R.string.workspace_ssh_editor_basic)) }) {
                     formItem(headlineContent = { Text(stringResource(R.string.workspace_ssh_editor_name)) }) {
-                        OutlinedTextField(
+                        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                             enabled = editable,
                             value = state.name,
                             onValueChange = { value -> vm.update { it.copy(name = value) } },
@@ -139,7 +149,7 @@ fun WorkspaceSshEditorPage(id: String?) {
             item {
                 CardGroup(title = { Text(stringResource(R.string.workspace_ssh_editor_connection)) }) {
                     formItem(headlineContent = { Text(stringResource(R.string.workspace_ssh_editor_host)) }) {
-                        OutlinedTextField(
+                        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                             enabled = editable,
                             value = state.host,
                             onValueChange = { value -> vm.update { it.copy(host = value.trim()) } },
@@ -150,7 +160,7 @@ fun WorkspaceSshEditorPage(id: String?) {
                         )
                     }
                     formItem(headlineContent = { Text(stringResource(R.string.workspace_ssh_editor_port)) }) {
-                        OutlinedTextField(
+                        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                             enabled = editable,
                             value = state.port,
                             onValueChange = { value ->
@@ -162,7 +172,7 @@ fun WorkspaceSshEditorPage(id: String?) {
                         )
                     }
                     formItem(headlineContent = { Text(stringResource(R.string.workspace_ssh_editor_username)) }) {
-                        OutlinedTextField(
+                        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                             enabled = editable,
                             value = state.username,
                             onValueChange = { value -> vm.update { it.copy(username = value.trim()) } },
@@ -208,7 +218,7 @@ fun WorkspaceSshEditorPage(id: String?) {
                         headlineContent = { Text(stringResource(R.string.workspace_ssh_editor_remote_dir)) },
                         supportingContent = { Text(stringResource(R.string.workspace_ssh_editor_remote_dir_desc)) },
                     ) {
-                        OutlinedTextField(
+                        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                             enabled = editable,
                             value = state.remoteDir,
                             onValueChange = { value -> vm.update { it.copy(remoteDir = value.trim()) } },
@@ -257,7 +267,7 @@ fun WorkspaceSshEditorPage(id: String?) {
             is SshEditorError.Resource -> stringResource(error.id)
             is SshEditorError.Message -> error.text
         }
-        AlertDialog(
+        AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
             onDismissRequest = vm::dismissError,
             title = { Text(
                     if (state.canSaveAnyway) {
@@ -273,13 +283,13 @@ fun WorkspaceSshEditorPage(id: String?) {
             },
             confirmButton = {
                 if (state.canSaveAnyway) {
-                    TextButton(onClick = vm::saveAnyway) { Text(stringResource(R.string.workspace_ssh_editor_save_anyway)) }
+                    TextButton(colors = materialTextButtonColors(), onClick = vm::saveAnyway) { Text(stringResource(R.string.workspace_ssh_editor_save_anyway)) }
                 } else {
-                    TextButton(onClick = vm::dismissError) { Text(stringResource(R.string.confirm)) }
+                    TextButton(colors = materialTextButtonColors(), onClick = vm::dismissError) { Text(stringResource(R.string.confirm)) }
                 }
             },
             dismissButton = if (state.canSaveAnyway) {
-                { TextButton(onClick = vm::dismissError) { Text(stringResource(R.string.cancel)) } }
+                { TextButton(colors = materialTextButtonColors(), onClick = vm::dismissError) { Text(stringResource(R.string.cancel)) } }
             } else {
                 null
             },
@@ -318,7 +328,7 @@ private fun JumpHostSection(
         )
         if (!jump.enabled) return@CardGroup
         formItem(headlineContent = { Text(stringResource(R.string.workspace_ssh_editor_host)) }) {
-            OutlinedTextField(
+            OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                 enabled = enabled,
                 value = jump.host,
                 onValueChange = { value -> onUpdate { it.copy(host = value.trim()) } },
@@ -329,7 +339,7 @@ private fun JumpHostSection(
             )
         }
         formItem(headlineContent = { Text(stringResource(R.string.workspace_ssh_editor_port)) }) {
-            OutlinedTextField(
+            OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                 enabled = enabled,
                 value = jump.port,
                 onValueChange = { value -> onUpdate { it.copy(port = value.filter(Char::isDigit).take(5)) } },
@@ -339,7 +349,7 @@ private fun JumpHostSection(
             )
         }
         formItem(headlineContent = { Text(stringResource(R.string.workspace_ssh_editor_username)) }) {
-            OutlinedTextField(
+            OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                 enabled = enabled,
                 value = jump.username,
                 onValueChange = { value -> onUpdate { it.copy(username = value.trim()) } },
@@ -386,7 +396,7 @@ private fun CardGroupScope.authItems(
         )
         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
             options.forEachIndexed { index, (type, label) ->
-                SegmentedButton(
+                SegmentedButton(colors = materialSegmentedColors(), border = materialBorder(), 
                     enabled = enabled,
                     selected = authType == type,
                     onClick = { onAuthTypeChange(type) },
@@ -412,7 +422,7 @@ private fun CardGroupScope.authItems(
                 headlineContent = { Text(stringResource(R.string.workspace_ssh_editor_private_key)) },
                 supportingContent = { Text(stringResource(R.string.workspace_ssh_editor_private_key_desc)) },
             ) {
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     enabled = enabled,
                     value = privateKey,
                     onValueChange = onPrivateKeyChange,
@@ -422,7 +432,7 @@ private fun CardGroupScope.authItems(
                     minLines = 3,
                     maxLines = 8,
                 )
-                OutlinedButton(
+                OutlinedButton(colors = materialOutlinedButtonColors(), border = materialBorder(), 
                     enabled = enabled,
                     onClick = onImportPrivateKey,
                     modifier = Modifier.fillMaxWidth(),
@@ -471,7 +481,7 @@ private fun SecretTextField(
     enabled: Boolean,
 ) {
     var visible by remember { mutableStateOf(false) }
-    OutlinedTextField(
+    OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
         value = value,
         onValueChange = onValueChange,
         modifier = Modifier.fillMaxWidth(),
@@ -481,7 +491,7 @@ private fun SecretTextField(
         visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
         trailingIcon = {
-            IconButton(onClick = { visible = !visible }) {
+            IconButton(colors = materialIconButtonColors(), onClick = { visible = !visible }) {
                 Icon(if (visible) HugeIcons.ViewOff else HugeIcons.View, contentDescription = null)
             }
         },
@@ -494,7 +504,7 @@ private fun ProbeSection(
     onTest: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        FilledTonalButton(
+        FilledTonalButton(colors = materialTonalButtonColors(), 
             onClick = onTest,
             enabled = !state.busy,
             modifier = Modifier.fillMaxWidth(),
@@ -547,7 +557,7 @@ private fun HostKeyDialog(
     onDismiss: () -> Unit,
 ) {
     val changed = pending.expected != null
-    AlertDialog(
+    AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
         onDismissRequest = onDismiss,
         icon = { Icon(HugeIcons.Key01, contentDescription = null) },
         title = {
@@ -594,11 +604,11 @@ private fun HostKeyDialog(
                     ),
                 ) { Text(stringResource(R.string.workspace_ssh_editor_trust_new_key)) }
             } else {
-                TextButton(onClick = onTrust) { Text(stringResource(R.string.workspace_ssh_editor_trust_continue)) }
+                TextButton(colors = materialTextButtonColors(), onClick = onTrust) { Text(stringResource(R.string.workspace_ssh_editor_trust_continue)) }
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+            TextButton(colors = materialTextButtonColors(), onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         },
     )
 }

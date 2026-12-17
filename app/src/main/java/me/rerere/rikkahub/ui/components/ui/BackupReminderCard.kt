@@ -1,5 +1,10 @@
 package me.rerere.rikkahub.ui.components.ui
 
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialCardColors
+import me.rerere.rikkahub.ui.theme.materialCardElevation
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -39,7 +44,7 @@ fun BackupReminderCard(
 
     if (!isDue || dismissed) return
 
-    Card(onClick = onClick) {
+    Card(colors = materialCardColors(), border = materialBorder(), elevation = materialCardElevation(), onClick = onClick) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -70,7 +75,7 @@ fun BackupReminderCard(
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
-            IconButton(
+            IconButton(colors = materialIconButtonColors(), 
                 onClick = { dismissed = true },
                 modifier = Modifier.size(32.dp),
             ) {

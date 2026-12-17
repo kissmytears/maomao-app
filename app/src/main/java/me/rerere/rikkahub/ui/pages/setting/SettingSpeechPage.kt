@@ -1,5 +1,10 @@
 package me.rerere.rikkahub.ui.pages.setting
 
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialCardElevation
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialRadioColors
+
 import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -364,7 +369,7 @@ private fun ASRProviderList(
 private fun AddTTSProviderButton(onAdd: (TTSProviderSetting) -> Unit) {
     var newProvider by remember { mutableStateOf<TTSProviderSetting?>(null) }
 
-    IconButton(
+    IconButton(colors = materialIconButtonColors(), 
         onClick = { newProvider = TTSProviderSetting.SystemTTS() }
     ) {
         Icon(HugeIcons.Add01, stringResource(R.string.setting_tts_page_add_provider_content_description))
@@ -399,7 +404,7 @@ private fun AddASRProviderButton(onAdd: (ASRProviderSetting) -> Unit) {
         )
     }
 
-    IconButton(
+    IconButton(colors = materialIconButtonColors(), 
         onClick = { showTypeSheet = true }
     ) {
         Icon(HugeIcons.Add01, stringResource(R.string.setting_asr_page_add_provider))
@@ -471,7 +476,7 @@ private fun SpeechProviderItem(
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
     )
 
-    Card(
+    Card(border = materialBorder(), elevation = materialCardElevation(), 
         onClick = onEdit,
         modifier = modifier,
         shape = RoundedCornerShape(20.dp),
@@ -524,7 +529,7 @@ private fun SpeechProviderItem(
                 }
             }
 
-            RadioButton(
+            RadioButton(colors = materialRadioColors(), 
                 selected = isSelected,
                 onClick = onSelect
             )

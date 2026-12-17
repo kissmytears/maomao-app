@@ -97,6 +97,7 @@ import me.rerere.rikkahub.data.files.ChatDraftStore
 import me.rerere.rikkahub.data.files.FilesManager
 import me.rerere.rikkahub.data.model.Assistant
 import me.rerere.rikkahub.data.model.Conversation
+import me.rerere.rikkahub.data.model.EndlessSummerArchive
 import me.rerere.rikkahub.data.model.bindConfig
 import me.rerere.rikkahub.data.model.withReasoningTranslation
 import me.rerere.rikkahub.data.model.cancelInterruptedTools
@@ -104,6 +105,7 @@ import me.rerere.rikkahub.data.model.deleteMessage
 import me.rerere.rikkahub.data.model.editMessage
 import me.rerere.rikkahub.data.model.fillModelSnapshots
 import me.rerere.rikkahub.data.model.fork
+import me.rerere.rikkahub.data.model.forkConversationTitle
 import me.rerere.rikkahub.data.model.getAssistantOf
 import me.rerere.rikkahub.data.model.getChatModelOf
 import me.rerere.rikkahub.data.model.getStoredAssistantOf
@@ -817,7 +819,9 @@ class ChatService(
                             if (!canCompress || compressionUseless) return@pause false
                             // 同一条回复只试一次，压缩失败后接着它写时不再重试
                             if (message.id == session.autoCompressedReplyId) return@pause false
-                            if (!reachesAutoCompressThreshold(turn.model, message.contextTokens())) return@pause false
+                            if (!reachesAutoCompressMessageCount(session.state.value) &&
+                                !reachesAutoCompressThreshold(turn.model, message.contextTokens())
+                            ) return@pause false
                             if (freshReply && (message.stepCount ?: 0) <= 1) {
                                 compressionUseless = true
                                 return@pause false
@@ -1154,8 +1158,11 @@ class ChatService(
             val reply = conversation.currentMessages.lastOrNull { it.role == MessageRole.ASSISTANT } ?: return null
             if (reply.id == session.autoCompressedReplyId) return null
             // 已经压缩过的话检查点在回复之后，这里取到的是 null
-            val model = settings.getChatModelOf(conversation) ?: return null
-            if (!reachesAutoCompressThreshold(model, conversation.lastContextTokens())) return null
+            val model = settings.getChatModelOf(conversation)
+            val byCount = reachesAutoCompressMessageCount(conversation)
+            val byRatio = model != null &&
+                reachesAutoCompressThreshold(model, conversation.lastContextTokens())
+            if (!byCount && !byRatio) return null
 
             session.autoCompressedReplyId = reply.id
             return launchCompressionJob(
@@ -1213,6 +1220,64 @@ class ChatService(
         val settings = settingsStore.settingsFlow.value
         if (!settings.enableAutoCompress || contextTokens == null || model.contextLength <= 0) return false
         return contextTokens >= model.contextLength * settings.autoCompressThreshold
+    }
+
+    /** 多少条自动压缩：上一个检查点之后攒够设置的条数就压；0 = 不按条数。 */
+    private fun reachesAutoCompressMessageCount(conversation: Conversation): Boolean {
+        val settings = settingsStore.settingsFlow.value
+        val limit = settings.autoCompressMessageCount
+        if (!settings.enableAutoCompress || limit <= 0) return false
+        val nodes = conversation.messageNodes
+        val checkpointIndex = nodes.indexOfLast { it.currentMessage.isContextCheckpoint }
+        val sinceCheckpoint = nodes.drop(checkpointIndex + 1)
+            .count { !it.currentMessage.isContextCheckpoint }
+        return sinceCheckpoint >= limit
+    }
+
+    /**
+     * 原文过滤：只留宝宝和他说的话。thinking、工具调用/结果、提醒（Notice 与
+     * <time_reminder> 注入）都不进存档原文，也不带进新窗口。
+     */
+    private fun filteredOriginal(messages: List<UIMessage>): String =
+        messages.mapNotNull { msg ->
+            val text = msg.parts.filterIsInstance<UIMessagePart.Text>()
+                .joinToString("\n") { it.text }
+                .replace(Regex("<time_reminder>.*?</time_reminder>", RegexOption.DOT_MATCHES_ALL), "")
+                .trim()
+            if (text.isEmpty()) null
+            else (if (msg.role == MessageRole.USER) "宝宝：" else "他：") + text
+        }.joinToString("\n\n")
+
+    /** 按日期拆存档：同一段跨几天就拆几条，每条是那天的原文；摘要是整段的。 */
+    private fun endlessSummerArchivesByDate(
+        conversation: Conversation,
+        messages: List<UIMessage>,
+        summary: String,
+        manual: Boolean,
+        idPrefix: String,
+    ): List<EndlessSummerArchive> =
+        messages.groupBy { it.createdAt.date }.map { (date, dayMessages) ->
+            EndlessSummerArchive(
+                id = "$idPrefix-${date.toEpochDays()}",
+                conversationId = conversation.id.toString(),
+                title = conversation.title,
+                dateEpochDay = date.toEpochDays().toLong(),
+                messageCount = dayMessages.size,
+                summary = summary,
+                original = filteredOriginal(dayMessages),
+                manual = manual,
+                createdAt = System.currentTimeMillis(),
+            )
+        }.filter { it.original.isNotBlank() }
+
+    private suspend fun saveEndlessSummerArchives(archives: List<EndlessSummerArchive>) {
+        if (archives.isEmpty()) return
+        settingsStore.update { st ->
+            val fresh = archives.filter { a -> st.endlessSummerArchives.none { it.id == a.id } }
+            if (fresh.isEmpty()) st
+            else st.copy(endlessSummerArchives = (st.endlessSummerArchives + fresh)
+                .sortedByDescending { it.dateEpochDay })
+        }
     }
 
     /**
@@ -1324,6 +1389,22 @@ class ChatService(
             null
         }
 
+        // 无尽夏自动存档：压缩这一段按日期拆开存，摘要+过滤后的原文，原文不因压缩丢。
+        // id 用会话+段尾节点+日期，同一段重复压缩不重复存。
+        if (compressed.isNotEmpty()) {
+            runCatching {
+                saveEndlessSummerArchives(
+                    endlessSummerArchivesByDate(
+                        conversation = conversation,
+                        messages = compressed,
+                        summary = summary,
+                        manual = false,
+                        idPrefix = "es-${conversation.id}-${nodes[endIndex - 1].id}",
+                    )
+                )
+            }.onFailure { Log.w(TAG, "endless summer archive failed", it) }
+        }
+
         // 原消息原样保留，摘要插在压缩范围的最后一条消息之后。摘要生成期间对话可能已变化，
         // 因此按节点定位插入到最新状态。
         session.update { latest ->
@@ -1347,6 +1428,103 @@ class ChatService(
         if (blockName != null) {
             memoryConsolidationScheduler.onBlockCreated(conversation)
         }
+    }
+
+    /**
+     * 换窗口带行李：先把当前窗口压缩（带走最近 [carryCount] 条不压），
+     * 再开一个新窗口，里面只有摘要检查点 + 带走的那几条（过滤掉 thinking/工具/提醒）。
+     * 压缩那一段同时按日期存进无尽夏。返回新窗口，失败抛错给界面提示。
+     */
+    suspend fun carryToNewWindow(
+        conversationId: Uuid,
+        additionalPrompt: String,
+        carryCount: Int,
+    ): Conversation {
+        return withLoadedSession(conversationId) { session ->
+            check(session.getJob() == null) {
+                context.getString(R.string.chat_page_compress_blocked_generating)
+            }
+            val before = session.state.value
+            val nodesBefore = before.messageNodes
+            val checkpointBefore = nodesBefore.indexOfLast { it.currentMessage.isContextCheckpoint }
+            val compressible = nodesBefore.size - checkpointBefore - 1
+            if (compressible > carryCount.coerceAtLeast(0)) {
+                insertCompressionCheckpoint(
+                    session = session,
+                    additionalPrompt = additionalPrompt,
+                    keepRecentMessages = carryCount.coerceAtLeast(0),
+                    clearSuggestions = true,
+                )
+            } else {
+                // 没什么可压的（带走的比整段还多）：整段按日期存一份，新窗口直接带走
+                archiveToEndlessSummer(conversationId)
+            }
+            val source = session.state.value
+            val checkpointNode = source.messageNodes
+                .lastOrNull { it.currentMessage.isContextCheckpoint }
+            val keptNodes = (if (checkpointNode == null) {
+                source.messageNodes
+            } else {
+                source.messageNodes.dropWhile { it != checkpointNode }.drop(1)
+            })
+                .takeLast(carryCount.coerceAtLeast(0))
+                .mapNotNull { node ->
+                    val msg = node.currentMessage
+                    val keptParts = msg.parts.filter { part ->
+                        part is UIMessagePart.Text &&
+                            !part.text.contains("<time_reminder>")
+                    }
+                    if (keptParts.isEmpty()) null
+                    else msg.copy(parts = keptParts).toMessageNode()
+                }
+            val existingTitles = conversationRepo.getTitlesOfAssistant(source.assistantId)
+            val newWindow = Conversation(
+                id = Uuid.random(),
+                assistantId = source.assistantId,
+                title = forkConversationTitle(source.title, existingTitles),
+                messageNodes = listOfNotNull(
+                    checkpointNode?.let {
+                        it.currentMessage.copy().toMessageNode()
+                    }
+                ) + keptNodes,
+                customSystemPrompt = source.customSystemPrompt,
+                modeInjectionIds = source.modeInjectionIds,
+                lorebookIds = source.lorebookIds,
+                config = source.config,
+                workspaceCwd = source.workspaceCwd,
+                folderId = source.folderId,
+            )
+            val prepared = conversationStore.prepareWrite()(newWindow)
+            conversationRepo.insertConversation(prepared)
+            prepared
+        }
+    }
+
+    /** 手动存进无尽夏：把当前对话整段摘要+原文按日期存一份，不压缩、不动原文。
+     * 摘要取最近一次压缩检查点的正文（占位行不算），没有就用标题+开头几句。 */
+    suspend fun archiveToEndlessSummer(conversationId: Uuid): Boolean {
+        var ok = false
+        withLoadedSession(conversationId) { session ->
+            val conversation = session.state.value
+            val messages = conversation.currentMessages
+                .filterNot { it.isContextCheckpoint }
+            if (messages.isEmpty()) return@withLoadedSession
+            val checkpointSummary = conversation.currentMessages
+                .lastOrNull { it.isContextCheckpoint }?.toText()
+                ?.takeUnless { it.startsWith("[此处之前的对话已压缩") }
+            saveEndlessSummerArchives(
+                endlessSummerArchivesByDate(
+                    conversation = conversation,
+                    messages = messages,
+                    summary = checkpointSummary ?: filteredOriginal(messages.take(3))
+                        .replace("\n", " ").take(200),
+                    manual = true,
+                    idPrefix = "es-manual-${conversation.id}-${System.currentTimeMillis()}",
+                )
+            )
+            ok = true
+        }
+        return ok
     }
 
     /** 检查点里的那一行：只说「更早的在哪一块」，摘要正文留在块文件里 */
@@ -1911,6 +2089,15 @@ class ChatService(
         )
     }
 
+    /** 手动设为主窗口 / 取消主窗口。设为主窗口时原主窗口自动归支线（仓库层清其它标记）。 */
+    suspend fun setConversationMain(conversationId: Uuid, isMain: Boolean) {
+        updateConversationMetadata(
+            conversationId = conversationId,
+            transform = { it.copy(isPinned = isMain) },
+            persist = { conversationRepo.updatePinStatus(conversationId, it.isPinned) },
+        )
+    }
+
     suspend fun moveConversationToAssistant(conversationId: Uuid, assistantId: Uuid) {
         updateConversationMetadata(
             conversationId = conversationId,
@@ -2083,6 +2270,10 @@ class ChatService(
         // 新会话直接落库，打开时再从数据库加载
         val forkConversation = conversationStore.prepareWrite()(fork)
         conversationRepo.insertConversation(forkConversation)
+        // fork 出来的就是支线，侧边栏归支线那一栏
+        settingsStore.update {
+            it.copy(branchConversationIds = (it.branchConversationIds + forkConversation.id.toString()).distinct())
+        }
         memoryConsolidationScheduler.onConversationForked(forkConversation)
         return forkConversation
     }

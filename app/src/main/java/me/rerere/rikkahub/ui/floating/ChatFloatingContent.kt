@@ -1,5 +1,13 @@
 package me.rerere.rikkahub.ui.floating
 
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialButtonColors
+import me.rerere.rikkahub.ui.theme.materialFilledIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialOutlinedButtonColors
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+import me.rerere.rikkahub.ui.theme.materialTonalIconButtonColors
+
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.infiniteRepeatable
@@ -318,13 +326,13 @@ private fun PanelHeader(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        IconButton(onClick = onOpenConversation) {
+        IconButton(colors = materialIconButtonColors(), onClick = onOpenConversation) {
             Icon(HugeIcons.Fullscreen, contentDescription = stringResource(R.string.floating_chat_open_conversation))
         }
-        IconButton(onClick = onCollapse) {
+        IconButton(colors = materialIconButtonColors(), onClick = onCollapse) {
             Icon(HugeIcons.Remove01, contentDescription = stringResource(R.string.floating_chat_collapse))
         }
-        IconButton(onClick = onDismiss) {
+        IconButton(colors = materialIconButtonColors(), onClick = onDismiss) {
             Icon(HugeIcons.Cancel01, contentDescription = stringResource(R.string.floating_chat_close))
         }
     }
@@ -400,10 +408,10 @@ private fun PendingToolCard(
             ) {
                 if (isAskUser) {
                     // 问答有多个问题和选项，在应用里回答
-                    Button(onClick = onOpenConversation) { Text(stringResource(R.string.floating_chat_answer)) }
+                    Button(colors = materialButtonColors(), onClick = onOpenConversation) { Text(stringResource(R.string.floating_chat_answer)) }
                 } else {
-                    OutlinedButton(onClick = { onApproval(false) }) { Text(stringResource(R.string.chat_message_tool_deny)) }
-                    Button(onClick = { onApproval(true) }) { Text(stringResource(R.string.chat_message_tool_approve)) }
+                    OutlinedButton(colors = materialOutlinedButtonColors(), border = materialBorder(), onClick = { onApproval(false) }) { Text(stringResource(R.string.chat_message_tool_deny)) }
+                    Button(colors = materialButtonColors(), onClick = { onApproval(true) }) { Text(stringResource(R.string.chat_message_tool_approve)) }
                 }
             }
         }
@@ -423,7 +431,7 @@ private fun QueueRow(count: Int, paused: Boolean, onResume: () -> Unit) {
             modifier = Modifier.weight(1f),
         )
         if (paused) {
-            TextButton(onClick = onResume) { Text(stringResource(R.string.chat_page_queue_resume)) }
+            TextButton(colors = materialTextButtonColors(), onClick = onResume) { Text(stringResource(R.string.chat_page_queue_resume)) }
         }
     }
 }
@@ -473,11 +481,11 @@ private fun ReplyBar(
             keyboardActions = KeyboardActions(onSend = { send() }),
         )
         if (generating) {
-            FilledTonalIconButton(onClick = onStop) {
+            FilledTonalIconButton(colors = materialTonalIconButtonColors(), onClick = onStop) {
                 Icon(HugeIcons.Stop, contentDescription = stringResource(R.string.stop))
             }
         }
-        FilledIconButton(onClick = ::send, enabled = text.isNotBlank()) {
+        FilledIconButton(colors = materialFilledIconButtonColors(), onClick = ::send, enabled = text.isNotBlank()) {
             Icon(HugeIcons.ArrowUp02, contentDescription = stringResource(R.string.send))
         }
     }

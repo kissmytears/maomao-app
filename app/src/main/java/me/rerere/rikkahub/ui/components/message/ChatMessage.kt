@@ -1,5 +1,7 @@
 package me.rerere.rikkahub.ui.components.message
 
+import kotlinx.datetime.toJavaLocalDateTime
+import me.rerere.rikkahub.utils.toMessageTimeString
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.fadeIn
@@ -7,6 +9,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -42,10 +45,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.addOutline
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -55,7 +60,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withLink
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextIndent
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.util.fastAll
 import androidx.compose.ui.util.fastForEach
@@ -93,6 +104,10 @@ import me.rerere.rikkahub.ui.context.LocalNavController
 import me.rerere.rikkahub.ui.modifier.shimmer
 import me.rerere.rikkahub.ui.context.LocalSettings
 import me.rerere.rikkahub.ui.context.LocalWorkspaceId
+import me.rerere.rikkahub.ui.theme.BubbleTexture
+import me.rerere.rikkahub.ui.theme.LocalCardStyle
+import me.rerere.rikkahub.ui.theme.bubbleTextureDecor
+import me.rerere.rikkahub.ui.theme.bubbleTextureSpec
 import me.rerere.rikkahub.ui.theme.LocalChatFontFamily
 import me.rerere.rikkahub.ui.theme.rememberChatFontFamily
 import me.rerere.rikkahub.utils.JsonInstant
@@ -126,6 +141,7 @@ fun ChatMessage(
     onToolAnswer: ((toolCallId: String, answer: String) -> Unit)? = null,
     /** 召回面板里删掉了一条：把历史留档里的同名条目一起清掉 */
     onRecallEntryForgotten: (String) -> Unit = {},
+    showAvatar: Boolean = true,
 ) {
     val message = node.messages[node.selectIndex]
     if (message.isContextCheckpoint) {
@@ -152,8 +168,13 @@ fun ChatMessage(
     val chatFontFamily = LocalChatFontFamily.current ?: rememberChatFontFamily(settings)
     val textStyle = LocalTextStyle.current.copy(
         fontSize = LocalTextStyle.current.fontSize * settings.fontSizeRatio,
-        lineHeight = LocalTextStyle.current.lineHeight * settings.fontSizeRatio,
-        fontFamily = chatFontFamily
+        lineHeight = LocalTextStyle.current.lineHeight * settings.fontSizeRatio * settings.lineHeightRatio,
+        fontFamily = chatFontFamily,
+        // 字间距（em）+ 首行缩进（格），只作用渲染层
+        letterSpacing = settings.letterSpacingEm.em,
+        textIndent = if (settings.firstLineIndentChars > 0) {
+            TextIndent(firstLine = settings.firstLineIndentChars.em)
+        } else null,
     )
     var showActionsSheet by remember { mutableStateOf(false) }
     var showSelectCopySheet by remember { mutableStateOf(false) }
@@ -165,7 +186,7 @@ fun ChatMessage(
         horizontalAlignment = if (message.role == MessageRole.USER) Alignment.End else Alignment.Start,
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        if (!message.parts.isEmptyUIMessage()) {
+        if (showAvatar && !settings.scriptMode && !message.parts.isEmptyUIMessage()) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth(),
@@ -193,6 +214,7 @@ fun ChatMessage(
         ) {
             MessagePartsBlock(
                 assistant = assistant,
+                userName = settings.userNickname,
                 role = message.role,
                 parts = message.parts,
                 annotations = message.annotations,
@@ -261,6 +283,23 @@ fun ChatMessage(
                 ChatMessageNerdLine(message = message)
             }
         }
+        if (settings.timestampPosition in listOf("center", "side", "inside")) {
+            Text(
+                text = message.createdAt.toJavaLocalDateTime().toMessageTimeString(),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = when (settings.timestampPosition) {
+                    "center" -> androidx.compose.ui.text.style.TextAlign.Center
+                    "side" -> if (message.role == MessageRole.USER)
+                        androidx.compose.ui.text.style.TextAlign.Start
+                    else androidx.compose.ui.text.style.TextAlign.End
+                    else -> if (message.role == MessageRole.USER)
+                        androidx.compose.ui.text.style.TextAlign.End
+                    else androidx.compose.ui.text.style.TextAlign.Start
+                },
+            )
+        }
 
     }
     if (showActionsSheet) {
@@ -314,6 +353,7 @@ private const val COLLAPSED_VISIBLE_STEPS = 2
 @Composable
 private fun MessagePartsBlock(
     assistant: Assistant?,
+    userName: String = "",
     role: MessageRole,
     model: Model?,
     parts: List<UIMessagePart>,
@@ -438,15 +478,29 @@ private fun MessagePartsBlock(
                     is UIMessagePart.Text -> {
                         // 只有正在生成的最后一段文字可能停在没写完的语法上
                         val streamingText = loading && block.index == parts.lastIndex
+                        val ds = settings.displaySetting
                         val textContent = @Composable {
-                            if (role == MessageRole.USER) {
+                            if (ds.scriptMode) {
+                                ScriptMessageText(
+                                    name = if (role == MessageRole.USER) userName.ifBlank { "你" } else assistant?.name?.ifBlank { "他" } ?: "他",
+                                    content = part.text.replaceRegexes(
+                                        assistant = assistant,
+                                        scope = if (role == MessageRole.USER) AssistantAffectScope.USER else AssistantAffectScope.ASSISTANT,
+                                        visual = true,
+                                    ),
+                                    quoteHighlight = ds.scriptQuoteHighlight,
+                                    actionItalic = ds.scriptActionItalic,
+                                    paragraphSpacingDp = ds.paragraphSpacingDp,
+                                    modifier = Modifier.fillMaxWidth().animateContentSize(),
+                                )
+                            } else if (role == MessageRole.USER) {
                                 ChatMessageBubble(
                                     role = role,
-                                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = settings.displaySetting.bubbleOpacity),
+                                    color = (if (ds.bubbleUserColorArgb != 0L) Color(ds.bubbleUserColorArgb.toInt()) else MaterialTheme.colorScheme.primaryContainer).copy(alpha = ds.bubbleOpacity),
                                     onClick = { onUserMessageClick?.invoke() },
                                     // 用户气泡不占满整行，和助手的回复错开
                                     modifier = Modifier
-                                        .padding(start = 24.dp)
+                                        .fillMaxWidth(ds.bubbleWidthRatio)
                                         .animateContentSize(),
                                 ) {
                                     MarkdownBlock(
@@ -455,7 +509,8 @@ private fun MessagePartsBlock(
                                             scope = AssistantAffectScope.USER,
                                             visual = true,
                                         ),
-                                        onClickCitation = handleClickCitation
+                                        onClickCitation = handleClickCitation,
+                                        enableQuoteStyle = false,
                                     )
                                 }
                             } else {
@@ -474,13 +529,13 @@ private fun MessagePartsBlock(
                                             listOf(content)
                                         }
                                     }
-                                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Column(verticalArrangement = Arrangement.spacedBy(ds.paragraphSpacingDp.dp)) {
                                         paragraphs.fastForEachIndexed { index, paragraph ->
                                             key(index) {
                                                 ChatMessageBubble(
                                                     role = role,
-                                                    color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = settings.displaySetting.bubbleOpacity),
-                                                    modifier = Modifier.animateContentSize(),
+                                                    color = (if (ds.bubbleAssistantColorArgb != 0L) Color(ds.bubbleAssistantColorArgb.toInt()) else MaterialTheme.colorScheme.surfaceContainerHigh).copy(alpha = ds.bubbleOpacity),
+                                                    modifier = Modifier.fillMaxWidth(ds.bubbleWidthRatio).animateContentSize(),
                                                 ) {
                                                     MarkdownBlock(
                                                         content = paragraph,
@@ -597,12 +652,8 @@ private fun MessagePartsBlock(
     }
 }
 
-private val BubbleCorner = 24.dp
-private val BubbleTailCorner = 6.dp
-private val BubblePressedCorner = 12.dp
-
 /**
- * 消息气泡：大圆角，靠头像一侧的顶角收紧；可点击时按下其余圆角也跟着收紧
+ * 消息气泡：圆角/尖角/阴影/发光/渐变照气泡页设置；按下圆角收紧。
  */
 @Composable
 private fun ChatMessageBubble(
@@ -612,19 +663,83 @@ private fun ChatMessageBubble(
     onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
+    val ds = LocalSettings.current.displaySetting
     val interactionSource = remember { MutableInteractionSource() }
     val pressProgress by animatePressProgress(interactionSource)
-    val corner = lerp(BubbleCorner, BubblePressedCorner, pressProgress)
-    val shape = if (role == MessageRole.USER) {
-        RoundedCornerShape(topStart = corner, topEnd = BubbleTailCorner, bottomEnd = corner, bottomStart = corner)
-    } else {
-        RoundedCornerShape(topStart = BubbleTailCorner, topEnd = corner, bottomEnd = corner, bottomStart = corner)
+    val baseCorner = when {
+        role == MessageRole.USER && ds.bubbleCornerUserDp > 0f -> ds.bubbleCornerUserDp
+        role != MessageRole.USER && ds.bubbleCornerHisDp > 0f -> ds.bubbleCornerHisDp
+        else -> ds.bubbleCornerDp
     }
-    val contentColor = contentColorFor(color)
+    val corner = lerp(baseCorner.dp, (baseCorner * 0.55f).dp, pressProgress)
+    val tail = ds.bubbleTailCornerDp.dp
+    val tailTop = ds.bubbleTailPosition != "bottom"
+    val shape = when {
+        role == MessageRole.USER && tailTop ->
+            RoundedCornerShape(topStart = corner, topEnd = tail, bottomEnd = corner, bottomStart = corner)
+        role == MessageRole.USER ->
+            RoundedCornerShape(topStart = corner, topEnd = corner, bottomEnd = tail, bottomStart = corner)
+        tailTop ->
+            RoundedCornerShape(topStart = tail, topEnd = corner, bottomEnd = corner, bottomStart = corner)
+        else ->
+            RoundedCornerShape(topStart = corner, topEnd = corner, bottomEnd = corner, bottomStart = tail)
+    }
+    val glowColor = MaterialTheme.colorScheme.primary.copy(alpha = ds.bubbleGlow * 0.55f)
+    // 气泡套材质三档：色相保留用户选的，通透/边线/影色跟 spec
+    val spec = LocalCardStyle.current
+    val materialColor = spec.tint(color)
+    // Virgo 四套气泡质感：选了就接管气泡面（渐变底/边线/影色/纹理/字色），
+    // 不再叠卡片材质的通透；没选（none）走上面原逻辑。
+    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val textureSpec = bubbleTextureSpec(BubbleTexture.fromId(ds.bubbleTexture), color, dark)
+    val contentColor = textureSpec?.contentColor ?: contentColorFor(color)
     Box(
         modifier = modifier
+            .then(
+                if (ds.bubbleShadowDp > 0f || ds.bubbleGlow > 0f) {
+                    Modifier.drawWithCache {
+                        onDrawBehind {
+                            val r = corner.toPx()
+                            // 发光：同色大一圈的柔影垫底；阴影：灰色偏移影
+                            if (ds.bubbleGlow > 0f) {
+                                drawRoundRect(
+                                    color = glowColor,
+                                    topLeft = androidx.compose.ui.geometry.Offset(-6.dp.toPx(), -2.dp.toPx()),
+                                    size = androidx.compose.ui.geometry.Size(size.width + 12.dp.toPx(), size.height + 10.dp.toPx()),
+                                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(r + 6.dp.toPx()),
+                                )
+                            }
+                            if (ds.bubbleShadowDp > 0f) {
+                                drawRoundRect(
+                                    color = textureSpec?.shadowColor
+                                        ?: spec.shadowSpot.copy(alpha = spec.shadowSpot.alpha * 0.6f),
+                                    topLeft = androidx.compose.ui.geometry.Offset(0f, ds.bubbleShadowDp.dp.toPx()),
+                                    size = size,
+                                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(r),
+                                )
+                            }
+                        }
+                    }
+                } else Modifier
+            )
             .clipDrawing(shape)
-            .background(color)
+            .then(
+                when {
+                    textureSpec != null -> Modifier.background(textureSpec.brush)
+                        .bubbleTextureDecor(textureSpec)
+                    ds.bubbleGradient -> Modifier.background(
+                        Brush.verticalGradient(
+                            listOf(materialColor, materialColor.copy(alpha = materialColor.alpha * 0.72f))
+                        )
+                    )
+                    else -> Modifier.background(materialColor)
+                }
+            )
+            .border(
+                textureSpec?.borderWidth ?: spec.borderWidth,
+                textureSpec?.borderColor ?: spec.border,
+                shape,
+            )
             .then(
                 if (onClick != null) {
                     Modifier.clickable(interactionSource = interactionSource, indication = ripple(), onClick = onClick)
@@ -632,10 +747,45 @@ private fun ChatMessageBubble(
                     Modifier
                 },
             )
-            // MarkdownBlock 自带 4dp 的水平内边距
             .padding(horizontal = 10.dp, vertical = 10.dp),
     ) {
         CompositionLocalProvider(LocalContentColor provides contentColor) { content() }
+    }
+}
+
+/** 剧本模式：名字在左、台词在右、无气泡；引号内着色，*动作* 灰色斜体小字。 */
+@Composable
+private fun ScriptMessageText(
+    name: String,
+    content: String,
+    quoteHighlight: Boolean,
+    actionItalic: Boolean,
+    paragraphSpacingDp: Float,
+    modifier: Modifier = Modifier,
+) {
+    val accent = MaterialTheme.colorScheme.primary
+    val ds = LocalSettings.current.displaySetting
+    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            text = name,
+            style = MaterialTheme.typography.labelLargeEmphasized,
+            color = accent,
+            modifier = Modifier.padding(top = 2.dp),
+        )
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(paragraphSpacingDp.dp),
+        ) {
+            content.split(Regex("\n{2,}")).filter { it.isNotBlank() }.forEach { paragraph ->
+                // 对白全套自绘：上色/底色/三线/竖线/外层符号，默认全关照原版
+                DialogueText(
+                    text = paragraph.trim(),
+                    ds = ds.copy(enableQuoteHighlight = ds.enableQuoteHighlight || quoteHighlight),
+                    style = LocalTextStyle.current,
+                    actionItalic = actionItalic && ds.scriptActionItalic,
+                )
+            }
+        }
     }
 }
 

@@ -1,5 +1,12 @@
 package me.rerere.rikkahub.ui.pages.setting
 
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialDialogShape
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+import me.rerere.rikkahub.ui.theme.materialTonalButtonColors
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -164,7 +171,7 @@ fun SettingPreferencesNetworkPage(vm: SettingVM = koinViewModel()) {
     }
 
     if (proxyDialogVisible) {
-        AlertDialog(
+        AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
             onDismissRequest = { proxyDialogVisible = false },
             modifier = Modifier.imePadding(),
             title = {
@@ -175,7 +182,7 @@ fun SettingPreferencesNetworkPage(vm: SettingVM = koinViewModel()) {
                     modifier = Modifier.verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    OutlinedTextField(
+                    OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                         value = proxyUrlDraft,
                         onValueChange = { proxyUrlDraft = it },
                         modifier = Modifier.fillMaxWidth(),
@@ -198,14 +205,14 @@ fun SettingPreferencesNetworkPage(vm: SettingVM = koinViewModel()) {
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                         singleLine = true,
                     )
-                    OutlinedTextField(
+                    OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                         value = proxyUsernameDraft,
                         onValueChange = { proxyUsernameDraft = it },
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text(stringResource(R.string.backup_page_username)) },
                         singleLine = true,
                     )
-                    OutlinedTextField(
+                    OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                         value = proxyPasswordDraft,
                         onValueChange = { proxyPasswordDraft = it },
                         modifier = Modifier.fillMaxWidth(),
@@ -216,7 +223,7 @@ fun SettingPreferencesNetworkPage(vm: SettingVM = koinViewModel()) {
                             PasswordVisualTransformation()
                         },
                         trailingIcon = {
-                            IconButton(
+                            IconButton(colors = materialIconButtonColors(), 
                                 onClick = { proxyPasswordVisible = !proxyPasswordVisible },
                             ) {
                                 Icon(
@@ -232,7 +239,7 @@ fun SettingPreferencesNetworkPage(vm: SettingVM = koinViewModel()) {
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         singleLine = true,
                     )
-                    TextButton(
+                    TextButton(colors = materialTextButtonColors(), 
                         onClick = ::resetProxy,
                         modifier = Modifier.align(Alignment.End),
                         enabled = proxyUrlDraft.isNotEmpty() ||
@@ -244,7 +251,7 @@ fun SettingPreferencesNetworkPage(vm: SettingVM = koinViewModel()) {
                 }
             },
             confirmButton = {
-                TextButton(
+                TextButton(colors = materialTextButtonColors(), 
                     onClick = {
                         saveProxy()
                         proxyDialogVisible = false
@@ -305,7 +312,7 @@ fun SettingPreferencesNetworkPage(vm: SettingVM = koinViewModel()) {
                     },
                 ) {
                     formItem {
-                        OutlinedTextField(
+                        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                             value = userAgent,
                             onValueChange = ::updateUserAgent,
                             modifier = Modifier.fillMaxWidth(),
@@ -320,7 +327,7 @@ fun SettingPreferencesNetworkPage(vm: SettingVM = koinViewModel()) {
                             },
                             singleLine = true,
                         )
-                        TextButton(
+                        TextButton(colors = materialTextButtonColors(), 
                             onClick = { updateUserAgent("") },
                             modifier = Modifier.align(Alignment.End),
                             enabled = userAgent.isNotEmpty(),
@@ -367,7 +374,7 @@ fun SettingPreferencesNetworkPage(vm: SettingVM = koinViewModel()) {
                             Text(stringResource(R.string.setting_provider_page_test_connection))
                         },
                         trailingContent = {
-                            FilledTonalButton(
+                            FilledTonalButton(colors = materialTonalButtonColors(), 
                                 onClick = ::testProxy,
                                 enabled = proxyUrl.toProxyOrNull() != null && !proxyTesting,
                             ) {

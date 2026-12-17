@@ -195,7 +195,8 @@ object DeepSeekImporter {
                             assistantId = assistantId,
                             title = session["title"].text?.takeIf { it.isNotBlank() } ?: "DeepSeek",
                             messageNodes = nodes,
-                            isPinned = (session["pinned"] as? JsonPrimitive)?.booleanOrNull == true,
+                            // 导入的官端数据没有主窗口/支线分类，默认全归支线，主窗口由宝宝手动设。
+                            isPinned = false,
                             createAt = createdAt,
                             updateAt = updatedAt,
                         )

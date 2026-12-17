@@ -1,5 +1,9 @@
 package me.rerere.rikkahub.ui.pages.assistant.detail
 
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+import me.rerere.rikkahub.ui.theme.materialSliderColors
+import me.rerere.rikkahub.ui.theme.materialSwitchColors
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -159,7 +163,7 @@ internal fun AssistantBasicContent(
             formItem(
                 headlineContent = { Text(stringResource(R.string.assistant_page_name)) },
             ) {
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = assistant.name,
                     onValueChange = {
                         onUpdate(
@@ -272,7 +276,7 @@ internal fun AssistantBasicContent(
                 headlineContent = { Text(stringResource(R.string.assistant_page_temperature)) },
                 supportingContent = { Text(stringResource(R.string.assistant_page_temperature_warning)) },
                 trailingContent = {
-                    Switch(
+                    Switch(colors = materialSwitchColors(), 
                         checked = assistant.temperature != null,
                         onCheckedChange = { enabled ->
                             onUpdate(
@@ -289,7 +293,7 @@ internal fun AssistantBasicContent(
                         mutableStateOf(assistant.temperature.toString())
                     }
                     val temperatureValue = temperatureInput.toFloatOrNull()
-                    OutlinedTextField(
+                    OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                         value = temperatureInput,
                         onValueChange = { value ->
                             temperatureInput = value
@@ -315,7 +319,7 @@ internal fun AssistantBasicContent(
                 headlineContent = { Text(stringResource(R.string.assistant_page_top_p)) },
                 supportingContent = { Text(stringResource(R.string.assistant_page_top_p_warning)) },
                 trailingContent = {
-                    Switch(
+                    Switch(colors = materialSwitchColors(), 
                         checked = assistant.topP != null,
                         onCheckedChange = { enabled ->
                             onUpdate(
@@ -332,7 +336,7 @@ internal fun AssistantBasicContent(
                         mutableStateOf(assistant.topP.toString())
                     }
                     val topPValue = topPInput.toFloatOrNull()
-                    OutlinedTextField(
+                    OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                         value = topPInput,
                         onValueChange = { value ->
                             topPInput = value
@@ -382,7 +386,7 @@ internal fun AssistantBasicContent(
                     }
                 }
 
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = contextMessageLimitInput,
                     onValueChange = { input ->
                         if (input.all(Char::isDigit) &&
@@ -429,7 +433,7 @@ internal fun AssistantBasicContent(
                 headlineContent = { Text(stringResource(R.string.assistant_page_max_tokens)) },
                 supportingContent = { Text(stringResource(R.string.assistant_page_max_tokens_desc)) },
             ) {
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = assistant.maxTokens?.toString() ?: "",
                     onValueChange = { text ->
                         val tokens = if (text.isBlank()) {
@@ -507,7 +511,7 @@ internal fun AssistantBasicContent(
                         )
                     },
                 ) {
-                    Slider(
+                    Slider(colors = materialSliderColors(), 
                         value = backgroundOpacity,
                         onValueChange = {
                             onUpdate(

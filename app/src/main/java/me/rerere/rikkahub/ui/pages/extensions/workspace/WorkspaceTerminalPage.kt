@@ -1,5 +1,10 @@
 package me.rerere.rikkahub.ui.pages.extensions.workspace
 
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialDialogShape
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+
 import android.graphics.Typeface
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
@@ -102,7 +107,7 @@ fun WorkspaceTerminalPage(id: String) {
 
         val pendingCloseTab = terminalState.tabs.firstOrNull { it.id == pendingCloseTabId }
         if (pendingCloseTab != null) {
-            AlertDialog(
+            AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
                 onDismissRequest = { pendingCloseTabId = null },
                 title = {
                     Text(
@@ -116,7 +121,7 @@ fun WorkspaceTerminalPage(id: String) {
                     Text(stringResource(R.string.workspace_terminal_close_confirm_message))
                 },
                 confirmButton = {
-                    TextButton(
+                    TextButton(colors = materialTextButtonColors(), 
                         onClick = {
                             root?.let { sessionManager.closeTab(it, pendingCloseTab.id) }
                             pendingCloseTabId = null
@@ -126,7 +131,7 @@ fun WorkspaceTerminalPage(id: String) {
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = { pendingCloseTabId = null }) {
+                    TextButton(colors = materialTextButtonColors(), onClick = { pendingCloseTabId = null }) {
                         Text(stringResource(R.string.common_cancel))
                     }
                 },
@@ -219,7 +224,7 @@ private fun WorkspaceTerminalContent(
                                             R.string.workspace_terminal_close_tab,
                                             tab.number,
                                         )
-                                        IconButton(
+                                        IconButton(colors = materialIconButtonColors(), 
                                             onClick = { onCloseTab(tab.id) },
                                             modifier = Modifier
                                                 .size(48.dp)
@@ -236,7 +241,7 @@ private fun WorkspaceTerminalContent(
                     }
                 }
                 val newTabDescription = stringResource(R.string.workspace_terminal_new_tab)
-                IconButton(
+                IconButton(colors = materialIconButtonColors(), 
                     onClick = onCreateTab,
                     enabled = root != null && !state.isCreating,
                     modifier = Modifier

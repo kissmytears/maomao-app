@@ -1,5 +1,12 @@
 package me.rerere.rikkahub.ui.components.ai
 
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialCardElevation
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialSheetShape
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -208,7 +215,7 @@ internal fun ModelSelectorButton(
         Row(
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TextButton(
+            TextButton(colors = materialTextButtonColors(), 
                 onClick = {
                     state.open()
                 },
@@ -230,7 +237,7 @@ internal fun ModelSelectorButton(
                 )
             }
             if (allowClear && model != null) {
-                IconButton(
+                IconButton(colors = materialIconButtonColors(), 
                     onClick = onClear,
                 ) {
                     Icon(
@@ -241,7 +248,7 @@ internal fun ModelSelectorButton(
             }
         }
     } else {
-        IconButton(
+        IconButton(colors = materialIconButtonColors(), 
             onClick = {
                 state.open()
             },
@@ -336,7 +343,7 @@ fun ModelListSheet(
         }
     }
 
-    ModalBottomSheet(
+    ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), 
         onDismissRequest = {
             state.close()
         },
@@ -578,7 +585,7 @@ private fun ColumnScope.ModelList(
                             onDismiss()
                         },
                         tail = {
-                            IconButton(
+                            IconButton(colors = materialIconButtonColors(), 
                                 onClick = {
                                     coroutineScope.launch {
                                         settingsStore.update { settings ->
@@ -674,7 +681,7 @@ private fun ColumnScope.ModelList(
                         onDismiss()
                     },
                     tail = {
-                        IconButton(
+                        IconButton(colors = materialIconButtonColors(), 
                             onClick = {
                                 coroutineScope.launch {
                                     // 按最新设置判断是否已收藏，连点时界面上的 favorite 还没刷新，会重复追加
@@ -744,7 +751,7 @@ private fun ColumnScope.ModelList(
             state = providerBadgeListState
         ) {
             items(providers) { provider ->
-                AssistChip(
+                AssistChip(border = materialBorder(), 
                     onClick = {
                         val position = providerPositions[provider.id] ?: 0
                         coroutineScope.launch {
@@ -776,7 +783,7 @@ private fun ModelItem(
 ) {
     val navController = LocalNavController.current
     val interactionSource = remember { MutableInteractionSource() }
-    Card(
+    Card(border = materialBorder(), elevation = materialCardElevation(), 
         modifier = modifier,
         colors = CardDefaults.cardColors(
             containerColor = if (select) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,

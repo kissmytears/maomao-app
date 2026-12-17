@@ -1,5 +1,10 @@
 package me.rerere.rikkahub.ui.components.ai
 
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialSheetShape
+import me.rerere.rikkahub.ui.theme.materialSwitchColors
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -115,7 +120,7 @@ fun McpPickerButton(
         }
     }
     if (showMcpPicker) {
-        ModalBottomSheet(
+        ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), 
             onDismissRequest = { showMcpPicker = false },
             sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
         ) {
@@ -221,7 +226,7 @@ internal fun McpPickerPage(
         SheetHeader(
             title = stringResource(R.string.mcp_picker_title),
             navigationIcon = {
-                IconButton(onClick = onBack) {
+                IconButton(colors = materialIconButtonColors(), onClick = onBack) {
                     Icon(HugeIcons.ArrowLeft01, contentDescription = stringResource(R.string.back))
                 }
             },
@@ -322,7 +327,7 @@ fun McpPicker(
                 },
                 trailingContent = {
                     // 整行都能点击切换，开关只用来显示状态
-                    Switch(checked = checked, onCheckedChange = null)
+                    Switch(colors = materialSwitchColors(), checked = checked, onCheckedChange = null)
                 },
             ) {
                 Row(

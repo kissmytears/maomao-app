@@ -7,18 +7,23 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ScrollState
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -45,8 +50,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import me.rerere.ai.provider.Model
 import me.rerere.ai.ui.UIMessagePart
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.Idea01
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.data.model.Assistant
 import me.rerere.rikkahub.data.model.AssistantAffectScope
@@ -60,6 +63,10 @@ import me.rerere.rikkahub.ui.components.ui.stepLabelColor
 import me.rerere.rikkahub.ui.components.ui.stepLabelTextStyle
 import me.rerere.rikkahub.ui.context.LocalSettings
 import me.rerere.rikkahub.ui.modifier.shimmer
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialCardElevation
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import me.rerere.rikkahub.utils.extractThinkingTitle
 import kotlin.time.Clock
 import kotlin.time.Duration
@@ -213,8 +220,13 @@ fun ChainOfThoughtScope.ChatMessageReasoningStep(
     fadeHeight: Float = 64f,
     collapsedAdaptiveWidth: Boolean = false,
 ) {
-    // 文本样式默认收起，生成中也不自动展开预览
-    val previewWhileLoading = style == ChainOfThoughtStyle.CARD
+    val displaySetting = LocalSettings.current.displaySetting
+    val iconStyleId = ThinkingIconStyle.normalize(displaySetting.thinkingIconStyle)
+    val displayMode = ThinkingDisplayMode.normalize(displaySetting.thinkingDisplayMode)
+    val titleCard = displaySetting.thinkingTitleCard
+    val showTimer = displaySetting.thinkingShowTimer
+    // 卡片模式生成中自动预览；药丸/平铺默认收起，生成中也不自动展开
+    val previewWhileLoading = displayMode == ThinkingDisplayMode.CARD
     val (state, loading) = rememberReasoningState(
         reasoning = reasoning,
         previewWhileLoading = previewWhileLoading,
@@ -224,88 +236,178 @@ fun ChainOfThoughtScope.ChatMessageReasoningStep(
     val chatFontFamily = LocalTextStyle.current.fontFamily
     // 默认看译文；只有翻译成功过才给切换入口
     var showTranslation by remember(reasoning.createdAt) { mutableStateOf(true) }
-
-    ControlledChainOfThoughtStep(
-        expanded = state.expandState == ReasoningCardState.Expanded,
-        // 不预览时，生成中收起就直接收起，而不是退回预览
-        onExpandedChange = { state.onExpandedChange(it, loading && previewWhileLoading) },
-        icon = {
-            Icon(
-                imageVector = HugeIcons.Idea01,
-                contentDescription = null,
-                modifier = Modifier.size(16.dp),
-                tint = stepIconTint(cardTint = MaterialTheme.colorScheme.secondary),
-            )
-        },
-        label = {
-            if (showThinkingTitle) {
-                ReasoningTitle(
-                    title = thinkingTitle!!,
-                    style = stepLabelTextStyle.copy(fontFamily = chatFontFamily),
-                    color = stepLabelColor(),
-                )
-            } else {
+    val expanded = state.expandState == ReasoningCardState.Expanded
+    val contentVisible = state.expandState != ReasoningCardState.Collapsed
+    // 标题用家里的话，不照抄参考图的英文标题
+    val headerTitle = when {
+        showThinkingTitle -> thinkingTitle!!
+        loading -> "他正在想"
+        else -> "他想好了"
+    }
+    val secondsText = if (showTimer && state.duration > 0.seconds) {
+        state.duration.toString(DurationUnit.SECONDS, 1)
+    } else {
+        null
+    }
+    val toggleTranslation: (@Composable () -> Unit)? =
+        if (!loading && reasoning.translation != null) {
+            {
                 Text(
                     text = stringResource(
-                        R.string.deep_thinking_seconds,
-                        state.duration.toDouble(DurationUnit.SECONDS).toFloat()
+                        if (showTranslation) {
+                            R.string.reasoning_translation_show_original
+                        } else {
+                            R.string.reasoning_translation_show_translation
+                        }
                     ),
-                    style = stepLabelTextStyle.copy(fontFamily = chatFontFamily),
-                    color = stepLabelColor(),
-                    modifier = Modifier.shimmer(isLoading = loading),
+                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = chatFontFamily),
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .clip(MaterialTheme.shapes.small)
+                        .clickable { showTranslation = !showTranslation }
+                        .padding(horizontal = 6.dp, vertical = 2.dp),
                 )
             }
-        },
-        extra = {
-            val showDuration = showThinkingTitle && state.duration > 0.seconds
-            val showToggle = !loading && reasoning.translation != null
-            if (showDuration || showToggle) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+        } else {
+            null
+        }
+    val content: @Composable () -> Unit = {
+        ReasoningContent(
+            reasoning = reasoning,
+            showTranslation = showTranslation,
+            assistant = assistant,
+            expandState = state.expandState,
+            scrollState = state.scrollState,
+            fadeHeight = fadeHeight,
+            loading = loading,
+        )
+    }
+
+    if (displayMode == ThinkingDisplayMode.PILL) {
+        // 小药丸：整颗胶囊点开合，内容在药丸下面展开；
+        // 标题卡片开关打开时，药丸和内容一起套进一层卡片，展开跟着长
+        val pillBody: @Composable () -> Unit = {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                ThinkingPillHeader(
+                    iconStyleId = iconStyleId,
+                    title = headerTitle,
+                    secondsText = secondsText,
+                    loading = loading,
+                    expanded = expanded,
+                    onClick = { state.onExpandedChange(!expanded, loading && previewWhileLoading) },
+                    titleStyle = stepLabelTextStyle.copy(fontFamily = chatFontFamily),
+                    extra = toggleTranslation,
+                )
+                AnimatedVisibility(
+                    visible = contentVisible,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut(),
                 ) {
-                    if (showDuration) {
-                        Text(
-                            text = state.duration.toString(DurationUnit.SECONDS, 1),
-                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = chatFontFamily),
-                            color = stepLabelColor(),
-                            modifier = Modifier.shimmer(isLoading = loading),
-                        )
-                    }
-                    if (showToggle) {
-                        Text(
-                            text = stringResource(
-                                if (showTranslation) {
-                                    R.string.reasoning_translation_show_original
-                                } else {
-                                    R.string.reasoning_translation_show_translation
-                                }
-                            ),
-                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = chatFontFamily),
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier
-                                .clip(MaterialTheme.shapes.small)
-                                .clickable { showTranslation = !showTranslation }
-                                .padding(horizontal = 6.dp, vertical = 2.dp),
-                        )
+                    Box(
+                        modifier = Modifier
+                            .widthIn(max = 560.dp)
+                            .clip(MaterialTheme.shapes.medium)
+                            .background(MaterialTheme.colorScheme.surfaceContainer)
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                    ) {
+                        content()
                     }
                 }
             }
-        },
-        collapsedAdaptiveWidth = collapsedAdaptiveWidth,
-        contentVisible = state.expandState != ReasoningCardState.Collapsed,
-        content = {
-            ReasoningContent(
-                reasoning = reasoning,
-                showTranslation = showTranslation,
-                assistant = assistant,
-                expandState = state.expandState,
-                scrollState = state.scrollState,
-                fadeHeight = fadeHeight,
-                loading = loading,
-            )
-        },
-    )
+        }
+        if (titleCard) {
+            Card(
+                border = materialBorder(),
+                elevation = materialCardElevation(),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                        .copy(alpha = displaySetting.bubbleOpacity),
+                ),
+                shape = RoundedCornerShape(20.dp),
+            ) {
+                Box(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                    pillBody()
+                }
+            }
+        } else {
+            pillBody()
+        }
+        return
+    }
+
+    // 卡片 / 平铺：走原来的时间线步骤，只换图标和标题；
+    // 标题卡片开关打开时，这一整步再套一层卡片（卡片模式里是卡中卡，宝宝选的才套）
+    val stepBody: @Composable () -> Unit = {
+        ControlledChainOfThoughtStep(
+            expanded = expanded,
+            // 不预览时，生成中收起就直接收起，而不是退回预览
+            onExpandedChange = { state.onExpandedChange(it, loading && previewWhileLoading) },
+            icon = {
+                ThinkingChainIcon(
+                    styleId = iconStyleId,
+                    loading = loading,
+                    expanded = expanded,
+                    tint = stepIconTint(cardTint = MaterialTheme.colorScheme.secondary),
+                    size = 16.dp,
+                )
+            },
+            label = {
+                if (showThinkingTitle) {
+                    ReasoningTitle(
+                        title = headerTitle,
+                        style = stepLabelTextStyle.copy(fontFamily = chatFontFamily),
+                        color = stepLabelColor(),
+                    )
+                } else {
+                    Text(
+                        text = headerTitle,
+                        style = stepLabelTextStyle.copy(fontFamily = chatFontFamily),
+                        color = stepLabelColor(),
+                        modifier = Modifier.shimmer(isLoading = loading),
+                    )
+                }
+            },
+            extra = {
+                if (secondsText != null || toggleTranslation != null) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        if (secondsText != null) {
+                            Text(
+                                text = secondsText,
+                                style = MaterialTheme.typography.labelSmall.copy(fontFamily = chatFontFamily),
+                                color = stepLabelColor(),
+                                modifier = Modifier.shimmer(isLoading = loading),
+                            )
+                        }
+                        toggleTranslation?.invoke()
+                    }
+                }
+            },
+            collapsedAdaptiveWidth = collapsedAdaptiveWidth,
+            contentVisible = contentVisible,
+            content = content,
+        )
+    }
+    if (titleCard) {
+        Card(
+            border = materialBorder(),
+            elevation = materialCardElevation(),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                    .copy(alpha = displaySetting.bubbleOpacity),
+            ),
+            shape = RoundedCornerShape(20.dp),
+            modifier = Modifier.padding(vertical = 4.dp),
+        ) {
+            Box(modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)) {
+                stepBody()
+            }
+        }
+    } else {
+        stepBody()
+    }
 }
 
 

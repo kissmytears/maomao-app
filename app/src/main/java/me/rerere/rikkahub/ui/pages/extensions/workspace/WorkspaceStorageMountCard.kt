@@ -1,5 +1,12 @@
 package me.rerere.rikkahub.ui.pages.extensions.workspace
 
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialDialogShape
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+import me.rerere.rikkahub.ui.theme.materialSwitchColors
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+import me.rerere.rikkahub.ui.theme.materialTonalButtonColors
+
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -189,7 +196,7 @@ private fun StorageMountDialog(
         if (picked != null) path = picked
     }
 
-    AlertDialog(
+    AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
         onDismissRequest = onDismiss,
         title = {
             Text(
@@ -200,7 +207,7 @@ private fun StorageMountDialog(
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = path,
                     onValueChange = {
                         path = it
@@ -214,7 +221,7 @@ private fun StorageMountDialog(
                     supportingText = errorText?.let { message -> { Text(message) } },
                     maxLines = 3,
                 )
-                FilledTonalButton(
+                FilledTonalButton(colors = materialTonalButtonColors(), 
                     onClick = { folderPicker.launch(null) },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
@@ -241,12 +248,12 @@ private fun StorageMountDialog(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    Switch(checked = writable, onCheckedChange = { writable = it })
+                    Switch(colors = materialSwitchColors(), checked = writable, onCheckedChange = { writable = it })
                 }
             }
         },
         confirmButton = {
-            TextButton(
+            TextButton(colors = materialTextButtonColors(), 
                 onClick = {
                     val target = normalizedPath.getOrNull() ?: return@TextButton
                     // 新路径要能访问, 否则 PRoot 会跳过挂载; 原有路径不再校验, 失效时仍能改开关
@@ -264,11 +271,11 @@ private fun StorageMountDialog(
         dismissButton = {
             Row {
                 onDelete?.let {
-                    TextButton(onClick = it) {
+                    TextButton(colors = materialTextButtonColors(), onClick = it) {
                         Text(stringResource(R.string.common_delete), color = MaterialTheme.colorScheme.error)
                     }
                 }
-                TextButton(onClick = onDismiss) {
+                TextButton(colors = materialTextButtonColors(), onClick = onDismiss) {
                     Text(stringResource(R.string.common_cancel))
                 }
             }

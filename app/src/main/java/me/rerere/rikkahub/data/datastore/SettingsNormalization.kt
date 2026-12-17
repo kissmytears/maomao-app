@@ -93,6 +93,11 @@ internal fun Settings.withoutInvalidReferences(): Settings {
         modeInjections = settings.modeInjections.distinctBy { it.id },
         lorebooks = settings.lorebooks.distinctBy { it.id },
         quickMessages = settings.quickMessages.distinctBy { it.id },
+        // 站子是她自己的 API 工作台：清掉上一版链接台的示例种子
+        relaySites = settings.relaySites
+            .filterNot { it.id.startsWith("seed-") }
+            .distinctBy { it.id }
+            .map { site -> site.copy(keys = site.keys.distinctBy { it.id }) },
     )
 }
 
@@ -101,6 +106,12 @@ private fun Settings.withValuesInRange(): Settings = copy(
     searchServiceSelected = searchServiceSelected.coerceIn(0, (searchServices.size - 1).coerceAtLeast(0)),
     defaultTTSPlaybackSpeed = defaultTTSPlaybackSpeed.coerceIn(0.5f, 2.0f),
     autoCompressThreshold = autoCompressThreshold.coerceIn(AUTO_COMPRESS_THRESHOLD_RANGE),
+    autoCompressMessageCount = autoCompressMessageCount.coerceIn(0, 2000),
+    // 剧本模式已删：旧存档开着的自动关掉，布局切回段落
+    displaySetting = displaySetting.copy(
+        scriptMode = false,
+        messageLayout = if (displaySetting.messageLayout == "script") "paragraph" else displaySetting.messageLayout,
+    ),
 )
 
 /** 自动压缩触发比例的可选范围，设置页的滑块也用它 */

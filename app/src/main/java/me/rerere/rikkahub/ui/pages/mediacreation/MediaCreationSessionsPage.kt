@@ -1,5 +1,8 @@
 package me.rerere.rikkahub.ui.pages.mediacreation
 
+import me.rerere.rikkahub.ui.theme.materialFabContainer
+import me.rerere.rikkahub.ui.theme.materialFabShape
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -90,7 +93,7 @@ fun MediaCreationSessionsPage(vm: MediaCreationSessionsVM = koinViewModel()) {
             )
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
+            ExtendedFloatingActionButton(containerColor = materialFabContainer(), shape = materialFabShape(), 
                 text = { Text(stringResource(R.string.media_creation_page_new_session)) },
                 icon = { Icon(HugeIcons.Add01, contentDescription = null) },
                 onClick = { vm.newSession(open) },

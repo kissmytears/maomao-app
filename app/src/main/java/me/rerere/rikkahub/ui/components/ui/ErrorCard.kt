@@ -1,5 +1,7 @@
 package me.rerere.rikkahub.ui.components.ui
 
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+
 import android.content.ClipData
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -165,7 +167,7 @@ fun ErrorCard(
                                         )
                                     ),
                                     linkInteractionListener = {
-                                        navController.navigate(Screen.SettingModels)
+                                        navController.navigate(Screen.SettingModels())
                                     },
                                 )
                             ) {
@@ -178,7 +180,7 @@ fun ErrorCard(
                     )
                 }
             }
-            IconButton(
+            IconButton(colors = materialIconButtonColors(), 
                 onClick = {
                     scope.launch {
                         clipboard.setClipEntry(
@@ -197,7 +199,7 @@ fun ErrorCard(
                     modifier = Modifier.size(18.dp),
                 )
             }
-            IconButton(
+            IconButton(colors = materialIconButtonColors(), 
                 onClick = onDismiss,
                 modifier = Modifier.size(32.dp),
             ) {

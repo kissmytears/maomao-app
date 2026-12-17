@@ -1,5 +1,13 @@
 package me.rerere.rikkahub.ui.pages.setting
 
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialButtonColors
+import me.rerere.rikkahub.ui.theme.materialCardElevation
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+import me.rerere.rikkahub.ui.theme.materialSegmentedColors
+import me.rerere.rikkahub.ui.theme.materialSwitchColors
+
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
@@ -270,7 +278,7 @@ private fun McpBasicSettingsTab(
                 expanded = expanded,
                 colors = CustomColors.floatingToolbarColors,
                 leadingContent = {
-                    IconButton(
+                    IconButton(colors = materialIconButtonColors(), 
                         onClick = {
                             showDeleteDialog = true
                         },
@@ -279,7 +287,7 @@ private fun McpBasicSettingsTab(
                     }
                 },
             ) {
-                Button(
+                Button(colors = materialButtonColors(), 
                     onClick = onSave,
                     enabled = canSave,
                 ) {
@@ -348,7 +356,7 @@ private fun McpCommonOptionsConfigure(
             ) {
                 Text(stringResource(R.string.setting_mcp_page_enable))
                 Spacer(Modifier.weight(1f))
-                Switch(
+                Switch(colors = materialSwitchColors(), 
                     checked = config.commonOptions.enable,
                     onCheckedChange = { enabled ->
                         update(
@@ -379,7 +387,7 @@ private fun McpCommonOptionsConfigure(
             }
         ) {
             val nameInvalid = !isValidMcpName(config.commonOptions.name)
-            OutlinedTextField(
+            OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                 value = config.commonOptions.name,
                 onValueChange = { name ->
                     update(
@@ -428,7 +436,7 @@ private fun McpCommonOptionsConfigure(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 transportTypes.forEachIndexed { index, type ->
-                    SegmentedButton(
+                    SegmentedButton(colors = materialSegmentedColors(), border = materialBorder(), 
                         shape = SegmentedButtonDefaults.itemShape(index, transportTypes.size),
                         onClick = {
                             if (index != currentTypeIndex) {
@@ -480,7 +488,7 @@ private fun McpCommonOptionsConfigure(
                 )
             }
         ) {
-            OutlinedTextField(
+            OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                 value = when (config) {
                     is McpServerConfig.SseTransportServer -> config.url
                     is McpServerConfig.StreamableHTTPServer -> config.url
@@ -530,7 +538,7 @@ private fun McpCommonOptionsConfigure(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            OutlinedTextField(
+                            OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                                 value = headerName,
                                 onValueChange = {
                                     headerName = it
@@ -555,7 +563,7 @@ private fun McpCommonOptionsConfigure(
                                 placeholder = { Text(stringResource(R.string.setting_mcp_page_header_name_placeholder)) }
                             )
                             Spacer(Modifier.height(8.dp))
-                            OutlinedTextField(
+                            OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                                 value = headerValue,
                                 onValueChange = {
                                     headerValue = it
@@ -578,7 +586,7 @@ private fun McpCommonOptionsConfigure(
                                 modifier = Modifier.fillMaxWidth(),
                                 visualTransformation = if (headerValueVisible) VisualTransformation.None else PasswordVisualTransformation(),
                                 trailingIcon = {
-                                    IconButton(onClick = { headerValueVisible = !headerValueVisible }) {
+                                    IconButton(colors = materialIconButtonColors(), onClick = { headerValueVisible = !headerValueVisible }) {
                                         Icon(
                                             if (headerValueVisible) HugeIcons.ViewOff else HugeIcons.View,
                                             contentDescription = null
@@ -588,7 +596,7 @@ private fun McpCommonOptionsConfigure(
                                 placeholder = { Text(stringResource(R.string.setting_mcp_page_header_value_placeholder)) }
                             )
                         }
-                        IconButton(onClick = {
+                        IconButton(colors = materialIconButtonColors(), onClick = {
                             val updatedHeaders = config.commonOptions.headers.toMutableList()
                             updatedHeaders.removeAt(index)
                             update(
@@ -611,7 +619,7 @@ private fun McpCommonOptionsConfigure(
                     }
                 }
 
-                Button(
+                Button(colors = materialButtonColors(), 
                     onClick = {
                         val updatedHeaders = config.commonOptions.headers.toMutableList()
                         updatedHeaders.add("" to "")
@@ -675,7 +683,7 @@ private fun McpToolCard(
     onNeedsApprovalChange: (Boolean) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    Card(
+    Card(border = materialBorder(), elevation = materialCardElevation(), 
         colors = CardDefaults.cardColors(
             containerColor = CustomColors.listItemColors.containerColor
         )
@@ -709,7 +717,7 @@ private fun McpToolCard(
                         text = stringResource(R.string.setting_mcp_page_needs_approval),
                         style = MaterialTheme.typography.labelSmall,
                     )
-                    Switch(
+                    Switch(colors = materialSwitchColors(), 
                         checked = tool.needsApproval,
                         onCheckedChange = onNeedsApprovalChange,
                         size = SwitchSize.Small
@@ -724,14 +732,14 @@ private fun McpToolCard(
                         text = "启用",
                         style = MaterialTheme.typography.labelSmall,
                     )
-                    Switch(
+                    Switch(colors = materialSwitchColors(), 
                         checked = tool.enable,
                         onCheckedChange = onEnableChange,
                         size = SwitchSize.Small
                     )
                 }
                 // 展开/收起按钮
-                IconButton(
+                IconButton(colors = materialIconButtonColors(), 
                     onClick = { expanded = !expanded },
                     modifier = Modifier.size(32.dp)
                 ) {

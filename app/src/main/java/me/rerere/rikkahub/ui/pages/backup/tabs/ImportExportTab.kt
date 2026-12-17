@@ -1,5 +1,9 @@
 package me.rerere.rikkahub.ui.pages.backup.tabs
 
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialDialogShape
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -295,7 +299,7 @@ fun ImportExportTab(
     }
 
     deepSeekImportResult?.let { result ->
-        AlertDialog(
+        AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
             onDismissRequest = { deepSeekImportResult = null },
             title = { Text(stringResource(R.string.backup_page_import_deepseek_complete)) },
             text = {
@@ -310,7 +314,7 @@ fun ImportExportTab(
                 )
             },
             confirmButton = {
-                TextButton(onClick = { deepSeekImportResult = null }) {
+                TextButton(colors = materialTextButtonColors(), onClick = { deepSeekImportResult = null }) {
                     Text(stringResource(R.string.confirm))
                 }
             },
@@ -318,12 +322,12 @@ fun ImportExportTab(
     }
 
     if (showImportConfirmDialog) {
-        AlertDialog(
+        AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
             onDismissRequest = { showImportConfirmDialog = false },
             title = { Text(stringResource(R.string.backup_page_local_backup_import)) },
             text = { Text(stringResource(R.string.backup_page_import_overwrite_confirm)) },
             confirmButton = {
-                TextButton(
+                TextButton(colors = materialTextButtonColors(), 
                     onClick = {
                         showImportConfirmDialog = false
                         importType = "local"
@@ -334,7 +338,7 @@ fun ImportExportTab(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showImportConfirmDialog = false }) {
+                TextButton(colors = materialTextButtonColors(), onClick = { showImportConfirmDialog = false }) {
                     Text(stringResource(R.string.cancel))
                 }
             },

@@ -1,5 +1,7 @@
 package me.rerere.rikkahub.ui.pages.chat
 
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -316,7 +318,7 @@ private fun PreviewSearchBar(
                 modifier = Modifier.padding(end = if (query.isEmpty()) 12.dp else 0.dp),
             )
             if (query.isNotEmpty()) {
-                IconButton(onClick = { onQueryChange("") }) {
+                IconButton(colors = materialIconButtonColors(), onClick = { onQueryChange("") }) {
                     Icon(
                         imageVector = HugeIcons.Cancel01,
                         contentDescription = stringResource(R.string.chat_page_cancel),

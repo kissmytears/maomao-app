@@ -62,8 +62,8 @@ fun SettingPreferencesPage() {
                     item(
                         onClick = { navController.navigate(Screen.SettingPreferencesTheme) },
                         leadingContent = { CardGroupIcon(HugeIcons.Sun01, containerColor = containerColor, contentColor = contentColor) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_preferences_theme)) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_preferences_theme_desc)) },
+                        headlineContent = { Text("AMOLED 深色") },
+                        supportingContent = { Text("纯黑深色，主题色质感材质在桌面美化里") },
                     )
                     item(
                         onClick = { navController.navigate(Screen.SettingPreferencesNotification) },
@@ -80,8 +80,8 @@ fun SettingPreferencesPage() {
                     item(
                         onClick = { navController.navigate(Screen.SettingPreferencesUI) },
                         leadingContent = { CardGroupIcon(HugeIcons.PaintBoard, containerColor = containerColor, contentColor = contentColor) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_preferences_ui)) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_preferences_ui_desc)) },
+                        headlineContent = { Text("代码与公式") },
+                        supportingContent = { Text("代码块显示与公式渲染，聊天样子在装扮里") },
                     )
                     item(
                         onClick = { navController.navigate(Screen.SettingPreferencesNetwork) },

@@ -1,5 +1,8 @@
 package me.rerere.rikkahub.ui.components.ui
 
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+
 import androidx.compose.animation.AnimatedVisibility
 import me.rerere.ui.toast.ToastType
 import androidx.compose.foundation.layout.Arrangement
@@ -82,7 +85,7 @@ fun TTSController() {
             ) {
                 PlayPauseButton(playbackState = playbackState, ttsState = ttsState)
 
-                IconButton(
+                IconButton(colors = materialIconButtonColors(), 
                     onClick = {
                         ttsState.stop()
                         isVisible = false
@@ -105,7 +108,7 @@ fun TTSController() {
                     }
                 }
 
-                IconButton(
+                IconButton(colors = materialIconButtonColors(), 
                     onClick = {
                         expand = !expand
                     }
@@ -122,7 +125,7 @@ fun TTSController() {
 
 @Composable
 private fun FastForwardButton(ttsState: CustomTtsState) {
-    IconButton(
+    IconButton(colors = materialIconButtonColors(), 
         onClick = {
             ttsState.fastForward(5000)
         }
@@ -195,7 +198,7 @@ private fun SpeedButton(
     playbackState: PlaybackState,
     ttsState: CustomTtsState
 ) {
-    TextButton(
+    TextButton(colors = materialTextButtonColors(), 
         onClick = {
             when (playbackState.speed) {
                 0.8f -> {

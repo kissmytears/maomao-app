@@ -7,7 +7,7 @@
   <string name="about_page_version">版本</string>
   <string name="about_page_website">官網</string>
   <string name="add">添加</string>
-  <string name="app_name">小猫屋</string>
+  <string name="app_name">测试版</string>
   <string name="asr_button_content_description">語音辨識</string>
   <string name="asr_button_stop">停止</string>
   <string name="assistant_detail_basic_desc">設定名稱、頭像、模型與參數</string>
@@ -828,7 +828,7 @@
   <string name="setting_page_sponsor_alert_dismiss">稍後再說</string>
   <string name="setting_page_sponsor_alert_title">支援開發者</string>
   <string name="setting_page_theme_setting">主題</string>
-  <string name="setting_page_theme_setting_desc">自訂應用配色方案</string>
+  <string name="setting_page_theme_setting_desc">主題色、卡片質感與材質</string>
   <string name="setting_theme_page_preset_themes">預設主題</string>
   <string name="setting_theme_page_custom_themes">自訂主題</string>
   <string name="setting_theme_page_add_theme">新增</string>
@@ -1113,7 +1113,7 @@
   <string name="setting_model_page_prompt_title">標題生成</string>
   <string name="setting_model_page_prompt_suggestion">聊天回覆建議</string>
   <string name="setting_model_page_prompt_ocr">OCR 辨識</string>
-  <string name="setting_model_page_prompt_compress">上下文壓縮</string>
+  <string name="setting_model_page_prompt_compress">壓縮提示詞自訂</string>
   <string name="setting_display_page_bubble_opacity_title">氣泡透明度</string>
   <string name="setting_provider_page_include_history_reasoning">回傳歷史思考過程</string>
   <string name="setting_model_page_fast_model">快速模型</string>

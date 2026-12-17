@@ -1,5 +1,10 @@
 package me.rerere.rikkahub.ui.pages.home
 
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialDialogShape
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -175,11 +180,11 @@ fun ProfilePage(vm: ProfileVM = koinViewModel()) {
     }
 
     nicknameEditState.EditStateContent { nickname, onUpdate ->
-        AlertDialog(
+        AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
             onDismissRequest = { nicknameEditState.dismiss() },
             title = { Text(stringResource(R.string.chat_page_edit_nickname)) },
             text = {
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = nickname,
                     onValueChange = onUpdate,
                     modifier = Modifier.fillMaxWidth(),
@@ -188,12 +193,12 @@ fun ProfilePage(vm: ProfileVM = koinViewModel()) {
                 )
             },
             confirmButton = {
-                TextButton(onClick = { nicknameEditState.confirm() }) {
+                TextButton(colors = materialTextButtonColors(), onClick = { nicknameEditState.confirm() }) {
                     Text(stringResource(R.string.chat_page_save))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { nicknameEditState.dismiss() }) {
+                TextButton(colors = materialTextButtonColors(), onClick = { nicknameEditState.dismiss() }) {
                     Text(stringResource(R.string.chat_page_cancel))
                 }
             },

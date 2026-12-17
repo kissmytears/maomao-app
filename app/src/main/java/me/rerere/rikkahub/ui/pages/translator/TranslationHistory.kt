@@ -1,5 +1,9 @@
 package me.rerere.rikkahub.ui.pages.translator
 
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialDialogShape
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -47,18 +51,18 @@ fun TranslationHistoryHeader(
             style = MaterialTheme.typography.titleMediumEmphasized,
         )
         Spacer(Modifier.weight(1f))
-        TextButton(onClick = { showClearDialog = true }) {
+        TextButton(colors = materialTextButtonColors(), onClick = { showClearDialog = true }) {
             Text(stringResource(R.string.translator_page_clear_history))
         }
     }
 
     if (showClearDialog) {
-        AlertDialog(
+        AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
             onDismissRequest = { showClearDialog = false },
             title = { Text(stringResource(R.string.translator_page_clear_history_title)) },
             text = { Text(stringResource(R.string.translator_page_clear_history_message)) },
             confirmButton = {
-                TextButton(
+                TextButton(colors = materialTextButtonColors(), 
                     onClick = {
                         onClear()
                         showClearDialog = false
@@ -68,7 +72,7 @@ fun TranslationHistoryHeader(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showClearDialog = false }) {
+                TextButton(colors = materialTextButtonColors(), onClick = { showClearDialog = false }) {
                     Text(stringResource(R.string.cancel))
                 }
             },

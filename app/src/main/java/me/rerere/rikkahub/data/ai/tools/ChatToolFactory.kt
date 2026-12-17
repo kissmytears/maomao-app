@@ -98,6 +98,10 @@ class ChatToolFactory(
                 addAll(createSearchTools(settings))
             }
             addAll(localTools.getTools(assistant.localTools))
+            // 让他自己改顶栏备注：宝宝开开关才给这个工具，关掉不进请求
+            if (settings.displaySetting.topBarHimCanEditRemark) {
+                add(localTools.topBarRemarkTool)
+            }
             if (assistant.enableRecentChatsReference) {
                 addAll(createConversationTools(conversationRepository, assistant.id))
             }

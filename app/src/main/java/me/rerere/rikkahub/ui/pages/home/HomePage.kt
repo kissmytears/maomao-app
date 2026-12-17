@@ -1,5 +1,7 @@
 package me.rerere.rikkahub.ui.pages.home
 
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -99,7 +101,7 @@ fun HomePage(vm: HomeVM = koinViewModel()) {
                     actions = {
                         // 新建、排序、删除助手都在原来的助手管理页
                         if (tab == HomeTab.Assistants) {
-                            IconButton(onClick = { navController.navigate(Screen.Assistant) }) {
+                            IconButton(colors = materialIconButtonColors(), onClick = { navController.navigate(Screen.Assistant) }) {
                                 Icon(HugeIcons.UserSettings01, stringResource(R.string.assistant_page_title))
                             }
                         }

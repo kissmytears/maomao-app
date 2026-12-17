@@ -354,7 +354,7 @@ private fun ChatListNormal(
                     bottom = 32.dp + innerPadding.calculateBottomPadding(),
                 ),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(settings.displaySetting.messageSpacingDp.dp),
                 modifier = Modifier
                     .fillMaxSize()
                     .topFadingEdge(innerPadding.calculateTopPadding() + 24.dp)
@@ -419,6 +419,13 @@ private fun ChatListNormal(
                             onToolAnswer = onToolAnswer,
                             onRecallEntryForgotten = onRecallEntryForgotten,
                             lastMessage = index == lastMessageIndex,
+                            showAvatar = when (settings.displaySetting.avatarPosition) {
+                                "first" -> index == 0 ||
+                                    conversation.messageNodes[index - 1].currentMessage.role != node.currentMessage.role
+                                "last" -> index == conversation.messageNodes.lastIndex ||
+                                    conversation.messageNodes[index + 1].currentMessage.role != node.currentMessage.role
+                                else -> true // every / top
+                            },
                         )
                     }
                     // 加载行放在最后一条消息的 item 里，置顶补的空白才会在它下面，而不是把它挤到输入框上面

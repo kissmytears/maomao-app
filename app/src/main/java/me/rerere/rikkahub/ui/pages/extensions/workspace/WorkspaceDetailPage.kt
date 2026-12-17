@@ -1,5 +1,14 @@
 package me.rerere.rikkahub.ui.pages.extensions.workspace
 
+import me.rerere.rikkahub.ui.theme.materialButtonColors
+import me.rerere.rikkahub.ui.theme.materialCheckboxColors
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialDialogShape
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+import me.rerere.rikkahub.ui.theme.materialTonalIconButtonColors
+
 import android.content.Intent
 import android.os.Build
 import android.provider.OpenableColumns
@@ -210,18 +219,18 @@ fun WorkspaceDetailPage(id: String) {
                 navigationIcon = { BackButton() },
                 actions = {
                     if (onFilesTab) {
-                        IconButton(onClick = { filePicker.launch(arrayOf("*/*")) }) {
+                        IconButton(colors = materialIconButtonColors(), onClick = { filePicker.launch(arrayOf("*/*")) }) {
                             Icon(
                                 HugeIcons.FileImport,
                                 contentDescription = stringResource(R.string.workspace_detail_import_file),
                             )
                         }
                     }
-                    IconButton(onClick = { vm.refresh() }) {
+                    IconButton(colors = materialIconButtonColors(), onClick = { vm.refresh() }) {
                         Icon(HugeIcons.Refresh01, contentDescription = null)
                     }
                     if (state.workspace?.supportsTerminal() == true) {
-                        IconButton(onClick = { navController.navigate(Screen.WorkspaceTerminal(id)) }) {
+                        IconButton(colors = materialIconButtonColors(), onClick = { navController.navigate(Screen.WorkspaceTerminal(id)) }) {
                             Icon(HugeIcons.ComputerTerminal01, contentDescription = null)
                         }
                     }
@@ -337,12 +346,12 @@ fun WorkspaceDetailPage(id: String) {
     }
 
     state.exportResult?.let { result ->
-        AlertDialog(
+        AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
             onDismissRequest = vm::dismissExportResult,
             title = { Text("导出结果") },
             text = { Text(result, modifier = Modifier.verticalScroll(rememberScrollState())) },
             confirmButton = {
-                TextButton(onClick = vm::dismissExportResult) { Text(stringResource(R.string.common_confirm)) }
+                TextButton(colors = materialTextButtonColors(), onClick = vm::dismissExportResult) { Text(stringResource(R.string.common_confirm)) }
             },
         )
     }
@@ -361,12 +370,12 @@ fun WorkspaceDetailPage(id: String) {
     }
 
     installError?.let { message ->
-        AlertDialog(
+        AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
             onDismissRequest = vm::dismissInstallError,
             title = { Text(stringResource(R.string.workspace_detail_rootfs_install_failed)) },
             text = { Text(message) },
             confirmButton = {
-                TextButton(onClick = vm::dismissInstallError) {
+                TextButton(colors = materialTextButtonColors(), onClick = vm::dismissInstallError) {
                     Text(stringResource(R.string.common_confirm))
                 }
             },
@@ -374,12 +383,12 @@ fun WorkspaceDetailPage(id: String) {
     }
 
     settingsError?.let { message ->
-        AlertDialog(
+        AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
             onDismissRequest = vm::dismissSettingsError,
             title = { Text(stringResource(R.string.workspace_detail_settings_save_failed)) },
             text = { Text(message.ifBlank { stringResource(R.string.workspace_detail_settings_save_failed) }) },
             confirmButton = {
-                TextButton(onClick = vm::dismissSettingsError) {
+                TextButton(colors = materialTextButtonColors(), onClick = vm::dismissSettingsError) {
                     Text(stringResource(R.string.common_confirm))
                 }
             },
@@ -472,7 +481,7 @@ private fun WorkspaceBasicPage(
                         supportingContent = { Text(stringResource(R.string.workspace_detail_enable_shell_desc)) },
                         leadingContent = { CardGroupIcon(HugeIcons.Bash) },
                     ) {
-                        Button(
+                        Button(colors = materialButtonColors(), 
                             onClick = onInstallRootfs,
                             enabled = workspace != null && !installing,
                             modifier = Modifier.fillMaxWidth(),
@@ -682,7 +691,7 @@ private fun InstallRootfsDialog(
 ) {
     var url by rememberSaveable(workspace.id) { mutableStateOf(DEFAULT_ROOTFS_URL) }
 
-    AlertDialog(
+    AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.workspace_detail_install_rootfs)) },
         text = {
@@ -692,7 +701,7 @@ private fun InstallRootfsDialog(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = url,
                     onValueChange = { url = it },
                     modifier = Modifier.fillMaxWidth(),
@@ -702,7 +711,7 @@ private fun InstallRootfsDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            TextButton(colors = materialTextButtonColors(), 
                 onClick = { onConfirm(url.trim()) },
                 enabled = url.isNotBlank(),
             ) {
@@ -710,7 +719,7 @@ private fun InstallRootfsDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(colors = materialTextButtonColors(), onClick = onDismiss) {
                 Text(stringResource(R.string.common_cancel))
             }
         },
@@ -845,12 +854,12 @@ private fun WorkspaceFilesPage(
                 expanded = true,
                 colors = CustomColors.floatingToolbarColors,
                 leadingContent = {
-                    IconButton(onClick = { exitSelection() }) {
+                    IconButton(colors = materialIconButtonColors(), onClick = { exitSelection() }) {
                         Icon(HugeIcons.Cancel01, contentDescription = "取消多选")
                     }
                 },
                 trailingContent = {
-                    IconButton(
+                    IconButton(colors = materialIconButtonColors(), 
                         onClick = {
                             selectedPaths = if (allSelected) emptySet() else files.map { it.path }.toSet()
                         },
@@ -859,7 +868,7 @@ private fun WorkspaceFilesPage(
                     }
                 },
             ) {
-                Button(
+                Button(colors = materialButtonColors(), 
                     onClick = { onBatchExport(selectedFiles) },
                     enabled = selectedFiles.isNotEmpty() && !state.exporting,
                 ) {
@@ -922,7 +931,7 @@ private fun WorkspacePathBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            FilledTonalIconButton(
+            FilledTonalIconButton(colors = materialTonalIconButtonColors(), 
                 enabled = canGoUp,
                 onClick = onGoUp,
             ) {
@@ -1107,7 +1116,7 @@ private fun WorkspaceFileItem(
                     contentAlignment = Alignment.Center,
                 ) {
                     if (!entry.isDirectory) {
-                        Checkbox(checked = selected, onCheckedChange = null)
+                        Checkbox(colors = materialCheckboxColors(), checked = selected, onCheckedChange = null)
                     }
                 }
             } else {

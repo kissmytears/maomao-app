@@ -1,5 +1,9 @@
 package me.rerere.rikkahub.ui.pages.debug
 
+import me.rerere.rikkahub.ui.theme.materialButtonColors
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+import me.rerere.rikkahub.ui.theme.materialTopBarColors
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -82,7 +86,7 @@ private enum class DebugTab(
 fun DebugPage(vm: DebugVM = koinViewModel()) {
     Scaffold(
         topBar = {
-            TopAppBar(
+            TopAppBar(colors = materialTopBarColors(), 
                 title = {
                     Text("Debug Mode")
                 },
@@ -168,7 +172,7 @@ private fun MainPage(vm: DebugVM) {
             mutableIntStateOf(0)
         }
         val toaster = LocalToaster.current
-        Button(
+        Button(colors = materialButtonColors(), 
             onClick = {
                 toaster.show("测试 ${counter++}")
                 toaster.show("测试 ${counter++}", type = ToastType.Info)
@@ -177,7 +181,7 @@ private fun MainPage(vm: DebugVM) {
         ) {
             Text("toast")
         }
-        Button(
+        Button(colors = materialButtonColors(), 
             onClick = {
                 vm.updateSettings {
                     it.copy(
@@ -189,7 +193,7 @@ private fun MainPage(vm: DebugVM) {
             Text("重置Chat模型")
         }
 
-        Button(
+        Button(colors = materialButtonColors(), 
             onClick = {
                 error("测试崩溃 ${Random.nextInt(0..1000)}")
             }
@@ -205,12 +209,12 @@ private fun MainPage(vm: DebugVM) {
                 text = "Conversation 数量: ${conversationCount?.toString() ?: "..."}",
                 modifier = Modifier.weight(1f),
             )
-            Button(onClick = { vm.refreshConversationCount() }) {
+            Button(colors = materialButtonColors(), onClick = { vm.refreshConversationCount() }) {
                 Text("刷新")
             }
         }
 
-        Button(
+        Button(colors = materialButtonColors(), 
             onClick = {
                 vm.createOversizedConversation(30)
                 toaster.show("正在创建 30MB 超大对话...")
@@ -219,7 +223,7 @@ private fun MainPage(vm: DebugVM) {
             Text("创建超大对话 (30MB)")
         }
 
-        Button(
+        Button(colors = materialButtonColors(), 
             onClick = {
                 vm.createConversationWithMessages(1024)
                 toaster.show("正在创建 1024 条消息对话...")
@@ -228,7 +232,7 @@ private fun MainPage(vm: DebugVM) {
             Text("创建 1024 个消息的聊天")
         }
 
-        Button(
+        Button(colors = materialButtonColors(), 
             onClick = {
                 vm.createConversationWithTokens(500_000)
                 toaster.show("正在创建约 500k token 的对话...")
@@ -249,14 +253,14 @@ private fun MainPage(vm: DebugVM) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            OutlinedTextField(
+            OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                 value = launchCountInput,
                 onValueChange = { launchCountInput = it },
                 label = { Text("launchCount (current: $launchCount)") },
                 modifier = Modifier.weight(1f),
                 singleLine = true,
             )
-            Button(onClick = {
+            Button(colors = materialButtonColors(), onClick = {
                 launchCountInput.toIntOrNull()?.let(vm::setLaunchCount)
             }) {
                 Text("Set")
@@ -270,14 +274,14 @@ private fun MainPage(vm: DebugVM) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            OutlinedTextField(
+            OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                 value = dismissedAtInput,
                 onValueChange = { dismissedAtInput = it },
                 label = { Text("sponsorAlertDismissedAt (current: ${settings.sponsorAlertDismissedAt})") },
                 modifier = Modifier.weight(1f),
                 singleLine = true,
             )
-            Button(onClick = {
+            Button(colors = materialButtonColors(), onClick = {
                 dismissedAtInput.toIntOrNull()?.let {
                     vm.updateSettings { latest -> latest.copy(sponsorAlertDismissedAt = it) }
                 }
@@ -289,7 +293,7 @@ private fun MainPage(vm: DebugVM) {
         var markdown by remember { mutableStateOf("") }
         MarkdownBlock(markdown, modifier = Modifier.fillMaxWidth())
         MathBlock(markdown)
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = markdown,
             onValueChange = { markdown = it },
             modifier = Modifier.fillMaxWidth()
@@ -331,10 +335,10 @@ private fun RecoveryPage(vm: DebugVM) {
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { vm.scanConversationAssistants() }) {
+            Button(colors = materialButtonColors(), onClick = { vm.scanConversationAssistants() }) {
                 Text("重新扫描")
             }
-            Button(
+            Button(colors = materialButtonColors(), 
                 enabled = !recovering && !settings.init && !missing.isNullOrEmpty(),
                 onClick = {
                     recovering = true

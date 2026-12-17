@@ -1,5 +1,10 @@
 package me.rerere.rikkahub.ui.pages.setting.components
 
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialDialogShape
+import me.rerere.rikkahub.ui.theme.materialSheetShape
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -74,7 +79,7 @@ fun ProviderConnectionTestDialog(
         streamingText = ""
     }
 
-    AlertDialog(
+    AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
         onDismissRequest = onDismissRequest,
         title = {
             Text(stringResource(R.string.setting_provider_page_test_connection))
@@ -110,12 +115,12 @@ fun ProviderConnectionTestDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismissRequest) {
+            TextButton(colors = materialTextButtonColors(), onClick = onDismissRequest) {
                 Text(stringResource(R.string.cancel))
             }
         },
         confirmButton = {
-            TextButton(
+            TextButton(colors = materialTextButtonColors(), 
                 onClick = {
                     val testModel = model ?: return@TextButton
                     // 和聊天一致：模型设置了提供商重写时用重写后的配置（API Key、Base URL 等）发请求
@@ -286,7 +291,7 @@ private fun TestResultItem(
         val stackTrace = remember(state.error) {
             state.error.stackTraceToString()
         }
-        ModalBottomSheet(
+        ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), 
             onDismissRequest = { showErrorSheet = false },
             sheetState = sheetState,
         ) {

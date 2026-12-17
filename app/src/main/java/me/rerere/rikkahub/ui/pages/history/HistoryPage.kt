@@ -1,5 +1,12 @@
 package me.rerere.rikkahub.ui.pages.history
 
+import me.rerere.rikkahub.ui.theme.materialCheckboxColors
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialDialogShape
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+import me.rerere.rikkahub.ui.theme.materialTopBarColors
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.combinedClickable
@@ -89,7 +96,7 @@ fun HistoryPage(vm: HistoryVM = koinViewModel()) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            TopAppBar(colors = materialTopBarColors(), 
                 title = {
                     val selected = selectedIds
                     if (selected != null) {
@@ -103,7 +110,7 @@ fun HistoryPage(vm: HistoryVM = koinViewModel()) {
                 },
                 actions = {
                     if (selectedIds == null) {
-                        IconButton(
+                        IconButton(colors = materialIconButtonColors(), 
                             onClick = {
                                 navController.navigate(Screen.MessageSearch)
                             }
@@ -116,12 +123,12 @@ fun HistoryPage(vm: HistoryVM = koinViewModel()) {
                         if (conversations.isNotEmpty()) {
                             val selectLabel = stringResource(R.string.history_page_select)
                             Tooltip(tooltip = { Text(selectLabel) }) {
-                                IconButton(onClick = { selectedIds = emptySet() }) {
+                                IconButton(colors = materialIconButtonColors(), onClick = { selectedIds = emptySet() }) {
                                     Icon(HugeIcons.CheckList, contentDescription = selectLabel)
                                 }
                             }
                         }
-                        IconButton(
+                        IconButton(colors = materialIconButtonColors(), 
                             onClick = {
                                 showDeleteAllDialog = true
                             }
@@ -194,12 +201,12 @@ fun HistoryPage(vm: HistoryVM = koinViewModel()) {
     }
 
     if (showDeleteAllDialog) {
-        AlertDialog(
+        AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
             onDismissRequest = { showDeleteAllDialog = false },
             title = { Text(stringResource(R.string.history_page_delete_all_conversations)) },
             text = { Text(stringResource(R.string.history_page_delete_all_confirmation)) },
             confirmButton = {
-                TextButton(
+                TextButton(colors = materialTextButtonColors(), 
                     onClick = {
                         vm.deleteAllConversations()
                         showDeleteAllDialog = false
@@ -209,7 +216,7 @@ fun HistoryPage(vm: HistoryVM = koinViewModel()) {
                 }
             },
             dismissButton = {
-                TextButton(
+                TextButton(colors = materialTextButtonColors(), 
                     onClick = { showDeleteAllDialog = false }
                 ) {
                     Text(stringResource(R.string.history_page_cancel))
@@ -243,7 +250,7 @@ private fun HistorySelectionBar(
         ) {
             val exitLabel = stringResource(R.string.history_page_exit_selection)
             Tooltip(tooltip = { Text(exitLabel) }) {
-                IconButton(onClick = onExit) {
+                IconButton(colors = materialIconButtonColors(), onClick = onExit) {
                     Icon(HugeIcons.Cancel01, contentDescription = exitLabel)
                 }
             }
@@ -320,9 +327,9 @@ private fun ConversationItem(
             },
             trailingContent = {
                 if (selected != null) {
-                    Checkbox(checked = selected, onCheckedChange = null)
+                    Checkbox(colors = materialCheckboxColors(), checked = selected, onCheckedChange = null)
                 } else {
-                    IconButton(
+                    IconButton(colors = materialIconButtonColors(), 
                         onClick = onTogglePin
                     ) {
                         Icon(

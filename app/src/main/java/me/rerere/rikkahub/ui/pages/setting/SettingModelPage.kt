@@ -62,10 +62,10 @@ private enum class ModelSettingTab(
 }
 
 @Composable
-fun SettingModelPage(vm: SettingVM = koinViewModel()) {
+fun SettingModelPage(initialPromptTab: Boolean = false, vm: SettingVM = koinViewModel()) {
     val settings by vm.settings.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    val pagerState = rememberPagerState { ModelSettingTab.entries.size }
+    val pagerState = rememberPagerState(initialPage = if (initialPromptTab) 1 else 0) { ModelSettingTab.entries.size }
 
     Scaffold(
         containerColor = CustomColors.topBarColors.containerColor,

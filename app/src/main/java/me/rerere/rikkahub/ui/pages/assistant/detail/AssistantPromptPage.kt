@@ -1,5 +1,11 @@
 package me.rerere.rikkahub.ui.pages.assistant.detail
 
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialChipColors
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+import me.rerere.rikkahub.ui.theme.materialSwitchColors
+
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.ArrowDown01
 import me.rerere.hugeicons.stroke.Delete01
@@ -264,7 +270,7 @@ private fun AssistantPromptContent(
                     })
                 },
                 trailingContent = {
-                    IconButton(
+                    IconButton(colors = materialIconButtonColors(), 
                         onClick = {
                             onUpdate(assistant.copy(messageTemplate = "{{ message }}"))
                         },
@@ -278,7 +284,7 @@ private fun AssistantPromptContent(
                 },
             ) {
                 val missingMessage = "{{ message }}" !in assistant.messageTemplate
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = assistant.messageTemplate,
                     onValueChange = {
                         onUpdate(
@@ -414,7 +420,7 @@ private fun AssistantPromptContent(
                             modifier = Modifier.width(180.dp)
                         )
                         Spacer(modifier = Modifier.weight(1f))
-                        IconButton(
+                        IconButton(colors = materialIconButtonColors(), 
                             onClick = {
                                 onUpdate(
                                     assistant.copy(
@@ -428,7 +434,7 @@ private fun AssistantPromptContent(
                             Icon(HugeIcons.Cancel01, stringResource(R.string.delete))
                         }
                     }
-                    OutlinedTextField(
+                    OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                         value = presetMessage.toText(),
                         onValueChange = { text ->
                             onUpdate(
@@ -552,7 +558,7 @@ private fun AssistantRegexCard(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
-                Switch(
+                Switch(colors = materialSwitchColors(), 
                     checked = regex.enabled,
                     onCheckedChange = { enabled ->
                         onUpdate(
@@ -586,7 +592,7 @@ private fun AssistantRegexCard(
                     modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    OutlinedTextField(
+                    OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                         value = regex.name,
                         onValueChange = { name ->
                             onUpdate(
@@ -605,7 +611,7 @@ private fun AssistantRegexCard(
                         label = { Text(stringResource(R.string.assistant_page_regex_name)) }
                     )
 
-                    OutlinedTextField(
+                    OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                         value = regex.findRegex,
                         onValueChange = { findRegex ->
                             onUpdate(
@@ -625,7 +631,7 @@ private fun AssistantRegexCard(
                         placeholder = { Text("e.g., \\b\\w+@\\w+\\.\\w+\\b") },
                     )
 
-                    OutlinedTextField(
+                    OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                         value = regex.replaceString,
                         onValueChange = { replaceString ->
                             onUpdate(
@@ -656,7 +662,7 @@ private fun AssistantRegexCard(
                     ) {
                         AssistantAffectScope.entries.forEach { scope ->
                             val selected = scope in regex.affectingScope
-                            FilterChip(
+                            FilterChip(colors = materialChipColors(), border = materialBorder(), 
                                 selected = selected,
                                 onClick = {
                                     val newScopes = if (selected) {
@@ -701,7 +707,7 @@ private fun AssistantRegexCard(
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.weight(1f)
                         )
-                        Switch(
+                        Switch(colors = materialSwitchColors(), 
                             checked = regex.visualOnly,
                             onCheckedChange = { visualOnly ->
                                 onUpdate(

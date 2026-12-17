@@ -1,5 +1,9 @@
 package me.rerere.rikkahub.ui.pages.setting
 
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialSegmentedColors
+import me.rerere.rikkahub.ui.theme.materialSliderColors
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -129,7 +133,7 @@ fun SettingPreferencesGeneralPage(vm: SettingVM = koinViewModel()) {
                                 CardGroupValue("${(settings.autoCompressThreshold * 100).roundToInt()}%")
                             },
                         ) {
-                            Slider(
+                            Slider(colors = materialSliderColors(), 
                                 value = settings.autoCompressThreshold,
                                 onValueChange = {
                                     // 按 5% 取整，避免浮点误差存成 0.79999995 之类的值
@@ -138,6 +142,31 @@ fun SettingPreferencesGeneralPage(vm: SettingVM = koinViewModel()) {
                                 },
                                 valueRange = AUTO_COMPRESS_THRESHOLD_RANGE,
                                 steps = 8,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                        formItem(
+                            headlineContent = { Text(stringResource(R.string.setting_display_page_auto_compress_count_title)) },
+                            supportingContent = { Text(stringResource(R.string.setting_display_page_auto_compress_count_desc)) },
+                            trailingContent = {
+                                CardGroupValue(
+                                    if (settings.autoCompressMessageCount <= 0) {
+                                        stringResource(R.string.setting_display_page_auto_compress_count_off)
+                                    } else {
+                                        "${settings.autoCompressMessageCount} 条"
+                                    }
+                                )
+                            },
+                        ) {
+                            Slider(colors = materialSliderColors(),
+                                value = settings.autoCompressMessageCount.toFloat(),
+                                onValueChange = {
+                                    // 50 条一档，0 是不按条数
+                                    val value = (it / 50f).roundToInt() * 50
+                                    vm.updateSettings { latest -> latest.copy(autoCompressMessageCount = value) }
+                                },
+                                valueRange = 0f..1000f,
+                                steps = 19,
                                 modifier = Modifier.fillMaxWidth(),
                             )
                         }
@@ -244,7 +273,7 @@ fun SettingPreferencesGeneralPage(vm: SettingVM = koinViewModel()) {
                         val options = listOf(0, 600)
                         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                             options.forEachIndexed { index, value ->
-                                SegmentedButton(
+                                SegmentedButton(colors = materialSegmentedColors(), border = materialBorder(), 
                                     shape = SegmentedButtonDefaults.itemShape(index, options.size),
                                     onClick = {
                                         updateDisplaySetting(displaySetting.copy(imageCompressMaxEdge = value))
@@ -278,7 +307,7 @@ fun SettingPreferencesGeneralPage(vm: SettingVM = koinViewModel()) {
                             headlineContent = { Text(stringResource(R.string.setting_display_page_paste_long_text_threshold_title)) },
                             trailingContent = { CardGroupValue("${displaySetting.pasteLongTextThreshold}") },
                         ) {
-                            Slider(
+                            Slider(colors = materialSliderColors(), 
                                 value = displaySetting.pasteLongTextThreshold.toFloat(),
                                 onValueChange = {
                                     updateDisplaySetting(displaySetting.copy(pasteLongTextThreshold = it.toInt()))
@@ -304,7 +333,7 @@ fun SettingPreferencesGeneralPage(vm: SettingVM = koinViewModel()) {
                             headlineContent = { Text(stringResource(R.string.setting_display_page_volume_key_scroll_ratio)) },
                             trailingContent = { CardGroupValue("${(displaySetting.volumeKeyScrollRatio * 100).toInt()}%") },
                         ) {
-                            Slider(
+                            Slider(colors = materialSliderColors(), 
                                 value = displaySetting.volumeKeyScrollRatio,
                                 onValueChange = {
                                     updateDisplaySetting(displaySetting.copy(volumeKeyScrollRatio = it))
@@ -327,7 +356,7 @@ fun SettingPreferencesGeneralPage(vm: SettingVM = koinViewModel()) {
                         supportingContent = { Text(stringResource(R.string.setting_tts_page_default_playback_speed_description)) },
                         trailingContent = { CardGroupValue("x${"%.1f".format(ttsPlaybackSpeed)}") },
                     ) {
-                        Slider(
+                        Slider(colors = materialSliderColors(), 
                             value = ttsPlaybackSpeed,
                             onValueChange = {
                                 ttsPlaybackSpeed = (it * 10).roundToInt() / 10f

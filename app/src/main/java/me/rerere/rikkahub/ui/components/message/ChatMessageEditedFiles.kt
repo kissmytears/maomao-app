@@ -1,5 +1,11 @@
 package me.rerere.rikkahub.ui.components.message
 
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialCardColors
+import me.rerere.rikkahub.ui.theme.materialCardElevation
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialSheetShape
+
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -123,7 +129,7 @@ internal fun EditedFilesList(
     if (selectedPath != null) {
         val path = selectedPath!!
         val fileName = remember(path) { path.substringAfterLast('/') }
-        ModalBottomSheet(
+        ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), 
             onDismissRequest = { selectedPath = null },
             sheetState = rememberBottomSheetState(
                 initialValue = SheetValue.Hidden,
@@ -142,7 +148,7 @@ internal fun EditedFilesList(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Card(
+                Card(colors = materialCardColors(), border = materialBorder(), elevation = materialCardElevation(), 
                     onClick = {
                         val p = selectedPath ?: return@Card
                         exportLauncher.launch(p.substringAfterLast('/'))
@@ -167,7 +173,7 @@ internal fun EditedFilesList(
                         )
                     }
                 }
-                Card(
+                Card(colors = materialCardColors(), border = materialBorder(), elevation = materialCardElevation(), 
                     onClick = {
                         val p = selectedPath ?: return@Card
                         selectedPath = null

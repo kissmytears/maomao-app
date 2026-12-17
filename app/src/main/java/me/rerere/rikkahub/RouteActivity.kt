@@ -71,6 +71,7 @@ import me.rerere.rikkahub.data.db.MigrationState
 import me.rerere.rikkahub.data.event.AppEvent
 import me.rerere.rikkahub.data.event.AppEventBus
 import me.rerere.rikkahub.data.repository.MediaCreationRepository
+import me.rerere.rikkahub.service.EXTRA_AUTO_VOICE
 import me.rerere.rikkahub.service.MediaCreationForegroundService
 import me.rerere.rikkahub.ui.activity.SafeModeActivity
 import me.rerere.rikkahub.ui.components.ui.TTSController
@@ -97,8 +98,27 @@ import me.rerere.rikkahub.ui.pages.assistant.detail.AssistantPromptPage
 import me.rerere.rikkahub.ui.pages.assistant.detail.AssistantRequestPage
 import me.rerere.rikkahub.ui.pages.backup.BackupPage
 import me.rerere.rikkahub.ui.pages.chat.ChatPage
+import me.rerere.rikkahub.ui.pages.desktop.DesktopPage
+import me.rerere.rikkahub.ui.pages.desktop.DesktopPlaceholderPage
+import me.rerere.rikkahub.ui.pages.rooms.DiaryPage
+import me.rerere.rikkahub.ui.pages.rooms.MomentsPage
+import me.rerere.rikkahub.ui.pages.rooms.AnniversaryPage
+import me.rerere.rikkahub.ui.pages.rooms.AlbumPage
+import me.rerere.rikkahub.ui.pages.rooms.CoReadPage
+import me.rerere.rikkahub.ui.pages.rooms.CottagePage
+import me.rerere.rikkahub.ui.pages.rooms.LettersPage
+import me.rerere.rikkahub.ui.pages.rooms.MusicPage
+import me.rerere.rikkahub.ui.pages.rooms.GuardPage
+import me.rerere.rikkahub.ui.pages.rooms.MoodPage
+import me.rerere.rikkahub.ui.pages.rooms.StudyPage
+import me.rerere.rikkahub.ui.pages.rooms.EndlessSummerPage
+import me.rerere.rikkahub.ui.pages.rooms.MoviePage
+import me.rerere.rikkahub.ui.pages.rooms.CallInvitePage
+import me.rerere.rikkahub.ui.pages.rooms.WeatherPage
 import me.rerere.rikkahub.ui.pages.debug.DebugPage
 import me.rerere.rikkahub.ui.pages.extensions.ExtensionsPage
+import me.rerere.rikkahub.ui.pages.extensions.MiniAppsPage
+import me.rerere.rikkahub.ui.pages.extensions.MiniAppPage
 import me.rerere.rikkahub.ui.pages.extensions.PromptPage
 import me.rerere.rikkahub.ui.pages.extensions.QuickMessagesPage
 import me.rerere.rikkahub.ui.pages.extensions.skills.SkillDetailPage
@@ -128,6 +148,9 @@ import me.rerere.rikkahub.ui.pages.setting.SettingPreferencesNotificationPage
 import me.rerere.rikkahub.ui.pages.setting.SettingPreferencesGeneralPage
 import me.rerere.rikkahub.ui.pages.setting.SettingPreferencesNetworkPage
 import me.rerere.rikkahub.ui.pages.setting.SettingPreferencesUIPage
+import me.rerere.rikkahub.ui.pages.setting.SettingBubblePage
+import me.rerere.rikkahub.ui.pages.setting.SettingEnvPage
+import me.rerere.rikkahub.ui.pages.setting.SettingFontPage
 import me.rerere.rikkahub.ui.pages.setting.SettingThemePage
 import me.rerere.rikkahub.ui.pages.setting.SettingDonatePage
 import me.rerere.rikkahub.ui.pages.setting.SettingFilesPage
@@ -137,6 +160,7 @@ import me.rerere.rikkahub.ui.pages.setting.SettingModelPage
 import me.rerere.rikkahub.ui.pages.setting.SettingPage
 import me.rerere.rikkahub.ui.pages.setting.SettingProviderDetailPage
 import me.rerere.rikkahub.ui.pages.setting.SettingProviderPage
+import me.rerere.rikkahub.ui.pages.setting.SettingRelaySiteDetailPage
 import me.rerere.rikkahub.ui.pages.setting.SettingSearchDetailPage
 import me.rerere.rikkahub.ui.pages.setting.SettingSearchPage
 import me.rerere.rikkahub.ui.pages.setting.SettingMediaPage
@@ -262,7 +286,11 @@ class RouteActivity : ComponentActivity() {
             )
             else -> mediaCreationDestination(intent)
                 ?: intent.getStringExtra(EXTRA_CONVERSATION_ID)?.let { conversationId ->
-                    val chat = Screen.Chat(conversationId)
+                    // 来电接听带 autoVoice：进聊天页自动开麦（见 ChatPage）
+                    val chat = Screen.Chat(
+                        conversationId,
+                        autoVoice = intent.getBooleanExtra(EXTRA_AUTO_VOICE, false),
+                    )
                     val navigator = Navigator(backStack)
                     // IM 模式下聊天页要紧挨着栈底的 Home，宽屏才能并排显示
                     if (navigator.isImMode) {
@@ -314,7 +342,10 @@ class RouteActivity : ComponentActivity() {
         val migrationState by DatabaseMigrationTracker.state.collectAsStateWithLifecycle()
 
         // IM 模式开关放在 SharedPreferences 里：启动时 Settings 可能还没读完，栈底要同步决定
-        val startScreen = if (readBooleanPreference(IM_MODE_PREFERENCE, false)) {
+        val startScreen = if (true) {
+            // 测试版：启动默认进小屋桌面，聊天/设置/记忆等从桌面图标进
+            Screen.Desktop
+        } else if (readBooleanPreference(IM_MODE_PREFERENCE, false)) {
             Screen.Home
         } else {
             Screen.Chat(
@@ -401,8 +432,42 @@ class RouteActivity : ComponentActivity() {
                                     files = key.files.map { it.toUri() },
                                     nodeId = key.nodeId?.let { Uuid.parse(it) },
                                     assistantId = key.assistantId?.let { Uuid.parse(it) },
+                                    autoVoice = key.autoVoice,
                                 )
                             }
+
+                            entry<Screen.Desktop> {
+                                DesktopPage()
+                            }
+
+                            entry<Screen.DesktopPlaceholder> { key ->
+                                DesktopPlaceholderPage(key.label)
+                            }
+
+                            entry<Screen.Diary> {
+                                DiaryPage()
+                            }
+
+                            entry<Screen.Moments> {
+                                MomentsPage()
+                            }
+
+                            entry<Screen.Anniversary> {
+                                AnniversaryPage()
+                            }
+
+                            entry<Screen.Cottage> { CottagePage() }
+                            entry<Screen.Letters> { LettersPage() }
+                            entry<Screen.Music> { MusicPage() }
+                            entry<Screen.Album> { AlbumPage() }
+                            entry<Screen.CoRead> { CoReadPage() }
+                            entry<Screen.Study> { StudyPage() }
+                            entry<Screen.Mood> { MoodPage() }
+                            entry<Screen.Guard> { GuardPage() }
+                            entry<Screen.EndlessSummer> { EndlessSummerPage() }
+                            entry<Screen.Movie> { MoviePage() }
+                            entry<Screen.CallInvite> { CallInvitePage() }
+                            entry<Screen.Weather> { WeatherPage() }
 
                             entry<Screen.Home>(
                                 metadata = ListDetailSceneStrategy.listPane(
@@ -512,6 +577,18 @@ class RouteActivity : ComponentActivity() {
                                 SettingThemePage()
                             }
 
+                            entry<Screen.SettingBubble> {
+                                SettingBubblePage(section = it.section)
+                            }
+
+                            entry<Screen.SettingEnv> {
+                                SettingEnvPage()
+                            }
+
+                            entry<Screen.SettingFont> {
+                                SettingFontPage()
+                            }
+
                             entry<Screen.SettingPreferences> {
                                 SettingPreferencesPage()
                             }
@@ -545,8 +622,12 @@ class RouteActivity : ComponentActivity() {
                                 SettingProviderDetailPage(id = id)
                             }
 
-                            entry<Screen.SettingModels> {
-                                SettingModelPage()
+                            entry<Screen.SettingRelaySiteDetail> { key ->
+                                SettingRelaySiteDetailPage(siteId = key.siteId)
+                            }
+
+                            entry<Screen.SettingModels> { key ->
+                                SettingModelPage(initialPromptTab = key.promptTab)
                             }
 
                             entry<Screen.SettingAbout> {
@@ -609,6 +690,8 @@ class RouteActivity : ComponentActivity() {
                             entry<Screen.Extensions> {
                                 ExtensionsPage()
                             }
+                            entry<Screen.MiniApps> { MiniAppsPage() }
+                            entry<Screen.MiniApp> { MiniAppPage(it.id) }
 
                             entry<Screen.QuickMessages> {
                                 QuickMessagesPage()
@@ -718,6 +801,67 @@ sealed interface Screen : NavKey {
     @Serializable
     data object Home : Screen
 
+    /** 测试版小屋桌面：启动默认页 */
+    @Serializable
+    data object Desktop : Screen
+
+    /** 桌面占位入口（日记/朋友圈/小屋房间等还没做的） */
+    @Serializable
+    data class DesktopPlaceholder(val id: String, val label: String) : Screen
+
+    /** 日记房间 */
+    @Serializable
+    data object Diary : Screen
+
+    /** 朋友圈房间 */
+    @Serializable
+    data object Moments : Screen
+
+    /** 纪念日房间 */
+    @Serializable
+    data object Anniversary : Screen
+
+    /** 小屋入口架 + 拆出的独立小应用房间 */
+    @Serializable
+    data object Cottage : Screen
+
+    @Serializable
+    data object Letters : Screen
+
+    @Serializable
+    data object Music : Screen
+
+    @Serializable
+    data object Album : Screen
+
+    @Serializable
+    data object CoRead : Screen
+
+    @Serializable
+    data object Study : Screen
+
+    @Serializable
+    data object Mood : Screen
+
+    @Serializable
+    data object Guard : Screen
+
+    /** 无尽夏：他的存档页（不替换日记），摘要+原文按日期铺满屏幕翻；三点里叫「他的存档」 */
+    @Serializable
+    data object EndlessSummer : Screen
+
+    /** 电影房间：一起看本地视频/片单/他评论 */
+    @Serializable
+    data object Movie : Screen
+
+    /** 来电邀请：他打来邀请语音，接听/拒绝 */
+    @Serializable
+    data object CallInvite : Screen
+
+    /** 天气房间：定位/手动城市，Open-Meteo 免密钥 */
+    @Serializable
+    data object Weather : Screen
+
     /** IM 模式下的个人页：资料、更新/备份提醒和原来抽屉里的各个入口 */
     @Serializable
     data object Profile : Screen
@@ -728,8 +872,10 @@ sealed interface Screen : NavKey {
         val text: String? = null,
         val files: List<String> = emptyList(),
         val nodeId: String? = null,
-        // 会话还不存在时用哪个助手新建；为空则用当前助手，会话已存在时忽略
+        // 会话还不存在时用哪个助手新建；为空则用现在陪你的是，会话已存在时忽略
         val assistantId: String? = null,
+        // 来电接听进来时为 true：聊天页就绪后自动启动语音模式
+        val autoVoice: Boolean = false,
     ) : Screen
 
     @Serializable
@@ -800,6 +946,15 @@ sealed interface Screen : NavKey {
     data object SettingTheme : Screen
 
     @Serializable
+    data class SettingBubble(val section: String = "avatar") : Screen
+
+    @Serializable
+    data object SettingEnv : Screen
+
+    @Serializable
+    data object SettingFont : Screen
+
+    @Serializable
     data object SettingPreferences : Screen
 
     @Serializable
@@ -824,7 +979,11 @@ sealed interface Screen : NavKey {
     data class SettingProviderDetail(val providerId: String) : Screen
 
     @Serializable
-    data object SettingModels : Screen
+    data class SettingRelaySiteDetail(val siteId: String) : Screen
+
+    @Serializable
+    // promptTab=true 时直接打开「提示词」页签（系统设置「压缩提示词自定义」直达）
+    data class SettingModels(val promptTab: Boolean = false) : Screen
 
     @Serializable
     data object SettingAbout : Screen
@@ -870,6 +1029,8 @@ sealed interface Screen : NavKey {
 
     @Serializable
     data object Extensions : Screen
+    data object MiniApps : Screen
+    data class MiniApp(val id: String) : Screen
 
     @Serializable
     data object QuickMessages : Screen

@@ -1,5 +1,9 @@
 package me.rerere.rikkahub.ui.components.ui
 
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialCardElevation
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -88,7 +92,7 @@ fun EmojiPicker(
             ) {
                 // Search bar
                 if (showSearch) {
-                    OutlinedTextField(
+                    OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
                         placeholder = { Text(stringResource(R.string.emoji_picker_search_placeholder)) },
@@ -123,7 +127,7 @@ fun EmojiPicker(
                         val category = data.categories[index]
                         val isSelected = selectedCategoryIndex == index
 
-                        Card(
+                        Card(border = materialBorder(), elevation = materialCardElevation(), 
                             modifier = Modifier
                                 .clickable {
                                     selectedCategoryIndex = index

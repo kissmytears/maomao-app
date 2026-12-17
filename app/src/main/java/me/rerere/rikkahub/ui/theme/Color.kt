@@ -174,22 +174,25 @@ fun darkExtendColors(): ExtendColors = ExtendColors(
 object CustomColors {
     var black = false
 
+    // 顶栏/卡片/列表项统一读当前材质 spec（质感三套 × 纯色/磨砂/液态），
+    // 深浅都套，不再深色时退回 M3 默认
     val topBarColors: TopAppBarColors
-        @Composable get() {
-            return if (!LocalDarkMode.current) TopAppBarDefaults.topAppBarColors(
-                containerColor = colorScheme.surfaceContainer,
-                scrolledContainerColor = colorScheme.surfaceContainer
-            ) else TopAppBarDefaults.topAppBarColors()
-        }
+        @Composable get() = materialTopBarColors()
 
     val cardColors: CardColors
-        @Composable get() = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainer)
+        @Composable get() = materialCardColors()
 
     val cardColorsOnSurfaceContainer: CardColors
-        @Composable get() = CardDefaults.cardColors(containerColor = colorScheme.surfaceBright)
+        @Composable get() = CardDefaults.cardColors(
+            containerColor = LocalCardStyle.current.container
+                .copy(alpha = maxOf(LocalCardStyle.current.container.alpha, 0.92f)),
+            contentColor = colorScheme.onSurface,
+        )
 
     val listItemColors: ListItemColors
-        @Composable get() = ListItemDefaults.colors(containerColor = colorScheme.surfaceBright)
+        @Composable get() = ListItemDefaults.colors(
+            containerColor = LocalCardStyle.current.container
+        )
 
     // 浅色模式下页面背景和悬浮工具栏默认的底色相同，用强调色的版本才分得开
     val floatingToolbarColors: FloatingToolbarColors

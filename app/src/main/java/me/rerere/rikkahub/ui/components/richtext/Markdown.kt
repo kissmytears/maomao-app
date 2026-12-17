@@ -18,6 +18,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -48,6 +52,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -55,6 +60,7 @@ import androidx.core.net.toUri
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import me.rerere.rikkahub.ui.components.message.applyOuterDecor
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.Copy01
 import me.rerere.hugeicons.stroke.Download04
@@ -143,24 +149,44 @@ fun MarkdownBlock(
     modifier: Modifier = Modifier,
     style: TextStyle = LocalTextStyle.current,
     streaming: Boolean = false,
-    onClickCitation: (String) -> Unit = {}
+    onClickCitation: (String) -> Unit = {},
+    // 对白样式只给他的消息（照 rikka-build 原版：用户自己发的话不套）
+    enableQuoteStyle: Boolean = true,
 ) {
-    val enableLatexRendering = LocalSettings.current.displaySetting.enableLatexRendering
-    val enableQuoteHighlight = LocalSettings.current.displaySetting.enableQuoteHighlight
+    val ds = LocalSettings.current.displaySetting
+    val enableLatexRendering = ds.enableLatexRendering
+    val enableQuoteHighlight = ds.enableQuoteHighlight && enableQuoteStyle
     val fontSize = LocalTextStyle.current.merge(style).fontSize
     val density = LocalDensity.current
-    val quoteColor = MaterialTheme.colorScheme.tertiary
+    val onSurface = MaterialTheme.colorScheme.onSurface
+    val quoteColor = if (ds.quoteColorArgb != 0L) Color(ds.quoteColorArgb.toInt()) else onSurface
+    val quoteBg = if (ds.quoteBgColorArgb != 0L) Color(ds.quoteBgColorArgb.toInt()) else quoteColor
+    val anyUnderline = ds.quoteUnderlineSolid || ds.quoteUnderlineDashed || ds.quoteUnderlineDotted
     val defaultTheme = MaterialMarkdownDefaults.theme(style)
-    val theme = remember(defaultTheme, fontSize, density, enableQuoteHighlight, quoteColor) {
+    val theme = remember(defaultTheme, fontSize, density, ds, enableQuoteStyle, quoteColor) {
         defaultTheme.copy(
             inlineCode = defaultTheme.inlineCode.copy(
                 fontFamily = JetbrainsMono,
                 fontFeatureSettings = "'calt' 0, 'liga' 0, 'clig' 0",
             ),
-            // 段落间距跟随字号，调整字体大小时保持比例
-            blockSpacing = if (fontSize.isSp) with(density) { fontSize.toDp() } else defaultTheme.blockSpacing,
-            quotedText = SpanStyle(color = quoteColor).takeIf { enableQuoteHighlight },
+            // 段距：默认 6dp 时与原来按字号算的一致，滑杆在此基础上加减
+            blockSpacing = if (fontSize.isSp) {
+                (with(density) { fontSize.toDp() } + (ds.paragraphSpacingDp - 6f).dp)
+                    .coerceAtLeast(0.dp)
+            } else defaultTheme.blockSpacing,
+            // 对白：上色 + 底色浓淡 + 下划线（Markdown 层只能实线，
+            // 虚线/点线/竖线的真画在剧本模式与预览的 DialogueText 里）
+            quotedText = if (enableQuoteHighlight) SpanStyle(
+                color = quoteColor,
+                background = if (ds.quoteBgEnabled) {
+                    quoteBg.copy(alpha = ds.quoteBgAlpha.coerceIn(0f, 1f))
+                } else Color.Unspecified,
+                textDecoration = if (anyUnderline) TextDecoration.Underline else null,
+            ) else null,
         )
+    }
+    val displayContent = remember(content, ds.quoteOuterDecor, ds.quoteOuterSpace, enableQuoteStyle) {
+        if (enableQuoteStyle && ds.enableQuoteHighlight) applyOuterDecor(content, ds) else content
     }
 
     val currentOnClickCitation by rememberUpdatedState(onClickCitation)
@@ -207,14 +233,39 @@ fun MarkdownBlock(
         )
     }
 
-    MaterialMarkdown(
-        content = content,
-        modifier = modifier.padding(horizontal = 4.dp),
-        style = style,
-        theme = theme,
-        components = components,
-        streaming = streaming,
-    )
+    if (enableQuoteHighlight && ds.quoteBarEnabled && displayContent.any { it == '“' || it == '「' }) {
+        // 行首竖线（Markdown 层按整条消息画一根，粗细/颜色/左右位置照设置）
+        Row(modifier = modifier.height(IntrinsicSize.Min)) {
+            Box(
+                modifier = Modifier
+                    .padding(start = (ds.quoteBarOffsetDp + 8f).coerceAtLeast(0f).dp)
+                    .width(ds.quoteBarWidthDp.dp)
+                    .fillMaxHeight(ds.quoteBarHeightScale.coerceIn(0.3f, 1f))
+                    .align(Alignment.CenterVertically)
+                    .background(
+                        if (ds.quoteBarColorArgb != 0L) Color(ds.quoteBarColorArgb.toInt()) else quoteColor,
+                        RoundedCornerShape(1.dp),
+                    )
+            )
+            MaterialMarkdown(
+                content = displayContent,
+                modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
+                style = style,
+                theme = theme,
+                components = components,
+                streaming = streaming,
+            )
+        }
+    } else {
+        MaterialMarkdown(
+            content = displayContent,
+            modifier = modifier.padding(horizontal = 4.dp),
+            style = style,
+            theme = theme,
+            components = components,
+            streaming = streaming,
+        )
+    }
 }
 
 /**

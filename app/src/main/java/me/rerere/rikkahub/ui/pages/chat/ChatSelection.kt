@@ -1,5 +1,9 @@
 package me.rerere.rikkahub.ui.pages.chat
 
+import me.rerere.rikkahub.ui.theme.materialFilledIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
@@ -93,12 +97,12 @@ internal fun ChatSelectionToolbar(
                     Text(stringResource(R.string.chat_page_clear_selection))
                 }
             ) {
-                IconButton(onClick = { state.cancel() }) {
+                IconButton(colors = materialIconButtonColors(), onClick = { state.cancel() }) {
                     Icon(HugeIcons.Cancel01, stringResource(R.string.chat_page_clear_selection))
                 }
             }
             // 图标看不出是全选，直接写文字；全部选中时变成取消全选
-            TextButton(onClick = { state.toggleAll(allIds) }) {
+            TextButton(colors = materialTextButtonColors(), onClick = { state.toggleAll(allIds) }) {
                 Text(
                     stringResource(
                         if (state.isAllSelected(allIds)) R.string.chat_page_deselect_all
@@ -111,7 +115,7 @@ internal fun ChatSelectionToolbar(
                     Text(stringResource(R.string.confirm))
                 }
             ) {
-                FilledIconButton(onClick = onConfirm) {
+                FilledIconButton(colors = materialFilledIconButtonColors(), onClick = onConfirm) {
                     Icon(HugeIcons.Tick01, stringResource(R.string.confirm))
                 }
             }

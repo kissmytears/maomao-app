@@ -1,5 +1,16 @@
 package me.rerere.rikkahub.ui.pages.assistant
 
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialButtonColors
+import me.rerere.rikkahub.ui.theme.materialCardElevation
+import me.rerere.rikkahub.ui.theme.materialCheckboxColors
+import me.rerere.rikkahub.ui.theme.materialChipColors
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+import me.rerere.rikkahub.ui.theme.materialSheetShape
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.Copy01
 import me.rerere.hugeicons.stroke.Add01
@@ -125,7 +136,7 @@ fun AssistantPage(vm: AssistantVM = koinViewModel()) {
                     BackButton()
                 },
                 actions = {
-                    IconButton(
+                    IconButton(colors = materialIconButtonColors(), 
                         onClick = {
                             createState.open(Assistant())
                         }) {
@@ -171,7 +182,7 @@ fun AssistantPage(vm: AssistantVM = koinViewModel()) {
                 },
                 trailingIcon = {
                     if (searchQuery.isNotBlank()) {
-                        IconButton(onClick = { searchQuery = "" }) {
+                        IconButton(colors = materialIconButtonColors(), onClick = { searchQuery = "" }) {
                             Icon(HugeIcons.Cancel01, contentDescription = null)
                         }
                     }
@@ -280,7 +291,7 @@ fun AssistantPage(vm: AssistantVM = koinViewModel()) {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Checkbox(checked = cloneWithMemories, onCheckedChange = null)
+            Checkbox(colors = materialCheckboxColors(), checked = cloneWithMemories, onCheckedChange = null)
             Text(stringResource(R.string.assistant_page_clone_with_memories))
         }
     }
@@ -315,7 +326,7 @@ private fun AssistantTagsFilterRow(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        FilterChip(
+                        FilterChip(colors = materialChipColors(), border = materialBorder(), 
                             onClick = {
                                 onUpdateSelectedTagIds(
                                     if (tag.id in selectedTagIds) {
@@ -353,7 +364,7 @@ private fun AssistantCreationSheet(
     state: EditState<Assistant>,
 ) {
     state.EditStateContent { assistant, update ->
-        ModalBottomSheet(
+        ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), 
             onDismissRequest = {
                 state.dismiss()
             },
@@ -367,7 +378,7 @@ private fun AssistantCreationSheet(
                     .padding(horizontal = 16.dp, vertical = 32.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = assistant.name,
                     onValueChange = {
                         update(
@@ -393,13 +404,13 @@ private fun AssistantCreationSheet(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
                 ) {
-                    TextButton(
+                    TextButton(colors = materialTextButtonColors(), 
                         onClick = {
                             state.dismiss()
                         }) {
                         Text(stringResource(R.string.assistant_page_cancel))
                     }
-                    Button(
+                    Button(colors = materialButtonColors(), 
                         onClick = {
                             state.confirm()
                         }) {
@@ -421,7 +432,7 @@ private fun AssistantItem(
     onCopy: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    Card(
+    Card(border = materialBorder(), elevation = materialCardElevation(), 
         modifier = modifier.fillMaxWidth(),
         onClick = onEdit,
         shape = RoundedCornerShape(20.dp),

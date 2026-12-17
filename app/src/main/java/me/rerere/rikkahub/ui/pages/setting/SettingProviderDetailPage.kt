@@ -1,5 +1,16 @@
 package me.rerere.rikkahub.ui.pages.setting
 
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialButtonColors
+import me.rerere.rikkahub.ui.theme.materialCardElevation
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialDialogShape
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+import me.rerere.rikkahub.ui.theme.materialSheetShape
+import me.rerere.rikkahub.ui.theme.materialSwitchColors
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -228,7 +239,7 @@ fun SettingProviderDetailPage(id: Uuid, vm: SettingVM = koinViewModel()) {
                     if (provider !is ProviderSetting.Account) {
                         val shareSheetState = rememberShareSheetState()
                         ShareSheet(shareSheetState)
-                        IconButton(
+                        IconButton(colors = materialIconButtonColors(), 
                             onClick = {
                                 shareSheetState.show(provider)
                             }
@@ -366,12 +377,12 @@ private fun SettingProviderConfigPage(
                 expanded = expanded,
                 colors = CustomColors.floatingToolbarColors,
                 leadingContent = {
-                    IconButton(onClick = { showTestDialog = true }) {
+                    IconButton(colors = materialIconButtonColors(), onClick = { showTestDialog = true }) {
                         Icon(HugeIcons.Connect, null)
                     }
 
                     if (!internalProvider.builtIn) {
-                        IconButton(
+                        IconButton(colors = materialIconButtonColors(), 
                             onClick = {
                                 showDeleteDialog = true
                             },
@@ -381,7 +392,7 @@ private fun SettingProviderConfigPage(
                     }
                 },
             ) {
-                Button(
+                Button(colors = materialButtonColors(), 
                     onClick = {
                         val providerToSave: ProviderSetting = internalProvider
                         onEdit(providerToSave.copyProvider(name = providerToSave.name.trim()))
@@ -417,7 +428,7 @@ private fun SettingProviderConfigPage(
 
     // Delete confirmation dialog
     if (showDeleteDialog) {
-        AlertDialog(
+        AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
             onDismissRequest = { showDeleteDialog = false },
             title = {
                 Text(stringResource(R.string.confirm_delete))
@@ -426,12 +437,12 @@ private fun SettingProviderConfigPage(
                 Text(stringResource(R.string.setting_provider_page_delete_dialog_text))
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteDialog = false }) {
+                TextButton(colors = materialTextButtonColors(), onClick = { showDeleteDialog = false }) {
                     Text(stringResource(R.string.cancel))
                 }
             },
             confirmButton = {
-                TextButton(
+                TextButton(colors = materialTextButtonColors(), 
                     onClick = {
                         showDeleteDialog = false
                         onDelete()
@@ -628,7 +639,7 @@ private fun ModelSettingsForm(
                             .padding(vertical = 16.dp)
                             .verticalScroll(rememberScrollState())
                     ) {
-                        OutlinedTextField(
+                        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                             value = model.modelId,
                             onValueChange = {
                                 if (!isEdit) {
@@ -645,7 +656,7 @@ private fun ModelSettingsForm(
                             enabled = !isEdit
                         )
 
-                        OutlinedTextField(
+                        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                             value = model.displayName,
                             onValueChange = {
                                 onModelChange(model.copy(displayName = it))
@@ -818,7 +829,7 @@ private fun AddModelButton(
             }
         )
 
-        Button(
+        Button(colors = materialButtonColors(), 
             onClick = {
                 dialogState.open(Model())
             }
@@ -845,14 +856,14 @@ private fun AddModelButton(
     if (dialogState.isEditing) {
         dialogState.currentState?.let { modelState ->
             val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
-            ModalBottomSheet(
+            ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), 
                 onDismissRequest = {
                     dialogState.dismiss()
                 },
                 sheetState = sheetState,
                 sheetGesturesEnabled = false,
                 dragHandle = {
-                    IconButton(
+                    IconButton(colors = materialIconButtonColors(), 
                         onClick = {
                             scope.launch {
                                 sheetState.hide()
@@ -894,14 +905,14 @@ private fun AddModelButton(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                     ) {
-                        TextButton(
+                        TextButton(colors = materialTextButtonColors(), 
                             onClick = {
                                 dialogState.dismiss()
                             },
                         ) {
                             Text(stringResource(R.string.cancel))
                         }
-                        Button(
+                        Button(colors = materialButtonColors(), 
                             onClick = {
                                 if (modelState.modelId.isNotBlank() && modelState.displayName.isNotBlank()) {
                                     dialogState.confirm()
@@ -929,7 +940,7 @@ private fun ModelPicker(
 ) {
     var showModal by remember { mutableStateOf(false) }
     if (showModal) {
-        ModalBottomSheet(
+        ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), 
             onDismissRequest = { showModal = false },
             sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)),
         ) {
@@ -957,7 +968,7 @@ private fun ModelPicker(
                         modifier = Modifier.weight(1f),
                     )
 
-                    IconButton(
+                    IconButton(colors = materialIconButtonColors(), 
                         onClick = onRefresh,
                         enabled = !remoteModels.loading,
                     ) {
@@ -968,7 +979,7 @@ private fun ModelPicker(
                         selectedModels.none { it.modelId == model.modelId }
                     }
 
-                    TextButton(
+                    TextButton(colors = materialTextButtonColors(), 
                         onClick = {
                             if (unselectedCount > 0) {
                                 onAllModelSelected(filteredModels)
@@ -1087,7 +1098,7 @@ private fun ModelPicker(
                         }
                     }
                 }
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = filterText,
                     onValueChange = {
                         filterText = it
@@ -1110,7 +1121,7 @@ private fun ModelPicker(
             }
         }
     ) {
-        IconButton(
+        IconButton(colors = materialIconButtonColors(), 
             onClick = {
                 showModal = true
             }
@@ -1267,7 +1278,7 @@ private fun ModelContextLengthSelector(
         )
     }
     AnimatedVisibility(visible = custom) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = customText,
             onValueChange = { value ->
                 customText = value.filter { it.isDigit() }
@@ -1300,7 +1311,7 @@ private fun ModelCard(
     if (dialogState.isEditing) {
         dialogState.currentState?.let { editingModel ->
             val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
-            ModalBottomSheet(
+            ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), 
                 onDismissRequest = {
                     dialogState.dismiss()
                 },
@@ -1319,7 +1330,7 @@ private fun ModelCard(
                     Box(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        IconButton(
+                        IconButton(colors = materialIconButtonColors(), 
                             onClick = {
                                 scope.launch {
                                     sheetState.hide()
@@ -1354,14 +1365,14 @@ private fun ModelCard(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                     ) {
-                        TextButton(
+                        TextButton(colors = materialTextButtonColors(), 
                             onClick = {
                                 dialogState.dismiss()
                             },
                         ) {
                             Text(stringResource(R.string.cancel))
                         }
-                        Button(
+                        Button(colors = materialButtonColors(), 
                             onClick = {
                                 if (editingModel.displayName.isNotBlank()) {
                                     dialogState.confirm()
@@ -1376,7 +1387,7 @@ private fun ModelCard(
         }
     }
 
-    Card(
+    Card(border = materialBorder(), elevation = materialCardElevation(), 
         onClick = { dialogState.open(model.copy()) },
         modifier = modifier,
         shape = RoundedCornerShape(20.dp),
@@ -1507,7 +1518,7 @@ private fun BuiltInToolsSettings(
                     onClick = { toggle(!checked) },
                     colors = itemColors,
                     supportingContent = { Text(description) },
-                    trailingContent = { Switch(checked = checked, onCheckedChange = toggle) },
+                    trailingContent = { Switch(colors = materialSwitchColors(), checked = checked, onCheckedChange = toggle) },
                     headlineContent = { Text(title) },
                 )
             }
@@ -1563,7 +1574,7 @@ private fun ProviderOverrideSettings(
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.weight(1f)
                         )
-                        IconButton(
+                        IconButton(colors = materialIconButtonColors(), 
                             onClick = {
                                 editingProvider = providerOverride
                                 showProviderConfig = true
@@ -1571,7 +1582,7 @@ private fun ProviderOverrideSettings(
                         ) {
                             Icon(HugeIcons.Tools, contentDescription = stringResource(R.string.setting_provider_page_configure_provider_override))
                         }
-                        IconButton(
+                        IconButton(colors = materialIconButtonColors(), 
                             onClick = {
                                 onUpdateProviderOverride(null)
                             }
@@ -1582,7 +1593,7 @@ private fun ProviderOverrideSettings(
                 }
             }
         } else {
-            Button(
+            Button(colors = materialButtonColors(), 
                 onClick = {
                     editingProvider = parentProvider?.copyProvider(
                         id = Uuid.random(),
@@ -1602,7 +1613,7 @@ private fun ProviderOverrideSettings(
 
         // Provider configuration modal
         if (showProviderConfig && editingProvider != null) {
-            ModalBottomSheet(
+            ModalBottomSheet(shape = materialSheetShape(), 
                 onDismissRequest = {
                     showProviderConfig = false
                     editingProvider = null
@@ -1642,7 +1653,7 @@ private fun ProviderOverrideSettings(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                     ) {
-                        TextButton(
+                        TextButton(colors = materialTextButtonColors(), 
                             onClick = {
                                 showProviderConfig = false
                                 editingProvider = null
@@ -1650,7 +1661,7 @@ private fun ProviderOverrideSettings(
                         ) {
                             Text(stringResource(R.string.cancel))
                         }
-                        Button(
+                        Button(colors = materialButtonColors(), 
                             onClick = {
                                 onUpdateProviderOverride(internalProvider.copyProvider(name = internalProvider.name.trim()))
                                 showProviderConfig = false

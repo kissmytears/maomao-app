@@ -1,5 +1,9 @@
 package me.rerere.rikkahub.ui.pages.setting
 
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialCardElevation
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -247,7 +251,7 @@ private fun MediaProviderItem(
 ) {
     val name = provider.name.ifEmpty { provider.typeName }
 
-    Card(
+    Card(border = materialBorder(), elevation = materialCardElevation(), 
         onClick = onEdit,
         modifier = modifier,
         shape = RoundedCornerShape(20.dp),
@@ -325,7 +329,7 @@ private fun AddMediaProviderButton(onAdd: (MediaGenerationProviderSetting) -> Un
         )
     }
 
-    IconButton(
+    IconButton(colors = materialIconButtonColors(), 
         onClick = { showTypeSheet = true }
     ) {
         Icon(HugeIcons.Add01, stringResource(R.string.setting_media_page_add_provider))

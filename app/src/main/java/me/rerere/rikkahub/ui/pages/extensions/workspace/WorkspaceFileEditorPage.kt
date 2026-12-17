@@ -1,5 +1,8 @@
 package me.rerere.rikkahub.ui.pages.extensions.workspace
 
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+import me.rerere.rikkahub.ui.theme.materialTextFieldColors
+
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
@@ -94,12 +97,12 @@ fun WorkspaceFileEditorPage(
                 navigationIcon = { BackButton() },
                 actions = {
                     if (supportsPreview && !loading && loadError == null) {
-                        TextButton(onClick = { showPreview = !showPreview }) {
+                        TextButton(colors = materialTextButtonColors(), onClick = { showPreview = !showPreview }) {
                             Text(if (showPreview) "源码" else "预览")
                         }
                     }
                     if (editable && !loading && loadError == null) {
-                        TextButton(
+                        TextButton(colors = materialTextButtonColors(), 
                             onClick = {
                                 if (saving) return@TextButton
                                 saving = true
@@ -158,7 +161,7 @@ fun WorkspaceFileEditorPage(
                 modifier = Modifier.fillMaxSize().padding(innerPadding),
             )
 
-            else -> TextField(
+            else -> TextField(colors = materialTextFieldColors(), 
                 state = textState,
                 modifier = Modifier
                     .fillMaxSize()

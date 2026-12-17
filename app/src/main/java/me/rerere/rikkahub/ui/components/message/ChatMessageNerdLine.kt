@@ -1,5 +1,8 @@
 package me.rerere.rikkahub.ui.components.message
 
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialSheetShape
+
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -72,7 +75,7 @@ fun ChatMessageNerdLine(
 ) {
     val settings = LocalSettings.current
     val usage = message.usage
-    if (!settings.displaySetting.showTokenUsage || usage == null) return
+    if (!settings.displaySetting.showTokenUsage || settings.displaySetting.tokenStyle == "hidden" || usage == null) return
 
     val stats = remember(message) { message.nerdStats(usage) }
     // 消息里的模型快照不带上下文窗口，只能从设置里按 ID 找；模型被删了就不显示窗口大小
@@ -80,6 +83,15 @@ fun ChatMessageNerdLine(
         settings.findModelById(message.modelId)?.contextLength?.takeIf { it > 0 }
     }
     var showDetails by rememberSaveable { mutableStateOf(false) }
+    if (settings.displaySetting.tokenStyle == "plain") {
+        Text(
+            text = stats.contextTokens.formatNumber(),
+            style = MaterialTheme.typography.labelSmall,
+            color = color,
+            modifier = modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+        )
+        return
+    }
 
     ProvideTextStyle(MaterialTheme.typography.labelSmall.copy(color = color)) {
         CompositionLocalProvider(LocalContentColor provides color) {
@@ -133,7 +145,7 @@ private fun UsageSheet(
     contextLength: Int?,
     onDismiss: () -> Unit,
 ) {
-    ModalBottomSheet(
+    ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), 
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {

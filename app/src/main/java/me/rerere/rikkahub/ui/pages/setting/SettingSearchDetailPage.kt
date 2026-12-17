@@ -1,5 +1,12 @@
 package me.rerere.rikkahub.ui.pages.setting
 
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialCardElevation
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+import me.rerere.rikkahub.ui.theme.materialSegmentedColors
+import me.rerere.rikkahub.ui.theme.materialSwitchColors
+
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.Play
 import me.rerere.hugeicons.stroke.Delete01
@@ -95,7 +102,7 @@ fun SettingSearchDetailPage(
                 },
                 actions = {
                     if (settings.searchServices.size > 1) {
-                        IconButton(
+                        IconButton(colors = materialIconButtonColors(), 
                             onClick = {
                                 val newServices = settings.searchServices.toMutableList()
                                 newServices.removeAt(serviceIndex)
@@ -125,7 +132,7 @@ fun SettingSearchDetailPage(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item("config") {
-                Card(
+                Card(border = materialBorder(), elevation = materialCardElevation(), 
                     colors = CardDefaults.cardColors(
                         containerColor = CustomColors.listItemColors.containerColor
                     )
@@ -245,7 +252,7 @@ private fun SearchTestSection(
     var result by remember { mutableStateOf<Result<SearchResult>?>(null) }
     val scope = rememberCoroutineScope()
 
-    Card(
+    Card(border = materialBorder(), elevation = materialCardElevation(), 
         colors = CardDefaults.cardColors(
             containerColor = CustomColors.listItemColors.containerColor
         )
@@ -266,7 +273,7 @@ private fun SearchTestSection(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = query,
                     onValueChange = { query = it },
                     modifier = Modifier.weight(1f),
@@ -274,7 +281,7 @@ private fun SearchTestSection(
                     singleLine = true
                 )
 
-                IconButton(
+                IconButton(colors = materialIconButtonColors(), 
                     onClick = {
                         if (query.isNotBlank() && !testing) {
                             testing = true
@@ -315,7 +322,7 @@ private fun SearchTestSection(
                         )
                     }
                     searchResult.items.forEachIndexed { index, item ->
-                        Card(
+                        Card(border = materialBorder(), elevation = materialCardElevation(), 
                             colors = CardDefaults.cardColors(
                                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow
                             )
@@ -366,7 +373,7 @@ internal fun TavilyOptions(
             Text(stringResource(R.string.search_detail_api_key))
         }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = options.apiKey,
             onValueChange = {
                 onUpdateOptions(options.copy(apiKey = it))
@@ -385,7 +392,7 @@ internal fun TavilyOptions(
             modifier = Modifier.fillMaxWidth()
         ) {
             depthOptions.forEachIndexed { index, depth ->
-                SegmentedButton(
+                SegmentedButton(colors = materialSegmentedColors(), border = materialBorder(), 
                     shape = SegmentedButtonDefaults.itemShape(index = index, count = depthOptions.size),
                     onClick = {
                         onUpdateOptions(options.copy(depth = depth))
@@ -406,7 +413,7 @@ internal fun TavilyOptions(
             Text("Let Tavily generate an answer summary alongside the search results")
         },
         tail = {
-            Switch(
+            Switch(colors = materialSwitchColors(), 
                 checked = options.includeAnswer,
                 onCheckedChange = { checked ->
                     onUpdateOptions(options.copy(includeAnswer = checked))
@@ -426,7 +433,7 @@ internal fun ExaOptions(
             Text(stringResource(R.string.search_detail_api_key))
         }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = options.apiKey,
             onValueChange = {
                 onUpdateOptions(options.copy(apiKey = it))
@@ -446,7 +453,7 @@ internal fun ZhipuOptions(
             Text(stringResource(R.string.search_detail_api_key))
         }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = options.apiKey,
             onValueChange = {
                 onUpdateOptions(options.copy(apiKey = it))
@@ -462,7 +469,7 @@ internal fun DoubaoOptions(
     onUpdateOptions: (SearchServiceOptions.DoubaoOptions) -> Unit
 ) {
     FormItem(label = { Text(stringResource(R.string.search_detail_api_key)) }) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = options.apiKey,
             onValueChange = { onUpdateOptions(options.copy(apiKey = it)) },
             modifier = Modifier.fillMaxWidth()
@@ -473,7 +480,7 @@ internal fun DoubaoOptions(
         val modes = DoubaoSearchMode.entries
         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
             modes.forEachIndexed { index, mode ->
-                SegmentedButton(
+                SegmentedButton(colors = materialSegmentedColors(), border = materialBorder(), 
                     shape = SegmentedButtonDefaults.itemShape(index, modes.size),
                     onClick = { onUpdateOptions(options.copy(mode = mode)) },
                     selected = options.mode == mode
@@ -495,7 +502,7 @@ internal fun SearXNGOptions(
             Text(stringResource(R.string.search_detail_api_url))
         }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = options.url,
             onValueChange = {
                 onUpdateOptions(options.copy(url = it))
@@ -509,7 +516,7 @@ internal fun SearXNGOptions(
             Text(stringResource(R.string.search_detail_engines))
         }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = options.engines,
             onValueChange = {
                 onUpdateOptions(options.copy(engines = it))
@@ -523,7 +530,7 @@ internal fun SearXNGOptions(
             Text(stringResource(R.string.search_detail_language))
         }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = options.language,
             onValueChange = {
                 onUpdateOptions(options.copy(language = it))
@@ -537,7 +544,7 @@ internal fun SearXNGOptions(
             Text(stringResource(R.string.search_detail_username))
         }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = options.username,
             onValueChange = {
                 onUpdateOptions(options.copy(username = it))
@@ -551,7 +558,7 @@ internal fun SearXNGOptions(
             Text(stringResource(R.string.search_detail_password))
         }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = options.password,
             onValueChange = {
                 onUpdateOptions(options.copy(password = it))
@@ -571,7 +578,7 @@ internal fun SearchLinkUpOptions(
             Text(stringResource(R.string.search_detail_api_key))
         }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = options.apiKey,
             onValueChange = {
                 onUpdateOptions(options.copy(apiKey = it))
@@ -590,7 +597,7 @@ internal fun SearchLinkUpOptions(
             modifier = Modifier.fillMaxWidth()
         ) {
             depthOptions.forEachIndexed { index, depth ->
-                SegmentedButton(
+                SegmentedButton(colors = materialSegmentedColors(), border = materialBorder(), 
                     shape = SegmentedButtonDefaults.itemShape(index = index, count = depthOptions.size),
                     onClick = {
                         onUpdateOptions(options.copy(depth = depth))
@@ -614,7 +621,7 @@ internal fun BraveOptions(
             Text(stringResource(R.string.search_detail_api_key))
         }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = options.apiKey,
             onValueChange = {
                 onUpdateOptions(options.copy(apiKey = it))
@@ -634,7 +641,7 @@ internal fun SerperOptions(
             Text(stringResource(R.string.search_detail_api_key))
         }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = options.apiKey,
             onValueChange = {
                 onUpdateOptions(options.copy(apiKey = it))
@@ -654,7 +661,7 @@ internal fun DeepSeekOptions(
             Text(stringResource(R.string.search_detail_api_key))
         }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = options.apiKey,
             onValueChange = {
                 onUpdateOptions(options.copy(apiKey = it))
@@ -674,7 +681,7 @@ internal fun KimiOptions(
             Text(stringResource(R.string.search_detail_api_key))
         }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = options.apiKey,
             onValueChange = {
                 onUpdateOptions(options.copy(apiKey = it))
@@ -688,7 +695,7 @@ internal fun KimiOptions(
             Text(stringResource(R.string.search_detail_api_url))
         }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = options.baseUrl,
             onValueChange = {
                 onUpdateOptions(options.copy(baseUrl = it.trim()))
@@ -714,7 +721,7 @@ internal fun MetasoOptions(
             Text(stringResource(R.string.search_detail_api_key))
         }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = options.apiKey,
             onValueChange = {
                 onUpdateOptions(options.copy(apiKey = it))
@@ -734,7 +741,7 @@ internal fun OllamaOptions(
             Text(stringResource(R.string.search_detail_api_key))
         }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = options.apiKey,
             onValueChange = {
                 onUpdateOptions(options.copy(apiKey = it))
@@ -754,7 +761,7 @@ internal fun PerplexityOptions(
             Text(stringResource(R.string.search_detail_api_key))
         }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = options.apiKey,
             onValueChange = {
                 onUpdateOptions(options.copy(apiKey = it))
@@ -768,7 +775,7 @@ internal fun PerplexityOptions(
             Text(stringResource(R.string.search_detail_max_tokens))
         }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = options.maxTokens?.takeIf { it > 0 }?.toString() ?: "",
             onValueChange = { value ->
                 onUpdateOptions(options.copy(maxTokens = value.toIntOrNull()))
@@ -783,7 +790,7 @@ internal fun PerplexityOptions(
             Text(stringResource(R.string.search_detail_max_tokens_per_page))
         }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = options.maxTokensPerPage?.takeIf { it > 0 }?.toString() ?: "",
             onValueChange = { value ->
                 onUpdateOptions(options.copy(maxTokensPerPage = value.toIntOrNull()))
@@ -804,7 +811,7 @@ internal fun FirecrawlOptions(
             Text(stringResource(R.string.search_detail_api_key))
         }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = options.apiKey,
             onValueChange = {
                 onUpdateOptions(options.copy(apiKey = it))
@@ -824,7 +831,7 @@ internal fun JinaOptions(
             Text(stringResource(R.string.search_detail_api_key))
         }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = options.apiKey,
             onValueChange = {
                 onUpdateOptions(options.copy(apiKey = it))
@@ -838,7 +845,7 @@ internal fun JinaOptions(
             Text(stringResource(R.string.search_detail_search_url))
         }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = options.searchUrl,
             onValueChange = {
                 onUpdateOptions(options.copy(searchUrl = it.trim()))
@@ -855,7 +862,7 @@ internal fun JinaOptions(
             Text(stringResource(R.string.search_detail_scrape_url))
         }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = options.scrapeUrl,
             onValueChange = {
                 onUpdateOptions(options.copy(scrapeUrl = it.trim()))
@@ -878,7 +885,7 @@ internal fun BochaOptions(
             Text(stringResource(R.string.search_detail_api_key))
         }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = options.apiKey,
             onValueChange = {
                 onUpdateOptions(options.copy(apiKey = it))
@@ -895,7 +902,7 @@ internal fun BochaOptions(
             Text(stringResource(R.string.search_detail_summary_desc))
         },
         tail = {
-            Switch(
+            Switch(colors = materialSwitchColors(), 
                 checked = options.summary,
                 onCheckedChange = { checked ->
                     onUpdateOptions(options.copy(summary = checked))
@@ -915,7 +922,7 @@ internal fun RikkaHubOptions(
             Text(stringResource(R.string.search_detail_api_key))
         }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = options.apiKey,
             onValueChange = {
                 onUpdateOptions(options.copy(apiKey = it))
@@ -934,7 +941,7 @@ internal fun RikkaHubOptions(
             modifier = Modifier.fillMaxWidth()
         ) {
             depthOptions.forEachIndexed { index, depth ->
-                SegmentedButton(
+                SegmentedButton(colors = materialSegmentedColors(), border = materialBorder(), 
                     shape = SegmentedButtonDefaults.itemShape(index = index, count = depthOptions.size),
                     onClick = {
                         onUpdateOptions(options.copy(depth = depth))
@@ -958,7 +965,7 @@ internal fun TinyfishOptions(
             Text(stringResource(R.string.search_detail_api_key))
         }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = options.apiKey,
             onValueChange = {
                 onUpdateOptions(options.copy(apiKey = it))
@@ -978,7 +985,7 @@ internal fun GrokOptions(
             Text(stringResource(R.string.search_detail_api_key))
         }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = options.apiKey,
             onValueChange = {
                 onUpdateOptions(options.copy(apiKey = it))
@@ -992,7 +999,7 @@ internal fun GrokOptions(
             Text(stringResource(R.string.search_detail_model))
         }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = options.model,
             onValueChange = {
                 onUpdateOptions(options.copy(model = it))
@@ -1006,7 +1013,7 @@ internal fun GrokOptions(
             Text(stringResource(R.string.search_detail_custom_url))
         }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = options.customUrl,
             onValueChange = {
                 onUpdateOptions(options.copy(customUrl = it))
@@ -1020,7 +1027,7 @@ internal fun GrokOptions(
             Text(stringResource(R.string.search_detail_system_prompt))
         }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = options.systemPrompt,
             onValueChange = {
                 onUpdateOptions(options.copy(systemPrompt = it))
@@ -1041,7 +1048,7 @@ internal fun CustomJsOptions(
             Text(stringResource(R.string.search_detail_name))
         }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = options.name,
             onValueChange = {
                 onUpdateOptions(options.copy(name = it))

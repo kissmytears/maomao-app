@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.fastForEachIndexed
+import me.rerere.rikkahub.ui.theme.LocalCardStyle
 
 // 连接式单选按钮组，选中项更宽；选项不多（两到四个）时用来代替下拉框
 @Composable
@@ -120,7 +121,12 @@ private fun <T> ConnectedButtons(
                     options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                     else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
                 },
-                colors = ToggleButtonDefaults.colors(containerColor = containerColor),
+                colors = ToggleButtonDefaults.colors(
+                    containerColor = LocalCardStyle.current.softContainer(0.55f),
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    checkedContainerColor = LocalCardStyle.current.container,
+                    checkedContentColor = MaterialTheme.colorScheme.onSurface,
+                ),
                 contentPadding = PaddingValues(horizontal = 8.dp),
             ) {
                 content(option, selected)

@@ -1,5 +1,7 @@
 package me.rerere.rikkahub.ui.components.richtext
 
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+
 import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -106,7 +108,7 @@ fun CodeTextField(
         HighlightCodeOutputTransformation(language, highlighter, darkMode)
     }
 
-    OutlinedTextField(
+    OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
         state = state,
         modifier = modifier,
         label = label?.let { { it() } },

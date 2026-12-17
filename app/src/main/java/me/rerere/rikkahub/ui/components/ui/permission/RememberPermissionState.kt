@@ -1,5 +1,7 @@
 package me.rerere.rikkahub.ui.components.ui.permission
 
+import me.rerere.rikkahub.ui.theme.materialButtonColors
+
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -36,7 +38,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
  * )
  *
  * // 请求权限
- * Button(onClick = { permissionState.requestPermissions() }) {
+ * Button(colors = materialButtonColors(), onClick = { permissionState.requestPermissions() }) {
  *     Text("请求权限")
  * }
  *

@@ -1,5 +1,8 @@
 package me.rerere.rikkahub.ui.pages.setting.components
 
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -103,7 +106,7 @@ fun MediaGenerationProviderBasicConfigure(
             formItem(
                 headlineContent = { Text(stringResource(R.string.setting_media_page_provider_name)) },
             ) {
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = setting.name,
                     onValueChange = { onValueChange(setting.copyProvider(name = it)) },
                     modifier = Modifier.fillMaxWidth(),
@@ -112,7 +115,7 @@ fun MediaGenerationProviderBasicConfigure(
             }
 
             formItem(headlineContent = { Text("API Key") }) {
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = setting.apiKey,
                     onValueChange = { onValueChange(setting.copyProvider(apiKey = it.trim())) },
                     modifier = Modifier.fillMaxWidth(),
@@ -121,7 +124,7 @@ fun MediaGenerationProviderBasicConfigure(
             }
 
             formItem(headlineContent = { Text("Base URL") }) {
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = setting.baseUrl,
                     onValueChange = { onValueChange(setting.copyProvider(baseUrl = it.trim())) },
                     modifier = Modifier.fillMaxWidth(),
@@ -141,7 +144,7 @@ fun MediaGenerationProviderBasicConfigure(
                         )
                     }
                 ) {
-                    OutlinedTextField(
+                    OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                         value = setting.workspaceId,
                         onValueChange = { onValueChange(setting.copy(workspaceId = it.trim())) },
                         modifier = Modifier.fillMaxWidth(),
@@ -175,7 +178,7 @@ fun MediaGenerationProviderModelsConfigure(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        OutlinedTextField(
+                        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                             value = model.modelId,
                             onValueChange = { value ->
                                 updateModels(models.map { if (it.id == model.id) model.copy(modelId = value.trim()) else it })
@@ -184,7 +187,7 @@ fun MediaGenerationProviderModelsConfigure(
                             placeholder = { Text(stringResource(R.string.setting_media_page_model_id)) },
                             singleLine = true
                         )
-                        IconButton(onClick = { updateModels(models.filter { it.id != model.id }) }) {
+                        IconButton(colors = materialIconButtonColors(), onClick = { updateModels(models.filter { it.id != model.id }) }) {
                             Icon(HugeIcons.Delete01, stringResource(R.string.delete))
                         }
                     }

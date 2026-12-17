@@ -1,5 +1,8 @@
 package me.rerere.rikkahub.ui.pages.assistant.detail
 
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialOutlinedButtonColors
+
 import android.content.Context
 import android.net.Uri
 import android.util.Base64
@@ -124,7 +127,7 @@ private fun SillyTavernImporter(
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        OutlinedButton(
+        OutlinedButton(colors = materialOutlinedButtonColors(), border = materialBorder(), 
             onClick = {
                 pngPickerLauncher.launch(arrayOf("image/png"))
             },
@@ -134,7 +137,7 @@ private fun SillyTavernImporter(
             Text(text = if (isLoading) stringResource(R.string.assistant_importer_importing) else stringResource(R.string.assistant_importer_import_tavern_png))
         }
 
-        OutlinedButton(
+        OutlinedButton(colors = materialOutlinedButtonColors(), border = materialBorder(), 
             onClick = {
                 jsonPickerLauncher.launch(arrayOf("application/json"))
             },

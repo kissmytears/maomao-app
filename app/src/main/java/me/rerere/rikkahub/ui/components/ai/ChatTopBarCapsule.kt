@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -18,6 +20,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 import me.rerere.rikkahub.data.datastore.DisplaySetting
+import me.rerere.rikkahub.ui.theme.LocalCardStyle
 
 // 顶部栏按钮的浮动胶囊容器，背景效果与底部输入框保持一致；
 // 背景单独一层，按 [showBackground] 淡入淡出，按钮本身始终显示
@@ -29,9 +32,16 @@ fun ChatTopBarCapsule(
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
-    val containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+    val spec = LocalCardStyle.current
+    val containerColor = spec.container
+    val barShape: Shape = when (displaySetting.topBarStyle) {
+        "rounded" -> RoundedCornerShape(16.dp)
+        "plain" -> RoundedCornerShape(0.dp)
+        else -> CircleShape
+    }
     val backgroundAlpha by animateFloatAsState(
-        targetValue = if (showBackground) 1f else 0f,
+        targetValue = if (showBackground && displaySetting.topBarStyle != "plain")
+            displaySetting.topBarOpacity.coerceIn(0.2f, 1f) else 0f,
         label = "ChatTopBarCapsuleBackground",
     )
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
@@ -40,15 +50,16 @@ fun ChatTopBarCapsule(
                 modifier = Modifier
                     .matchParentSize()
                     .graphicsLayer { alpha = backgroundAlpha }
-                    .clip(CircleShape)
+                    .clip(barShape)
                     .chatInputHaze(
                         hazeState = hazeState,
                         displaySetting = displaySetting,
                         containerColor = containerColor,
-                        shape = CircleShape,
+                        shape = barShape,
                     ),
-                shape = CircleShape,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                shape = barShape,
+                border = BorderStroke(spec.borderWidth, spec.border),
+                shadowElevation = spec.shadowElevation * 0.5f,
                 color = if (displaySetting.enableBlurEffect) Color.Transparent else containerColor,
                 content = {},
             )

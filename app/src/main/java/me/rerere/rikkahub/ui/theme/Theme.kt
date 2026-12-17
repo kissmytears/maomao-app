@@ -1,13 +1,10 @@
 package me.rerere.rikkahub.ui.theme
 
-import android.os.Build
 import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
@@ -55,9 +52,8 @@ fun RikkahubTheme(
     val amoledDarkMode by rememberAmoledDarkMode()
 
     val colorScheme = when {
-        settings.dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        settings.themeId == "custom_accent" && settings.customThemeColorArgb != 0L -> {
+            CustomTheme(primaryColorArgb = settings.customThemeColorArgb).generateColorScheme(dark = darkTheme)
         }
         else -> {
             val theme = findThemeById(settings.themeId, settings.customThemes)
@@ -99,14 +95,55 @@ fun RikkahubTheme(
         }
     }
 
+    // 材质三档作用到全 app：把 M3 默认取色的槽位全映射到当前质感 spec，
+    // 这样没逐个写 colors 的卡片/按钮/顶栏底栏/弹窗/底部弹层/菜单/开关滑杆/
+    // 搜索框/标签药丸也都跟着材质走；逐处写了 material*Colors 的地方再叠边线高光。
+    // 页面底色 background 保持不透明，磨砂/液态的半透明容器透出的是它。
+    val cardSpec = cardStyleSpec(
+        CardTexture.fromId(settings.cardTexture),
+        CardMaterial.fromId(settings.cardMaterial),
+        darkTheme,
+        LocalContext.current,
+    )
+    val materialColorScheme = remember(colorSchemeConverted, cardSpec, darkTheme, amoledDarkMode) {
+        val c = cardSpec.container
+        colorSchemeConverted.copy(
+            // 整页底色跟皮肤走：邮票灰白底 / 丁香淡紫底 / 茉莉暖奶油底（AMOLED 纯黑优先）
+            background = if (darkTheme && amoledDarkMode) AMOLED_DARK_BACKGROUND
+                else cardSpec.pageBackground,
+            primary = cardSpec.tint(colorSchemeConverted.primary),
+            primaryContainer = cardSpec.tint(colorSchemeConverted.primaryContainer),
+            secondaryContainer = cardSpec.tint(colorSchemeConverted.secondaryContainer),
+            tertiaryContainer = cardSpec.tint(colorSchemeConverted.tertiaryContainer),
+            errorContainer = cardSpec.tint(colorSchemeConverted.errorContainer),
+            surface = c.copy(alpha = maxOf(c.alpha, 0.92f)),
+            surfaceBright = c.copy(alpha = maxOf(c.alpha, 0.95f)),
+            surfaceDim = c,
+            surfaceVariant = c,
+            surfaceContainerLowest = c,
+            surfaceContainerLow = c,
+            surfaceContainer = c,
+            surfaceContainerHigh = c.copy(alpha = maxOf(c.alpha, 0.88f)),
+            surfaceContainerHighest = c.copy(alpha = maxOf(c.alpha, 0.92f)),
+            outline = cardSpec.border.copy(alpha = maxOf(cardSpec.border.alpha, 0.85f)),
+            outlineVariant = cardSpec.border,
+        )
+    }
+
     CompositionLocalProvider(
         LocalDarkMode provides darkTheme,
+        LocalCardStyle provides cardSpec,
         LocalExtendColors provides extendColors,
         LocalOverscrollFactory provides null,
     ) {
         MaterialExpressiveTheme(
-            colorScheme = colorSchemeConverted,
-            typography = Typography,
+            colorScheme = materialColorScheme,
+            // 界面字体/字号与正文分开：这里只管界面，正文走 LocalChatFontFamily
+            typography = typographyWith(
+                rememberUiFontFamily(settings.displaySetting),
+                settings.displaySetting.uiFontScale.coerceIn(0.85f, 1.15f),
+                titleFont = cardSpec.titleFont,
+            ),
             content = content,
             motionScheme = MotionScheme.expressive()
         )

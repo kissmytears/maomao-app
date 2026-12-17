@@ -442,6 +442,13 @@ class ChatVM(
         }
     }
 
+    /** 侧边栏手动设为主窗口（主窗口只一个，原主窗口归支线）/ 取消主窗口。 */
+    fun setMainConversation(conversation: Conversation, isMain: Boolean) {
+        viewModelScope.launch {
+            chatService.setConversationMain(conversation.id, isMain)
+        }
+    }
+
     fun moveConversationToAssistant(conversation: Conversation, targetAssistantId: Uuid) {
         viewModelScope.launch {
             chatService.moveConversationToAssistant(conversation.id, targetAssistantId)

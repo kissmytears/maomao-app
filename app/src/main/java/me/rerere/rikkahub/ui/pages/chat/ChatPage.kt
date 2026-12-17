@@ -1,15 +1,31 @@
 package me.rerere.rikkahub.ui.pages.chat
 
+import androidx.compose.ui.window.PopupProperties
+import androidx.compose.ui.window.Popup
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.clickable
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialDialogShape
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+import me.rerere.rikkahub.ui.theme.materialSheetShape
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+
 import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
@@ -24,7 +40,6 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PermanentNavigationDrawer
 import androidx.compose.material3.Scaffold
@@ -43,8 +58,13 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.window.Dialog
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -63,7 +83,9 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import me.rerere.ai.provider.Model
 import me.rerere.ai.provider.ProviderSetting
 import me.rerere.hugeicons.HugeIcons
@@ -76,19 +98,30 @@ import me.rerere.hugeicons.stroke.MoreVertical
 import me.rerere.hugeicons.stroke.Share04
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.data.datastore.ChatScrollMode
+import me.rerere.rikkahub.Screen
 import me.rerere.rikkahub.data.datastore.Settings
+import me.rerere.rikkahub.data.datastore.SettingsStore
 import me.rerere.rikkahub.data.datastore.findProvider
 import me.rerere.rikkahub.data.datastore.getSelectedASRProvider
 import me.rerere.rikkahub.data.model.Assistant
 import me.rerere.rikkahub.data.model.Conversation
+import me.rerere.rikkahub.data.repository.ConversationRepository
 import me.rerere.rikkahub.data.repository.WorkspaceRepository
 import me.rerere.rikkahub.service.BackgroundShellStatus
 import me.rerere.rikkahub.service.ChatError
+import me.rerere.rikkahub.service.ChatService
 import me.rerere.rikkahub.service.SessionActivity
 import me.rerere.rikkahub.ui.components.ai.BackgroundTasksSheet
 import me.rerere.rikkahub.ui.components.ai.ChatAttachmentPickerActions
 import me.rerere.rikkahub.ui.components.ai.ChatInput
+import me.rerere.rikkahub.ui.components.ai.ChatChromeIconView
 import me.rerere.rikkahub.ui.components.ai.ChatTopBarCapsule
+import me.rerere.rikkahub.ui.components.ai.FloatingEffect
+import me.rerere.rikkahub.ui.components.ai.FloatingEffectsOverlay
+import me.rerere.rikkahub.ui.components.ai.chatInputHaze
+import me.rerere.rikkahub.ui.theme.LocalCardStyle
+import me.rerere.rikkahub.ui.components.ai.CompressContextDialog
+import me.rerere.rikkahub.ui.components.ui.UIAvatar
 import me.rerere.rikkahub.ui.components.ai.FilesPicker
 import me.rerere.rikkahub.ui.components.ai.SearchMode
 import me.rerere.rikkahub.ui.components.ai.completion.WorkspaceCompletionProvider
@@ -108,7 +141,7 @@ import org.koin.core.parameter.parametersOf
 import kotlin.uuid.Uuid
 
 @Composable
-fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null, assistantId: Uuid? = null) {
+fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null, assistantId: Uuid? = null, autoVoice: Boolean = false) {
     val vm: ChatVM = koinViewModel(
         parameters = {
             parametersOf(id.toString(), assistantId?.toString())
@@ -168,6 +201,16 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null, as
 
     val startVoiceMode = rememberVoiceModeStarter(vm, setting)
 
+    // 来电接听自动开麦：等模型就绪再启动现有语音模式（没录音权限时
+    // rememberVoiceModeStarter 内部会弹授权；ASR 没配好会 toast 明说）
+    LaunchedEffect(autoVoice, id) {
+        if (!autoVoice) return@LaunchedEffect
+        withTimeoutOrNull(8_000) {
+            snapshotFlow { vm.currentChatModel.value }.first { it != null }
+        }
+        startVoiceMode()
+    }
+
     val inputState = vm.inputState
 
     // 处理传入的 files 和 text 参数，和草稿的先后由 VM 决定
@@ -214,14 +257,38 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null, as
             )
         }
 
+        // 去抽屉：不带侧边抽屉，左上角头像点进设置、长按扇形切换（TopBar 里接）
+        setting.hideDrawer -> {
+            ChatPageContent(
+                onStartVoiceMode = startVoiceMode,
+                inputState = inputState,
+                loadingJob = loadingJob,
+                processingStatus = processingStatus,
+                setting = setting,
+                conversation = conversation,
+                drawerState = drawerState,
+                navController = navController,
+                vm = vm,
+                chatListState = chatListState,
+                assistant = assistant,
+                currentChatModel = currentChatModel,
+                bigScreen = false,
+                errors = errors,
+                onDismissError = { vm.dismissError(it) },
+                onClearAllErrors = { vm.clearAllErrors() },
+            )
+        }
+
         isBigScreen -> {
             PermanentNavigationDrawer(
                 drawerContent = {
-                    ChatDrawerContent(
+                    CatDrawerContent(
                         navController = navController,
                         current = conversation,
                         vm = vm,
-                        settings = setting
+                        settings = setting,
+                        assistant = assistant,
+                        contextLength = currentChatModel?.contextLength ?: 1_000_000,
                     )
                 }
             ) {
@@ -247,16 +314,15 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null, as
         }
 
         else -> {
-            ModalNavigationDrawer(
+            // 猫猫推开式抽屉：抽屉在底层，聊天页推开变圆角卡，顶双人头像、只留会话列表
+            CatPushDrawer(
                 drawerState = drawerState,
-                drawerContent = {
-                    ChatDrawerContent(
-                        navController = navController,
-                        current = conversation,
-                        vm = vm,
-                        settings = setting
-                    )
-                }
+                navController = navController,
+                current = conversation,
+                vm = vm,
+                settings = setting,
+                assistant = assistant,
+                contextLength = currentChatModel?.contextLength ?: 1_000_000,
             ) {
                 ChatPageContent(
                     onStartVoiceMode = startVoiceMode,
@@ -357,6 +423,12 @@ private fun ChatPageContent(
         modifier = Modifier.fillMaxSize()
     ) {
         AssistantBackground(setting = setting, modifier = Modifier.hazeSource(hazeState))
+        // 漂浮特效氛围层：在背景之上、消息之下，不挡触摸
+        FloatingEffectsOverlay(
+            effects = FloatingEffect.parse(setting.displaySetting.floatingEffects),
+            density = setting.displaySetting.floatingDensity,
+            speed = setting.displaySetting.floatingSpeed,
+        )
         Scaffold(
             topBar = {
                 TopBar(
@@ -593,7 +665,7 @@ private fun ChatFilesPickerSheet(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
     )
-    ModalBottomSheet(
+    ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), 
         sheetState = filesSheetState,
         onDismissRequest = { dismissAll() },
     ) {
@@ -661,97 +733,204 @@ private fun TopBar(
     val titleState = useEditState<String> {
         onUpdateTitle(it)
     }
+    var showFanSwitch by remember { mutableStateOf(false) }
+    var showLuggage by remember { mutableStateOf(false) }
+    // 换窗口先开行李箱选带走多少条；空窗口没行李，直接开
+    val openNewChat: () -> Unit = {
+        if (conversation.messageNodes.isEmpty()) onNewChat() else showLuggage = true
+    }
+    val navController = LocalNavController.current
+    if (showFanSwitch) {
+        AssistantFanSwitch(
+            settings = settings,
+            current = assistant,
+            onDismiss = { showFanSwitch = false },
+            onPick = { picked ->
+                showFanSwitch = false
+                navController.navigate(Screen.Chat(
+                    id = Uuid.random().toString(),
+                    assistantId = picked.id.toString(),
+                ))
+            },
+        )
+    }
 
-    TopAppBar(
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
-        navigationIcon = {
+    if (showLuggage) {
+        val luggageService = koinInject<ChatService>()
+        CompressContextDialog(
+            messages = conversation.currentMessages,
+            switchWindow = true,
+            onDismiss = { showLuggage = false },
+            onSkipCarry = onNewChat,
+            onConfirm = { prompt, carry ->
+                scope.launch {
+                    runCatching {
+                        luggageService.carryToNewWindow(conversation.id, prompt, carry)
+                    }.onSuccess { newWindow ->
+                        navigateToChatPage(navController, chatId = newWindow.id)
+                    }.onFailure {
+                        toaster.show("行李没带成，还在这个窗口", type = ToastType.Warning)
+                    }
+                }
+            },
+        )
+    }
+
+    // 顶栏两种（宝宝定）：显示他的头像 / 显示双人头像；右边只有一个按钮（图标可选，菜单含新对话）
+    val ds = settings.displaySetting
+    val himName = assistant.name.ifBlank { stringResource(R.string.assistant_page_default_assistant) }
+    val myName = ds.userNickname.ifBlank { "宝宝" }
+    val hisRemark = when (ds.topBarHisRemarkMode) {
+        "custom" -> ds.topBarHisRemarkCustom.ifBlank { himName }
+        "him" -> ds.topBarHimRemark.ifBlank { himName }
+        else -> himName
+    }
+    val doubleRemark = when (ds.topBarDoubleRemarkMode) {
+        "tietie" -> "和${himName}贴贴"
+        "date" -> "和${himName}约会"
+        "custom" -> ds.topBarDoubleRemarkCustom
+        "hidden" -> ""
+        else -> "$myName & $himName"
+    }
+    val editTitleWarning = stringResource(R.string.chat_page_edit_title_warning)
+    val openDrawerOrSettings: () -> Unit = {
+        if (settings.hideDrawer) navController.navigate(Screen.Setting)
+        else scope.launch { drawerState.open() }
+    }
+    // 胶囊只给双人头像（宝宝定）：他的头像模式永远不套胶囊背景
+    val showDoubleCapsule = ds.topBarMode == "double" && ds.topBarCard
+    Box(Modifier.fillMaxWidth()) {
+        if (!showDoubleCapsule) {
+            // 没有胶囊时：底部模糊整条（顶栏身下化开的雾面）
+            val spec = LocalCardStyle.current
+            Surface(
+                modifier = Modifier.fillMaxWidth().height(92.dp)
+                    .chatInputHaze(hazeState, ds, spec.container, RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)),
+                shape = RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp),
+                color = spec.container.copy(alpha = 0.45f),
+                content = {},
+            )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // 左边：返回 / 抽屉入口。他的头像靠左显示时头像本身就是入口
             if (onBack != null) {
-                ChatTopBarCapsule(
-                    hazeState = hazeState,
-                    displaySetting = settings.displaySetting,
-                    showBackground = showCapsuleBackground,
-                    modifier = Modifier.padding(start = 8.dp, end = 4.dp),
-                ) {
-                    IconButton(onClick = onBack) {
+                ChatTopBarCapsule(hazeState, ds, false) {
+                    IconButton(colors = materialIconButtonColors(), onClick = onBack) {
                         Icon(HugeIcons.ArrowLeft01, stringResource(R.string.back))
                     }
                 }
             } else if (!bigScreen) {
-                ChatTopBarCapsule(
-                    hazeState = hazeState,
-                    displaySetting = settings.displaySetting,
-                    showBackground = showCapsuleBackground,
-                    modifier = Modifier.padding(start = 8.dp, end = 4.dp),
-                ) {
-                    IconButton(
-                        onClick = {
-                            scope.launch { drawerState.open() }
-                        }
-                    ) {
+                ChatTopBarCapsule(hazeState, ds, false) {
+                    IconButton(colors = materialIconButtonColors(), onClick = openDrawerOrSettings) {
                         Icon(HugeIcons.Menu03, stringResource(R.string.chat_page_open_conversation_list))
                     }
                 }
             }
-        },
-        title = {
-            val editTitleWarning = stringResource(R.string.chat_page_edit_title_warning)
-            Surface(
-                onClick = {
-                    if (conversation.messageNodes.isNotEmpty()) {
-                        titleState.open(conversation.title)
-                    } else {
-                        toaster.show(editTitleWarning, type = ToastType.Warning)
-                    }
-                },
-                color = Color.Transparent,
-            ) {
-                Column {
-                    val provider = chatModel?.findProvider(providers = settings.providers, checkOverwrite = false)
-                    Text(
-                        text = conversation.title.ifBlank { stringResource(R.string.chat_page_new_chat) },
-                        maxLines = 1,
-                        style = MaterialTheme.typography.bodyMedium,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    if (chatModel != null && provider != null) {
-                        Text(
-                            text = "${assistant.name.ifBlank { stringResource(R.string.assistant_page_default_assistant) }} / ${chatModel.displayName} (${provider.name})",
-                            overflow = TextOverflow.Ellipsis,
-                            maxLines = 1,
-                            color = LocalContentColor.current.copy(0.65f),
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontSize = 8.sp,
+            // 中间：头像与备注（点按改会话标题，长按头像扇形换人）
+            Box(Modifier.weight(1f), contentAlignment = if (ds.topBarMode == "his" && ds.topBarHisPosition == "left") Alignment.CenterStart else Alignment.Center) {
+                val centerContent: @Composable () -> Unit = {
+                    when {
+                        ds.topBarMode == "double" -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            if (ds.topBarDoubleStyle == "xintiao") {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    UIAvatar(name = himName, value = assistant.avatar, modifier = Modifier.size(30.dp))
+                                    // 心跳：两个头像分开，中间一条心跳线
+                                    ChatChromeIconView("heartbeat", size = 34.dp)
+                                    UIAvatar(name = myName, value = ds.userAvatar, modifier = Modifier.size(30.dp))
+                                }
+                            } else {
+                                Row(horizontalArrangement = Arrangement.Center) {
+                                    UIAvatar(name = himName, value = assistant.avatar,
+                                        modifier = Modifier.size(30.dp).offset(x = 7.dp))
+                                    UIAvatar(name = myName, value = ds.userAvatar,
+                                        modifier = Modifier.size(30.dp).offset(x = (-7).dp))
+                                }
+                            }
+                            if (doubleRemark.isNotBlank()) Text(
+                                doubleRemark, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                style = MaterialTheme.typography.labelMedium,
                             )
-                        )
+                        }
+                        ds.topBarHisPosition == "hidden" -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(conversation.title.ifBlank { stringResource(R.string.chat_page_new_chat) },
+                                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                style = MaterialTheme.typography.bodyMedium)
+                        }
+                        ds.topBarHisPosition == "center" -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            UIAvatar(name = himName, value = assistant.avatar, modifier = Modifier.size(30.dp))
+                            Text(hisRemark, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                style = MaterialTheme.typography.labelMedium)
+                        }
+                        else -> Row(verticalAlignment = Alignment.CenterVertically) {
+                            // show 显示 / left 靠左：头像在左，备注在右
+                            UIAvatar(name = himName, value = assistant.avatar, modifier = Modifier.size(30.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Column {
+                                Text(hisRemark, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                    style = MaterialTheme.typography.bodyMedium)
+                                if (chatModel != null) Text(
+                                    chatModel.displayName,
+                                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                    color = LocalContentColor.current.copy(0.65f),
+                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp),
+                                )
+                            }
+                        }
                     }
+                }
+                val clickable = Modifier.combinedClickable(
+                    onClick = {
+                        if (conversation.messageNodes.isNotEmpty()) titleState.open(conversation.title)
+                        else toaster.show(editTitleWarning, type = ToastType.Warning)
+                    },
+                    onLongClick = { showFanSwitch = true },
+                )
+                if (showDoubleCapsule) {
+                    ChatTopBarCapsule(hazeState, ds, showCapsuleBackground, modifier = clickable) {
+                        Box(Modifier.padding(horizontal = 10.dp, vertical = 4.dp)) { centerContent() }
+                    }
+                } else {
+                    Box(clickable.padding(horizontal = 6.dp, vertical = 2.dp)) { centerContent() }
                 }
             }
-        },
-        actions = {
-            ChatTopBarCapsule(
-                hazeState = hazeState,
-                displaySetting = settings.displaySetting,
-                showBackground = showCapsuleBackground,
-                modifier = Modifier.padding(start = 4.dp, end = 8.dp),
-            ) {
-                IconButton(
-                    onClick = {
-                        onNewChat()
-                    }
-                ) {
-                    Icon(HugeIcons.MessageAdd01, stringResource(R.string.chat_page_new_conversation))
-                }
+            // 右边只有一个按钮
+            ChatTopBarCapsule(hazeState, ds, false) {
+                val chatService = koinInject<ChatService>()
                 ChatPageMenu(
+                    iconId = ds.topBarRightIcon,
                     enabled = conversation.messageNodes.isNotEmpty(),
+                    isMainWindow = conversation.isPinned,
+                    onNewChat = openNewChat,
+                    onNewBranch = {
+                        val lastId = conversation.messageNodes.lastOrNull()?.id
+                        if (lastId != null) scope.launch {
+                            runCatching { chatService.forkConversationAtMessage(conversation.id, lastId) }
+                                .onSuccess { fork -> navigateToChatPage(navController, chatId = fork.id) }
+                                .onFailure { toaster.show("支线没开成", type = ToastType.Warning) }
+                        }
+                    },
+                    onSetMainWindow = {
+                        scope.launch {
+                            chatService.setConversationMain(conversation.id, !conversation.isPinned)
+                            toaster.show(
+                                if (!conversation.isPinned) "设为主窗口了，他驻守在这里" else "取消主窗口了",
+                                type = ToastType.Success,
+                            )
+                        }
+                    },
                     onShowOverview = onShowOverview,
                     onExport = onExport,
                     onDelete = onDelete,
+                    onEndlessSummer = { navController.navigate(Screen.EndlessSummer) },
                 )
             }
-        },
-    )
+        }
+    }
     titleState.EditStateContent { title, onUpdate ->
-        AlertDialog(
+        AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
             onDismissRequest = {
                 titleState.dismiss()
             },
@@ -759,7 +938,7 @@ private fun TopBar(
                 Text(stringResource(R.string.chat_page_edit_title))
             },
             text = {
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = title,
                     onValueChange = onUpdate,
                     modifier = Modifier.fillMaxWidth(),
@@ -767,7 +946,7 @@ private fun TopBar(
                 )
             },
             confirmButton = {
-                TextButton(
+                TextButton(colors = materialTextButtonColors(), 
                     onClick = {
                         titleState.confirm()
                     }
@@ -776,7 +955,7 @@ private fun TopBar(
                 }
             },
             dismissButton = {
-                TextButton(
+                TextButton(colors = materialTextButtonColors(), 
                     onClick = {
                         titleState.dismiss()
                     }
@@ -788,77 +967,151 @@ private fun TopBar(
     }
 }
 
-// 顶栏右侧的会话菜单；空对话没有内容可概览、导出或删除，菜单项全部置灰
+// 顶栏右侧三点弹窗：照宝宝截图一整块圆角卡，行间无分割线，图标+文字，材质套三档
 @Composable
 private fun ChatPageMenu(
+    iconId: String = "dots",
     enabled: Boolean,
+    isMainWindow: Boolean = false,
+    onNewChat: () -> Unit = {},
+    onNewBranch: () -> Unit = {},
+    onSetMainWindow: () -> Unit = {},
     onShowOverview: () -> Unit,
     onExport: () -> Unit,
     onDelete: () -> Unit,
+    onEndlessSummer: () -> Unit = {},
 ) {
     var expanded by remember { mutableStateOf(false) }
 
     @Composable
-    fun MenuItem(
+    fun MenuRow(
         text: String,
         icon: ImageVector,
-        index: Int,
-        count: Int,
         destructive: Boolean = false,
+        rowEnabled: Boolean = true,
         onClick: () -> Unit,
     ) {
-        DropdownMenuItem(
-            text = { Text(text) },
-            onClick = {
-                expanded = false
-                onClick()
-            },
-            shape = MenuDefaults.itemShape(index = index, count = count).shape,
-            leadingIcon = { Icon(icon, contentDescription = null) },
-            enabled = enabled,
-            colors = if (destructive) {
-                val errorColor = MaterialTheme.colorScheme.error
-                MenuDefaults.itemColors(textColor = errorColor, leadingIconColor = errorColor)
-            } else {
-                MenuDefaults.itemColors()
-            },
-        )
+        val color = when {
+            destructive -> MaterialTheme.colorScheme.error
+            !rowEnabled -> LocalContentColor.current.copy(alpha = 0.38f)
+            else -> LocalContentColor.current
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(enabled = rowEnabled) {
+                    expanded = false
+                    onClick()
+                }
+                .padding(horizontal = 22.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(24.dp))
+            Spacer(Modifier.width(16.dp))
+            Text(text, color = color, style = MaterialTheme.typography.bodyLarge)
+        }
     }
 
     Box {
-        IconButton(onClick = { expanded = true }) {
-            Icon(HugeIcons.MoreVertical, stringResource(R.string.more_options))
+        IconButton(colors = materialIconButtonColors(), onClick = { expanded = true }) {
+            ChatChromeIconView(iconId, size = 22.dp)
         }
-        DropdownMenuPopup(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-        ) {
-            DropdownMenuGroup(shapes = MenuDefaults.groupShape(index = 0, count = 2)) {
-                MenuItem(
-                    text = stringResource(R.string.chat_page_conversation_map),
-                    icon = HugeIcons.LeftToRightListBullet,
-                    index = 0,
-                    count = 2,
-                    onClick = onShowOverview,
-                )
-                MenuItem(
-                    text = stringResource(R.string.export_title),
-                    icon = HugeIcons.Share04,
-                    index = 1,
-                    count = 2,
-                    onClick = onExport,
-                )
+        if (expanded) {
+            Popup(
+                alignment = Alignment.TopEnd,
+                offset = IntOffset(0, 140),
+                onDismissRequest = { expanded = false },
+                properties = PopupProperties(focusable = true),
+            ) {
+                // 一整块：单张圆角卡包全部行，无分组、无分割线，底色/阴影随材质三档
+                Surface(
+                    modifier = Modifier.width(280.dp),
+                    shape = RoundedCornerShape(28.dp),
+                    color = materialContainer(),
+                    shadowElevation = 12.dp,
+                    tonalElevation = 2.dp,
+                ) {
+                    Column(Modifier.padding(vertical = 10.dp)) {
+                        MenuRow("新对话", HugeIcons.MessageAdd01, onClick = onNewChat)
+                        MenuRow("新支线", HugeIcons.LeftToRightListBullet, rowEnabled = enabled, onClick = onNewBranch)
+                        MenuRow(
+                            if (isMainWindow) "取消主窗口" else "设为主窗口",
+                            HugeIcons.Menu03,
+                            onClick = onSetMainWindow,
+                        )
+                        MenuRow("他的存档", HugeIcons.LeftToRightListBullet, onClick = onEndlessSummer)
+                        MenuRow(stringResource(R.string.chat_page_conversation_map), HugeIcons.LeftToRightListBullet, rowEnabled = enabled, onClick = onShowOverview)
+                        MenuRow(stringResource(R.string.export_title), HugeIcons.Share04, rowEnabled = enabled, onClick = onExport)
+                        MenuRow(stringResource(R.string.delete), HugeIcons.Delete01, destructive = true, rowEnabled = enabled, onClick = onDelete)
+                    }
+                }
             }
-            Spacer(Modifier.height(MenuDefaults.GroupSpacing))
-            DropdownMenuGroup(shapes = MenuDefaults.groupShape(index = 1, count = 2)) {
-                MenuItem(
-                    text = stringResource(R.string.delete),
-                    icon = HugeIcons.Delete01,
-                    index = 0,
-                    count = 1,
-                    destructive = true,
-                    onClick = onDelete,
-                )
+        }
+    }
+}
+
+/**
+ * 长按左上角头像的扇形切换：助手卡片扇形展开，点一张切过去
+ * （先更新现在陪你的是，再打开他最近的对话，没有就新建）。
+ * 手指滑选+震动是骨架简化：先点选，真机再细调手势。
+ */
+@Composable
+private fun AssistantFanSwitch(
+    settings: Settings,
+    current: Assistant,
+    onDismiss: () -> Unit,
+    onPick: (Assistant) -> Unit,
+) {
+    val store = koinInject<SettingsStore>()
+    val repo = koinInject<ConversationRepository>()
+    val navController = LocalNavController.current
+    val scope = rememberCoroutineScope()
+    Dialog(onDismissRequest = onDismiss) {
+        Box(Modifier.fillMaxWidth().height(320.dp), contentAlignment = Alignment.BottomCenter) {
+            val assistants = settings.assistants.take(7)
+            assistants.forEachIndexed { index, item ->
+                val center = (assistants.size - 1) / 2f
+                val angle = (index - center) * 16f
+                val xOff = ((index - center) * 52).toInt()
+                val yOff = (kotlin.math.abs(index - center) * 14).toInt()
+                Surface(
+                    modifier = Modifier
+                        .offset { IntOffset(xOff * 3, -yOff * 3) }
+                        .rotate(angle)
+                        .width(84.dp)
+                        .combinedClickable(onClick = {
+                            scope.launch {
+                                store.update { it.copy(assistantId = item.id) }
+                                val recent = runCatching {
+                                    repo.getRecentConversations(item.id, 1).firstOrNull()
+                                }.getOrNull()
+                                onDismiss()
+                                if (recent != null) {
+                                    navController.navigate(Screen.Chat(recent.id.toString()))
+                                } else {
+                                    onPick(item)
+                                }
+                            }
+                        }),
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+                    tonalElevation = if (item.id == current.id) 8.dp else 2.dp,
+                    shadowElevation = 6.dp,
+                ) {
+                    Column(
+                        Modifier.padding(10.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        UIAvatar(name = item.name, value = item.avatar,
+                            modifier = Modifier.size(40.dp))
+                        Text(item.name.ifBlank { "助手" }, maxLines = 1,
+                            style = MaterialTheme.typography.labelMedium)
+                        if (item.id == current.id) {
+                            Text("当前", style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary)
+                        }
+                    }
+                }
             }
         }
     }

@@ -1,5 +1,8 @@
 package me.rerere.rikkahub.ui.pages.setting.components
 
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -154,7 +157,7 @@ fun TTSProviderConfigure(
                 headlineContent = { Text(stringResource(R.string.setting_tts_page_name)) },
                 supportingContent = { Text(stringResource(R.string.setting_tts_page_name_description)) }
             ) {
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = setting.name,
                     onValueChange = { newName ->
                         onValueChange(setting.copyProvider(name = newName))
@@ -194,7 +197,7 @@ private fun CardGroupScope.openAITTSItems(
         headlineContent = { Text(stringResource(R.string.setting_tts_page_api_key)) },
         supportingContent = { Text(stringResource(R.string.setting_tts_page_api_key_description)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.apiKey,
             onValueChange = { newApiKey ->
                 onValueChange(setting.copy(apiKey = newApiKey))
@@ -209,7 +212,7 @@ private fun CardGroupScope.openAITTSItems(
         headlineContent = { Text(stringResource(R.string.setting_tts_page_base_url)) },
         supportingContent = { Text(stringResource(R.string.setting_tts_page_base_url_description)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.baseUrl,
             onValueChange = { newBaseUrl ->
                 onValueChange(setting.copy(baseUrl = newBaseUrl))
@@ -224,7 +227,7 @@ private fun CardGroupScope.openAITTSItems(
         headlineContent = { Text(stringResource(R.string.setting_tts_page_model)) },
         supportingContent = { Text(stringResource(R.string.setting_tts_page_model_description)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.model,
             onValueChange = { newModel ->
                 onValueChange(setting.copy(model = newModel))
@@ -265,7 +268,7 @@ private fun CardGroupScope.miMoTTSItems(
         headlineContent = { Text(stringResource(R.string.setting_tts_page_api_key)) },
         supportingContent = { Text(stringResource(R.string.setting_tts_page_api_key_description)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.apiKey,
             onValueChange = { newApiKey ->
                 onValueChange(setting.copy(apiKey = newApiKey))
@@ -280,7 +283,7 @@ private fun CardGroupScope.miMoTTSItems(
         headlineContent = { Text(stringResource(R.string.setting_tts_page_base_url)) },
         supportingContent = { Text(stringResource(R.string.setting_tts_page_base_url_description)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.baseUrl,
             onValueChange = { newBaseUrl ->
                 onValueChange(setting.copy(baseUrl = newBaseUrl))
@@ -295,7 +298,7 @@ private fun CardGroupScope.miMoTTSItems(
         headlineContent = { Text(stringResource(R.string.setting_tts_page_model)) },
         supportingContent = { Text(stringResource(R.string.setting_tts_page_model_description)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.model,
             onValueChange = { newModel ->
                 onValueChange(setting.copy(model = newModel))
@@ -346,7 +349,7 @@ private fun CardGroupScope.miniMaxTTSItems(
         headlineContent = { Text(stringResource(R.string.setting_tts_page_api_key)) },
         supportingContent = { Text(stringResource(R.string.setting_tts_page_api_key_description)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.apiKey,
             onValueChange = { newApiKey ->
                 onValueChange(setting.copy(apiKey = newApiKey))
@@ -360,7 +363,7 @@ private fun CardGroupScope.miniMaxTTSItems(
         headlineContent = { Text(stringResource(R.string.setting_tts_page_base_url)) },
         supportingContent = { Text(stringResource(R.string.setting_tts_page_base_url_description)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.baseUrl,
             onValueChange = { newBaseUrl ->
                 onValueChange(setting.copy(baseUrl = newBaseUrl))
@@ -375,7 +378,7 @@ private fun CardGroupScope.miniMaxTTSItems(
         headlineContent = { Text(stringResource(R.string.setting_tts_page_model)) },
         supportingContent = { Text(stringResource(R.string.setting_tts_page_model_description)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.model,
             onValueChange = { newModel ->
                 onValueChange(setting.copy(model = newModel))
@@ -444,7 +447,7 @@ private fun CardGroupScope.geminiTTSItems(
         headlineContent = { Text(stringResource(R.string.setting_tts_page_api_key)) },
         supportingContent = { Text(stringResource(R.string.setting_tts_page_api_key_description)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.apiKey,
             onValueChange = { newApiKey ->
                 onValueChange(setting.copy(apiKey = newApiKey))
@@ -459,7 +462,7 @@ private fun CardGroupScope.geminiTTSItems(
         headlineContent = { Text(stringResource(R.string.setting_tts_page_base_url)) },
         supportingContent = { Text(stringResource(R.string.setting_tts_page_base_url_description)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.baseUrl,
             onValueChange = { newBaseUrl ->
                 onValueChange(setting.copy(baseUrl = newBaseUrl))
@@ -474,7 +477,7 @@ private fun CardGroupScope.geminiTTSItems(
         headlineContent = { Text(stringResource(R.string.setting_tts_page_model)) },
         supportingContent = { Text(stringResource(R.string.setting_tts_page_model_description)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.model,
             onValueChange = { newModel ->
                 onValueChange(setting.copy(model = newModel))
@@ -489,7 +492,7 @@ private fun CardGroupScope.geminiTTSItems(
         headlineContent = { Text(stringResource(R.string.setting_tts_page_voice_name)) },
         supportingContent = { Text(stringResource(R.string.setting_tts_page_voice_name_description)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.voiceName,
             onValueChange = { newVoiceName ->
                 onValueChange(setting.copy(voiceName = newVoiceName))
@@ -548,7 +551,7 @@ private fun CardGroupScope.qwenTTSItems(
         headlineContent = { Text(stringResource(R.string.setting_tts_page_api_key)) },
         supportingContent = { Text(stringResource(R.string.setting_tts_page_api_key_description)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.apiKey,
             onValueChange = { newApiKey ->
                 onValueChange(setting.copy(apiKey = newApiKey))
@@ -563,7 +566,7 @@ private fun CardGroupScope.qwenTTSItems(
         headlineContent = { Text(stringResource(R.string.setting_tts_page_base_url)) },
         supportingContent = { Text(stringResource(R.string.setting_tts_page_base_url_description)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.baseUrl,
             onValueChange = { newBaseUrl ->
                 onValueChange(setting.copy(baseUrl = newBaseUrl))
@@ -678,7 +681,7 @@ private fun CardGroupScope.groqTTSItems(
         headlineContent = { Text(stringResource(R.string.setting_tts_page_api_key)) },
         supportingContent = { Text(stringResource(R.string.setting_tts_page_api_key_description)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.apiKey,
             onValueChange = { newApiKey ->
                 onValueChange(setting.copy(apiKey = newApiKey))
@@ -693,7 +696,7 @@ private fun CardGroupScope.groqTTSItems(
         headlineContent = { Text(stringResource(R.string.setting_tts_page_base_url)) },
         supportingContent = { Text(stringResource(R.string.setting_tts_page_base_url_description)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.baseUrl,
             onValueChange = { newBaseUrl ->
                 onValueChange(setting.copy(baseUrl = newBaseUrl))
@@ -708,7 +711,7 @@ private fun CardGroupScope.groqTTSItems(
         headlineContent = { Text(stringResource(R.string.setting_tts_page_model)) },
         supportingContent = { Text(stringResource(R.string.setting_tts_page_model_description)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.model,
             onValueChange = { newModel ->
                 onValueChange(setting.copy(model = newModel))
@@ -748,7 +751,7 @@ private fun CardGroupScope.xAITTSItems(
         headlineContent = { Text(stringResource(R.string.setting_tts_page_api_key)) },
         supportingContent = { Text(stringResource(R.string.setting_tts_page_api_key_description)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.apiKey,
             onValueChange = { newApiKey ->
                 onValueChange(setting.copy(apiKey = newApiKey))
@@ -763,7 +766,7 @@ private fun CardGroupScope.xAITTSItems(
         headlineContent = { Text(stringResource(R.string.setting_tts_page_base_url)) },
         supportingContent = { Text(stringResource(R.string.setting_tts_page_base_url_description)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.baseUrl,
             onValueChange = { newBaseUrl ->
                 onValueChange(setting.copy(baseUrl = newBaseUrl))
@@ -850,7 +853,7 @@ private fun CardGroupScope.elevenLabsTTSItems(
         headlineContent = { Text(stringResource(R.string.setting_tts_page_api_key)) },
         supportingContent = { Text(stringResource(R.string.setting_tts_page_api_key_description)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.apiKey,
             onValueChange = { newApiKey ->
                 onValueChange(setting.copy(apiKey = newApiKey))
@@ -865,7 +868,7 @@ private fun CardGroupScope.elevenLabsTTSItems(
         headlineContent = { Text(stringResource(R.string.setting_tts_page_base_url)) },
         supportingContent = { Text(stringResource(R.string.setting_tts_page_base_url_description)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.baseUrl,
             onValueChange = { newBaseUrl ->
                 onValueChange(setting.copy(baseUrl = newBaseUrl))
@@ -905,7 +908,7 @@ private fun CardGroupScope.elevenLabsTTSItems(
         headlineContent = { Text(stringResource(R.string.setting_tts_page_voice)) },
         supportingContent = { Text(stringResource(R.string.setting_tts_page_voice_description)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.voiceId,
             onValueChange = { newVoiceId ->
                 onValueChange(setting.copy(voiceId = newVoiceId))
@@ -955,7 +958,7 @@ private fun CardGroupScope.fishAudioTTSItems(
         headlineContent = { Text(stringResource(R.string.setting_tts_page_api_key)) },
         supportingContent = { Text(stringResource(R.string.setting_tts_page_api_key_description)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.apiKey,
             onValueChange = { newApiKey ->
                 onValueChange(setting.copy(apiKey = newApiKey))
@@ -970,7 +973,7 @@ private fun CardGroupScope.fishAudioTTSItems(
         headlineContent = { Text(stringResource(R.string.setting_tts_page_base_url)) },
         supportingContent = { Text(stringResource(R.string.setting_tts_page_base_url_description)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.baseUrl,
             onValueChange = { newBaseUrl ->
                 onValueChange(setting.copy(baseUrl = newBaseUrl))
@@ -1011,7 +1014,7 @@ private fun CardGroupScope.fishAudioTTSItems(
         headlineContent = { Text(stringResource(R.string.setting_tts_page_voice_id)) },
         supportingContent = { Text(stringResource(R.string.setting_tts_page_voice_id_description)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.referenceId,
             onValueChange = { newReferenceId ->
                 onValueChange(setting.copy(referenceId = newReferenceId))
@@ -1061,7 +1064,7 @@ private fun CardGroupScope.stepTTSItems(
         headlineContent = { Text(stringResource(R.string.setting_tts_page_api_key)) },
         supportingContent = { Text("从阶跃星辰官网获取密钥: platform.stepfun.com/interface-key") }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.apiKey,
             onValueChange = { newApiKey ->
                 onValueChange(setting.copy(apiKey = newApiKey))
@@ -1076,7 +1079,7 @@ private fun CardGroupScope.stepTTSItems(
         headlineContent = { Text(stringResource(R.string.setting_tts_page_base_url)) },
         supportingContent = { Text(stringResource(R.string.setting_tts_page_base_url_description)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.baseUrl,
             onValueChange = { newBaseUrl ->
                 onValueChange(setting.copy(baseUrl = newBaseUrl))
@@ -1245,7 +1248,7 @@ private fun CardGroupScope.stepTTSItems(
         headlineContent = { Text("Instruction") },
         supportingContent = { Text("全局语境指令, 仅 stepaudio-2.5-tts 生效 (≤200 字符, 留空不下发)") }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.instruction,
             onValueChange = { newInstruction ->
                 // 服务端上限 200 字符, 客户端做一层保护
@@ -1270,12 +1273,12 @@ private fun CardGroupScope.volcengineTTSItems(
         supportingContent = { Text("请填写豆包语音控制台的 API Key，不是火山方舟控制台的 API Key。") }
     ) {
         var keyVisible by remember(setting.id) { mutableStateOf(false) }
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.apiKey,
             onValueChange = { onValueChange(setting.copy(apiKey = it)) },
             visualTransformation = if (keyVisible) VisualTransformation.None else PasswordVisualTransformation(),
             trailingIcon = {
-                IconButton(onClick = { keyVisible = !keyVisible }) {
+                IconButton(colors = materialIconButtonColors(), onClick = { keyVisible = !keyVisible }) {
                     Icon(
                         imageVector = if (keyVisible) HugeIcons.ViewOff else HugeIcons.View,
                         contentDescription = if (keyVisible) "隐藏 API Key" else "显示 API Key",
@@ -1287,7 +1290,7 @@ private fun CardGroupScope.volcengineTTSItems(
         )
     }
     formItem(headlineContent = { Text(stringResource(R.string.setting_tts_page_base_url)) }) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.baseUrl,
             onValueChange = { onValueChange(setting.copy(baseUrl = it)) },
             placeholder = { Text("https://openspeech.bytedance.com") },
@@ -1299,7 +1302,7 @@ private fun CardGroupScope.volcengineTTSItems(
         headlineContent = { Text("资源 ID") },
         supportingContent = { Text("需与已开通的服务和音色匹配，默认 seed-tts-2.0。") }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.resourceId,
             onValueChange = { onValueChange(setting.copy(resourceId = it)) },
             singleLine = true,
@@ -1310,7 +1313,7 @@ private fun CardGroupScope.volcengineTTSItems(
         headlineContent = { Text("音色 ID") },
         supportingContent = { Text("填写控制台中的音色 ID，默认使用 VV 音色。") }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.speaker,
             onValueChange = { onValueChange(setting.copy(speaker = it)) },
             singleLine = true,
@@ -1337,7 +1340,7 @@ private fun CardGroupScope.deepSeekTTSItems(
         headlineContent = { Text(stringResource(R.string.setting_tts_page_api_key)) },
         supportingContent = { Text("DeepSeek 开放平台的 API Key") }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.apiKey,
             onValueChange = { onValueChange(setting.copy(apiKey = it)) },
             modifier = Modifier.fillMaxWidth(),
@@ -1350,7 +1353,7 @@ private fun CardGroupScope.deepSeekTTSItems(
         headlineContent = { Text(stringResource(R.string.setting_tts_page_base_url)) },
         supportingContent = { Text("请求地址为 {Base URL}/v1/tools/tts") }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.baseUrl,
             onValueChange = { onValueChange(setting.copy(baseUrl = it)) },
             modifier = Modifier.fillMaxWidth(),

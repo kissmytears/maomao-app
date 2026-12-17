@@ -1,5 +1,8 @@
 package me.rerere.rikkahub.ui.pages.assistant.detail
 
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.Delete01
 import androidx.compose.foundation.layout.Arrangement
@@ -107,7 +110,7 @@ fun CustomHeaders(headers: List<CustomHeader>, onUpdate: (List<CustomHeader>) ->
                                 label = { Text(stringResource(R.string.assistant_page_header_name)) },
                                 modifier = Modifier.fillMaxWidth()
                             )
-                            OutlinedTextField(
+                            OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                                 value = headerValue,
                                 onValueChange = {
                                     headerValue = it
@@ -120,7 +123,7 @@ fun CustomHeaders(headers: List<CustomHeader>, onUpdate: (List<CustomHeader>) ->
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
-                        IconButton(onClick = {
+                        IconButton(colors = materialIconButtonColors(), onClick = {
                             val updatedHeaders = headers.toMutableList()
                             updatedHeaders.removeAt(index)
                             onUpdate(updatedHeaders)
@@ -182,7 +185,7 @@ fun CustomBodies(customBodies: List<CustomBody>, onUpdate: (List<CustomBody>) ->
                             modifier = Modifier.weight(1f),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            OutlinedTextField(
+                            OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                                 value = bodyKey,
                                 onValueChange = {
                                     bodyKey = it
@@ -227,7 +230,7 @@ fun CustomBodies(customBodies: List<CustomBody>, onUpdate: (List<CustomBody>) ->
                                 ),
                             )
                         }
-                        IconButton(onClick = {
+                        IconButton(colors = materialIconButtonColors(), onClick = {
                             val updatedBodies = customBodies.toMutableList()
                             updatedBodies.removeAt(index)
                             onUpdate(updatedBodies)

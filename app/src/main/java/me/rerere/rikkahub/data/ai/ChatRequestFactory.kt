@@ -370,6 +370,59 @@ class ChatRequestFactory(
                         }
                     )
                 }
+                // IB 常驻块思路重写：宝宝的简介（她允许时）+ 临近纪念日，自然提起不硬塞
+                if (turn.settings.spaceIntroForHim && turn.settings.spaceIntro.isNotBlank()) {
+                    appendLine()
+                    append("宝宝写给你的简介：")
+                    append(turn.settings.spaceIntro.trim())
+                }
+                // 环境感知（照小猫屋 PWA）：时间/地点天气，他回话前知道；都关就不注入
+                buildEnvPrompt(turn.settings.envSettings).takeIf { it.isNotBlank() }?.let {
+                    appendLine()
+                    append(it)
+                }
+                run {
+                    val today = java.time.LocalDate.now()
+                    val near = turn.settings.anniversaries.map { a ->
+                        var d = java.time.LocalDate.ofEpochDay(a.dateEpochDay)
+                        if (a.repeatYearly) {
+                            d = d.withYear(today.year)
+                            if (d.isBefore(today)) d = d.plusYears(1)
+                        }
+                        a.name to java.time.temporal.ChronoUnit.DAYS.between(today, d)
+                    }.filter { it.second in 0..7 }.sortedBy { it.second }
+                    if (near.isNotEmpty()) {
+                        appendLine()
+                        append("临近的日子：" + near.joinToString("；") {
+                            if (it.second == 0L) "今天是${it.first}" else "${it.first}还有${it.second}天"
+                        } + "。聊到时自然提起，不要硬凑。")
+                    }
+                }
+                // Cleos 互通思路重写：信箱/日记/朋友圈最近内容他能看见，聊天里自然接上。
+                // 日记受 diaryAiRead 开关管；信是写给他的、朋友圈是公开动态，默认可见。
+                // 只带最近几条截断版，不逐条复述、不提注入来源，避免打爆缓存与出戏。
+                run {
+                    val fmt = java.time.format.DateTimeFormatter.ofPattern("M月d日")
+                    fun day(ts: Long) = java.time.Instant.ofEpochMilli(ts)
+                        .atZone(java.time.ZoneId.systemDefault()).toLocalDate().format(fmt)
+                    val parts = buildList {
+                        if (turn.settings.diaryAiRead) turn.settings.diaryEntries.take(3).forEach {
+                            add("日记·${day(it.createdAt)}·${if (it.author == "him") "你写的" else "宝宝写的"}：${it.content.take(160)}")
+                        }
+                        turn.settings.letters.take(3).forEach {
+                            add("信箱·${day(it.createdAt)}·${if (it.author == "him") "你的回信" else "宝宝写给你的信"}：${it.content.take(200)}")
+                        }
+                        turn.settings.momentPosts.take(3).forEach {
+                            if (it.content.isNotBlank())
+                                add("朋友圈·${day(it.createdAt)}·${if (it.author == "him") "你发的" else "宝宝发的"}：${it.content.take(120)}")
+                        }
+                    }
+                    if (parts.isNotEmpty()) {
+                        appendLine()
+                        append("你们信箱、日记和朋友圈里最近的这些你都看得见，聊到相关时自然接上，不要逐条复述，也不要说这是系统给你的：\n")
+                        append(parts.joinToString("\n"))
+                    }
+                }
                 // 参考最近对话：工具在开关打开时才挂上，说明也跟着一起进；关掉时两者都不出现
                 if (assistant.enableRecentChatsReference) {
                     appendLine()

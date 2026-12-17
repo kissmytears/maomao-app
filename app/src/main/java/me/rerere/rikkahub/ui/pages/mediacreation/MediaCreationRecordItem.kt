@@ -1,5 +1,9 @@
 package me.rerere.rikkahub.ui.pages.mediacreation
 
+import me.rerere.rikkahub.ui.theme.materialCardElevation
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialMenuShape
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -119,7 +123,7 @@ internal fun MediaCreationRecordItem(
     var preview by remember { mutableStateOf<MediaPreview?>(null) }
     val haptic = LocalHapticFeedback.current
 
-    Card(
+    Card(elevation = materialCardElevation(), 
         modifier = modifier
             .fillMaxWidth()
             .then(
@@ -497,7 +501,7 @@ private fun OutputMenu(
                 modifier = Modifier.size(16.dp),
             )
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        DropdownMenu(containerColor = materialContainer(), shape = materialMenuShape(), expanded = expanded, onDismissRequest = { expanded = false }) {
             if (output.isVideo) {
                 MenuItem(stringResource(R.string.media_creation_page_continue_video_long), HugeIcons.Video01) {
                     vm.continueVideo(output)

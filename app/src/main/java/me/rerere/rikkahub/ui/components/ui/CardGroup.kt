@@ -1,12 +1,13 @@
 package me.rerere.rikkahub.ui.components.ui
 
+import me.rerere.rikkahub.ui.theme.materialSwitchColors
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -24,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemColors
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
@@ -40,14 +43,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.fastForEachIndexed
 import me.rerere.rikkahub.ui.theme.CustomColors
+import me.rerere.rikkahub.ui.theme.LocalCardStyle
+import me.rerere.rikkahub.ui.theme.cardSurface
+import me.rerere.rikkahub.ui.theme.materialPill
 
-private val CardGroupCorner = 20.dp
+private val CardGroupCorner = 28.dp
 private val CardGroupItemSpacing = 2.dp
 private val CardGroupInnerCorner = 4.dp
 
@@ -159,7 +168,7 @@ fun CardGroupScope.switchItem(
     supportingContent = supportingContent,
     leadingContent = leadingContent,
     trailingContent = {
-        Switch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
+        Switch(colors = materialSwitchColors(), checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
     },
     headlineContent = headlineContent,
 )
@@ -171,7 +180,8 @@ fun cardGroupItemShape(index: Int, count: Int): Shape {
     return RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
 }
 
-// 列表项开头带圆形底色的图标
+// 设置图标照家里小猫屋（maomao-desktop .tile）：30x30、圆角9、底 #e9e9ec、
+// 线描图标 18、色 #5c5c62；深色时底色压暗。不要原版彩色大圆底。
 @Composable
 fun CardGroupIcon(
     icon: ImageVector,
@@ -179,25 +189,19 @@ fun CardGroupIcon(
     containerColor: Color = MaterialTheme.colorScheme.secondaryContainer,
     contentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
 ) {
-    val animatedContainerColor by animateColorAsState(
-        targetValue = containerColor,
-        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-    )
-    val animatedContentColor by animateColorAsState(
-        targetValue = contentColor,
-        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-    )
+    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     Box(
         modifier = modifier
-            .size(40.dp)
-            .background(animatedContainerColor, CircleShape),
+            .size(30.dp)
+            .clip(RoundedCornerShape(9.dp))
+            .background(if (dark) Color(0xFF2E2E33) else Color(0xFFE9E9EC)),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            modifier = Modifier.size(20.dp),
-            tint = animatedContentColor,
+            modifier = Modifier.size(18.dp),
+            tint = if (dark) Color(0xFFC9C9CF) else Color(0xFF5C5C62),
         )
     }
 }
@@ -208,11 +212,9 @@ fun CardGroupValue(
     text: String,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
-        modifier = modifier,
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+    val spec = LocalCardStyle.current
+    Box(
+        modifier = modifier.materialPill(spec, selected = true),
     ) {
         Text(
             text = text,
@@ -234,7 +236,7 @@ private fun CardGroupFormItem(
     Surface(
         modifier = item.modifier.fillMaxWidth(),
         shape = cardGroupItemShape(index, count),
-        color = CustomColors.listItemColors.containerColor,
+        color = Color.Transparent,
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
@@ -252,13 +254,13 @@ private fun CardGroupFormItem(
                         verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
                         item.headlineContent?.let { headline ->
-                            ProvideTextStyle(MaterialTheme.typography.bodyLarge, headline)
+                            ProvideTextStyle(MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold), headline)
                         }
                         item.supportingContent?.let { supporting ->
                             CompositionLocalProvider(
                                 LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant
                             ) {
-                                ProvideTextStyle(MaterialTheme.typography.bodyMedium, supporting)
+                                ProvideTextStyle(MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp), supporting)
                             }
                         }
                     }
@@ -292,7 +294,11 @@ private fun CardGroupListItem(
     )
 
     ListItem(
-        headlineContent = item.headlineContent ?: {},
+        headlineContent = {
+            ProvideTextStyle(
+                MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            ) { item.headlineContent?.invoke() }
+        },
         modifier = item.modifier
             .fillMaxWidth()
             .clip(
@@ -313,10 +319,20 @@ private fun CardGroupListItem(
                 } else Modifier
             ),
         overlineContent = item.overlineContent,
-        supportingContent = item.supportingContent,
+        supportingContent = item.supportingContent?.let { supporting ->
+            {
+                CompositionLocalProvider(
+                    LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant
+                ) {
+                    ProvideTextStyle(MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp)) { supporting() }
+                }
+            }
+        },
         leadingContent = item.leadingContent,
         trailingContent = item.trailingContent,
-        colors = item.colors ?: CustomColors.listItemColors,
+        colors = item.colors ?: ListItemDefaults.colors(
+            containerColor = Color.Transparent,
+        ),
     )
 }
 
@@ -331,15 +347,24 @@ fun CardGroup(
 
     Column(modifier = modifier) {
         if (title != null) {
-            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.primary) {
-                ProvideTextStyle(MaterialTheme.typography.titleSmallEmphasized) {
-                    Box(modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 8.dp)) {
+            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+                ProvideTextStyle(
+                    MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                ) {
+                    Box(modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 10.dp)) {
                         title()
                     }
                 }
             }
         }
         val count = scope.items.size
+        val spec = LocalCardStyle.current
+        Column(
+            modifier = Modifier.cardSurface(
+                spec,
+                shape = RoundedCornerShape(28.dp),
+            )
+        ) {
         scope.items.fastForEachIndexed { index, item ->
             val formContent = item.formContent
             if (formContent != null) {
@@ -348,8 +373,13 @@ fun CardGroup(
                 CardGroupListItem(item = item, count = count, index = index)
             }
             if (index != count - 1) {
-                Spacer(modifier = Modifier.height(CardGroupItemSpacing))
+                // 行间细线左缩进 62（图标30+间距），照家里设置页
+                Box(
+                    Modifier.fillMaxWidth().height(1.dp).offset(x = 62.dp)
+                        .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
+                )
             }
+        }
         }
     }
 }
