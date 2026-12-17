@@ -279,8 +279,9 @@ private fun PinnedHeader(
             tint = MaterialTheme.colorScheme.primary
         )
         Spacer(Modifier.size(8.dp))
+        // 小猫屋：置顶的对话就是主线
         Text(
-            text = stringResource(R.string.pinned_chats),
+            text = "主线",
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary
@@ -332,12 +333,12 @@ private fun ConversationItem(
                 .padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // 小猫屋：主线 / 支线 标记
+            // 小猫屋：只有置顶的对话是主线；支线照旧标「支线」；其他对话不加标记
             val threadContext = androidx.compose.ui.platform.LocalContext.current
             val isSide = remember(conversation.id) {
                 me.rerere.rikkahub.data.thread.ThreadLinks.isSide(threadContext, conversation.id)
             }
-            Text(
+            if (isSide || conversation.isPinned) Text(
                 text = if (isSide) "支线" else "主线",
                 style = MaterialTheme.typography.labelSmall,
                 color = if (isSide) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
@@ -393,7 +394,7 @@ private fun ConversationItem(
                 DropdownMenuItem(
                     text = {
                         Text(
-                            if (conversation.isPinned) stringResource(R.string.unpin_chat) else stringResource(R.string.pin_chat)
+                            if (conversation.isPinned) "取消主线" else "设为主线"
                         )
                     },
                     onClick = {

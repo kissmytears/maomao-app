@@ -57,7 +57,10 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import me.rerere.hugeicons.HugeIcons
+import me.rerere.hugeicons.stroke.Cancel01
 import me.rerere.hugeicons.stroke.ChartColumn
+import me.rerere.hugeicons.stroke.PaintBoard
+import me.rerere.hugeicons.stroke.Wrench01
 import me.rerere.hugeicons.stroke.Delete01
 import me.rerere.hugeicons.stroke.Folder01
 import me.rerere.hugeicons.stroke.FolderAdd
@@ -124,6 +127,7 @@ fun ChatDrawerContent(
     val folders by drawerVm.folders.collectAsStateWithLifecycle()
     val selectedFolderId by drawerVm.selectedFolderId.collectAsStateWithLifecycle()
     val memoryDreaming by drawerVm.memoryDreaming.collectAsStateWithLifecycle()
+    val searchQuery by drawerVm.searchQuery.collectAsStateWithLifecycle()
     val conversationListState = rememberLazyListState(
         initialFirstVisibleItemIndex = drawerVm.scrollIndex,
         initialFirstVisibleItemScrollOffset = drawerVm.scrollOffset,
@@ -240,40 +244,14 @@ fun ChatDrawerContent(
 
             CurrentWindowCard(current = current, settings = settings)
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                // 小猫屋：不要对话分类，主线/支线代替
-                Spacer(Modifier.weight(1f))
-                if (false) FolderBar(
-                    folders = folders,
-                    selectedFolderId = selectedFolderId,
-                    onSelect = { drawerVm.selectFolder(it) },
-                    onCreate = { showCreateFolderDialog = true },
-                    onRename = { folderToRename = it },
-                    onDelete = { folderToDelete = it },
-                    modifier = Modifier.weight(1f),
-                )
-
-                ConversationSortButton(
-                    sortOrder = settings.displaySetting.conversationSortOrder,
-                    onSortOrderChange = { sortOrder ->
-                        vm.updateSettings {
-                            it.copy(
-                                displaySetting = it.displaySetting.copy(
-                                    conversationSortOrder = sortOrder
-                                )
-                            )
-                        }
-                        // 换排序后回到顶部，否则会停留在原来滚动到的位置
-                        scope.launch { conversationListState.scrollToItem(0) }
-                    },
-                )
-            }
+            // 小猫屋：主线（置顶）上方的搜索框，按标题找对话
+            DrawerSearchField(
+                query = searchQuery,
+                onQueryChange = {
+                    drawerVm.updateSearchQuery(it)
+                    scope.launch { conversationListState.scrollToItem(0) }
+                },
+            )
         }
     }
 
@@ -331,58 +309,38 @@ fun ChatDrawerContent(
                 )
             }
 
+            // 小猫屋：侧栏底部一排入口：返回桌面、设置、装扮（对话外观）、工具箱（当前助手的本地工具）
             Row(
-                horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.End),
-                verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp)
+                    .padding(horizontal = 4.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                // 小猫屋：左下角的小房子，点了回桌面（40dp 圆钮，20dp 图标，和右边两个同款）
-                DrawerAction(
-                    icon = {
-                        Icon(DesktopIcons.House, contentDescription = "回桌面")
-                    },
-                    label = {
-                        Text("回桌面")
-                    },
-                    onClick = {
-                        navController.navigateToDesktop()
-                    },
+                DrawerBottomEntry(
+                    icon = DesktopIcons.House,
+                    label = "返回桌面",
+                    onClick = { navController.navigateToDesktop() },
                 )
-
-                Spacer(Modifier.weight(1f))
-
-                DrawerAction(
-                    icon = {
-                        Icon(
-                            imageVector = HugeIcons.LookTop,
-                            contentDescription = stringResource(R.string.assistant_page_title)
-                        )
-                    },
-                    label = {
-                        Text(stringResource(R.string.assistant_page_title))
-                    },
-                    onClick = {
-                        // 小猫屋：直接打开当前助手，不再进助手列表（切换在顶部名字上）
-                        navController.navigate(Screen.AssistantDetail(id = settings.assistantId.toString()))
-                    },
+                DrawerBottomEntry(
+                    icon = HugeIcons.Settings03,
+                    label = "设置",
+                    onClick = { navController.navigate(Screen.Setting) },
                 )
-
-                // 小猫屋：对话设置（聊天室美化 + 备注）
-                DrawerAction(
-                    icon = {
-                        Icon(HugeIcons.Settings03, contentDescription = "对话设置")
-                    },
-                    label = {
-                        Text("对话设置")
-                    },
+                DrawerBottomEntry(
+                    icon = HugeIcons.PaintBoard,
+                    label = "装扮",
                     onClick = {
                         navController.navigate(Screen.ChatRoomSettings(assistantId = current.assistantId.toString()))
                     },
                 )
-
-
+                DrawerBottomEntry(
+                    icon = HugeIcons.Wrench01,
+                    label = "工具箱",
+                    onClick = {
+                        navController.navigate(Screen.AssistantLocalTool(id = current.assistantId.toString()))
+                    },
+                )
             }
         }
     }
@@ -1099,5 +1057,99 @@ private fun CurrentWindowCard(
                 )
             }
         }
+    }
+}
+
+/** 小猫屋：侧栏里的搜索框（圆角胶囊），输入后会话列表只显示标题里有这些字的对话 */
+@Composable
+private fun DrawerSearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 4.dp),
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(
+                imageVector = HugeIcons.Search01,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Box(modifier = Modifier.weight(1f)) {
+                if (query.isEmpty()) {
+                    Text(
+                        text = "搜索对话",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                androidx.compose.foundation.text.BasicTextField(
+                    value = query,
+                    onValueChange = onQueryChange,
+                    singleLine = true,
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(
+                        color = MaterialTheme.colorScheme.onSurface,
+                    ),
+                    cursorBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            if (query.isNotEmpty()) {
+                Icon(
+                    imageVector = HugeIcons.Cancel01,
+                    contentDescription = "清空",
+                    modifier = Modifier
+                        .size(16.dp)
+                        .clip(CircleShape)
+                        .clickable { onQueryChange("") },
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+/** 小猫屋：侧栏底部的入口，上面图标下面字 */
+@Composable
+private fun DrawerBottomEntry(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .clip(MaterialTheme.shapes.medium)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Surface(
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier
+                    .padding(10.dp)
+                    .size(20.dp),
+            )
+        }
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }

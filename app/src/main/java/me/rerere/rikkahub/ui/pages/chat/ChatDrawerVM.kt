@@ -34,7 +34,7 @@ import kotlin.uuid.Uuid
 class ChatDrawerVM(
     private val context: Application,
     private val settingsStore: SettingsStore,
-    conversationRepo: ConversationRepository,
+    private val conversationRepo: ConversationRepository,
     private val folderRepo: FolderRepository,
     private val chatService: ChatService,
     private val memoryConsolidationScheduler: MemoryConsolidationScheduler,
@@ -67,12 +67,27 @@ class ChatDrawerVM(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
+    // 小猫屋：侧栏搜索框里的字；不为空时列表只显示标题匹配的对话
+    private val _searchQuery = MutableStateFlow("")
+    val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
+
+    fun updateSearchQuery(query: String) {
+        _searchQuery.value = query
+    }
+
     val conversations: Flow<PagingData<ConversationListItem>> =
-        combine(assistantIdFlow, _selectedFolderId, sortOrderFlow) { assistantId, folderId, sortOrder ->
-            Triple(assistantId, folderId, sortOrder)
+        combine(
+            assistantIdFlow,
+            _selectedFolderId,
+            sortOrderFlow,
+            _searchQuery.map { it.trim() }.distinctUntilChanged(),
+        ) { assistantId, folderId, sortOrder, query ->
+            DrawerListKey(assistantId, folderId, sortOrder, query)
         }
-            .flatMapLatest { (assistantId, folderId, sortOrder) ->
-                val paging = if (folderId == null) {
+            .flatMapLatest { (assistantId, folderId, sortOrder, query) ->
+                val paging = if (query.isNotEmpty()) {
+                    conversationRepo.searchConversationsOfAssistantPaging(assistantId, query)
+                } else if (folderId == null) {
                     conversationRepo.getUnfiledConversationsOfAssistantPaging(assistantId, sortOrder)
                 } else {
                     conversationRepo.getConversationsOfFolderPaging(folderId, sortOrder)
@@ -146,3 +161,10 @@ class ChatDrawerVM(
         }
     }
 }
+
+private data class DrawerListKey(
+    val assistantId: Uuid,
+    val folderId: Uuid?,
+    val sortOrder: ConversationSortOrder,
+    val query: String,
+)
