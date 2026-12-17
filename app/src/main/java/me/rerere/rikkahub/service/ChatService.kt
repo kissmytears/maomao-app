@@ -1060,8 +1060,8 @@ class ChatService(
             ?: conversationRepo.getConversationById(mainId)
             ?: return null
         val settings = settingsStore.awaitLoaded()
-        val assistantName = settings.getAssistantById(main.assistantId)?.name?.ifBlank { null } ?: "哥哥"
-        val userName = settings.displaySetting.userNickname.ifBlank { "小宝" }
+        val assistantName = settings.getAssistantById(main.assistantId)?.name?.ifBlank { null } ?: "他"
+        val userName = settings.displaySetting.userNickname.ifBlank { "用户" }
         val lines = main.currentMessages
             .filter { it.role == MessageRole.USER || it.role == MessageRole.ASSISTANT }
             .mapNotNull { m ->
@@ -1430,6 +1430,20 @@ class ChatService(
     // ---- 主动消息 ----
 
     /**
+     * 小猫屋：投递窗口。设了「驻守对话」且它还在、属于这个记忆库的助手，就发到那里；
+     * 否则跟随最近在聊的对话。
+     */
+    private suspend fun findDeliveryTarget(
+        assistantIds: List<Uuid>,
+    ): me.rerere.rikkahub.data.repository.ActiveConversation? {
+        me.rerere.rikkahub.data.thread.StationedConversation.get(context)?.let { stationedId ->
+            val stationed = conversationRepo.getActiveConversationById(stationedId)
+            if (stationed != null && stationed.assistantId in assistantIds) return stationed
+        }
+        return conversationRepo.findActiveConversation(assistantIds)
+    }
+
+    /**
      * 到点问一次模型要不要主动开口。
      *
      * 只有一种结果会落库：模型给了正文，而且对话在这期间没变过。PASS、只有思考、想调工具、
@@ -1450,7 +1464,7 @@ class ChatService(
         // 整理会重写记忆文件，这时候发请求读到的是半旧半新的上下文
         if (memoryConsolidationScheduler.isRunning(memoryId)) return false
 
-        val target = conversationRepo.findActiveConversation(library.map { it.id }) ?: return false
+        val target = findDeliveryTarget(library.map { it.id }) ?: return false
         val lastUserAt = target.lastUserMessageAt
         if (lastUserAt == null) {
             Log.i(TAG, "proactive skipped: no user message in library $memoryId")
@@ -1622,7 +1636,7 @@ class ChatService(
         }
 
         val siblings = settings.assistants.filter { it.enableMemory && it.memoryId == message.memoryId }
-        val target = conversationRepo.findActiveConversation(siblings.map { it.id })
+        val target = findDeliveryTarget(siblings.map { it.id })
         if (target == null) {
             discardScheduledMessage(message)
             return false

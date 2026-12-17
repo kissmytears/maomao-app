@@ -4,6 +4,11 @@ import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.draw.clip
+import me.rerere.rikkahub.ui.theme.LocalDarkMode
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Row
@@ -85,6 +90,7 @@ import me.rerere.hugeicons.stroke.LeftToRightListBullet
 import me.rerere.hugeicons.stroke.Menu03
 import me.rerere.hugeicons.stroke.MessageAdd01
 import me.rerere.hugeicons.stroke.MoreVertical
+import me.rerere.hugeicons.stroke.Notification01
 import me.rerere.hugeicons.stroke.Package01
 import me.rerere.hugeicons.stroke.Share04
 import me.rerere.rikkahub.R
@@ -341,6 +347,10 @@ private fun ChatPageContent(
     val toaster = LocalToaster.current
     val workspaceRepository: WorkspaceRepository = koinInject()
     val sessionActivity by vm.sessionActivity.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val stationedId by remember(context) {
+        me.rerere.rikkahub.data.thread.StationedConversation.flow(context)
+    }.collectAsStateWithLifecycle()
 
     var previewMode by rememberSaveable { mutableStateOf(false) }
     val selectionState = rememberChatSelectionState()
@@ -428,6 +438,16 @@ private fun ChatPageContent(
                     onBranch = {
                         val sideId = vm.createSideThread()
                         navigateToChatPage(navController, chatId = sideId, assistantId = conversation.assistantId)
+                    },
+                    isStationed = stationedId == conversation.id,
+                    onToggleStation = {
+                        if (stationedId == conversation.id) {
+                            me.rerere.rikkahub.data.thread.StationedConversation.set(context, null)
+                            toaster.show("已取消驻守，改回跟随最近的对话")
+                        } else {
+                            me.rerere.rikkahub.data.thread.StationedConversation.set(context, conversation.id)
+                            toaster.show("已设为驻守对话：主动消息和提醒都会发到这里")
+                        }
                     },
                     onWriteBack = {
                         toaster.show("他在整理支线…")
@@ -711,6 +731,8 @@ private fun TopBar(
     isSideThread: Boolean = false,
     onBranch: () -> Unit = {},
     onWriteBack: () -> Unit = {},
+    isStationed: Boolean = false,
+    onToggleStation: () -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
     val floatingColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f)
@@ -765,19 +787,189 @@ private fun TopBar(
                 )
                 ChatPageMenu(
                     enabled = conversation.messageNodes.isNotEmpty(),
-                    onShowOverview = onShowOverview,
-                    onExport = onExport,
-                    onDelete = onDelete,
-                    onOpenArchive = onOpenArchive,
+                    onNewChat = onNewChat,
                     isSideThread = isSideThread,
                     onBranch = onBranch,
                     onWriteBack = onWriteBack,
+                    isStationed = isStationed,
+                    onToggleStation = onToggleStation,
                 )
             }
         }
     }
 
+    val openDrawerOrBack: () -> Unit = {
+        if (onBack != null) {
+            onBack()
+        } else if (!bigScreen) {
+            if (onOpenDrawer != null) onOpenDrawer() else scope.launch { drawerState.open() }
+        }
+    }
+
     when (settings.displaySetting.chatTopBarStyle) {
+        // 小猫屋：奶白顶栏，整条奶白色底、贴着状态栏，左边菜单/返回，中间头像名字，右边新对话和 ⋯
+        ChatTopBarStyle.CREAM -> {
+            val creamColor = if (LocalDarkMode.current) {
+                MaterialTheme.colorScheme.surfaceContainer
+            } else {
+                Color(0xFFFBF7F0)
+            }
+            Surface(
+                color = creamColor,
+                shadowElevation = 1.dp,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .statusBarsPadding()
+                        .height(56.dp)
+                        .padding(horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (onBack != null) {
+                        CompactTopBarIconButton(
+                            icon = HugeIcons.ArrowLeft01,
+                            contentDescription = stringResource(R.string.back),
+                            onClick = onBack,
+                        )
+                        Spacer(Modifier.width(6.dp))
+                    } else if (!bigScreen) {
+                        CompactTopBarIconButton(
+                            icon = HugeIcons.Menu03,
+                            contentDescription = stringResource(R.string.chat_page_open_conversation_list),
+                            onClick = openDrawerOrBack,
+                        )
+                        Spacer(Modifier.width(6.dp))
+                    }
+                    DecorativeAssistantAvatar(assistant = assistant, name = name, size = 34.dp)
+                    Spacer(Modifier.width(10.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = name,
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        if (subtitle.isNotBlank()) {
+                            Text(
+                                text = subtitle,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                    CompactTopBarIconButton(
+                        icon = HugeIcons.MessageAdd01,
+                        contentDescription = stringResource(R.string.chat_page_new_conversation),
+                        onClick = onNewChat,
+                    )
+                    ChatPageMenu(
+                        enabled = conversation.messageNodes.isNotEmpty(),
+                        onNewChat = onNewChat,
+                        isSideThread = isSideThread,
+                        onBranch = onBranch,
+                        onWriteBack = onWriteBack,
+                        isStationed = isStationed,
+                        onToggleStation = onToggleStation,
+                    )
+                }
+            }
+        }
+
+        // 小猫屋：Virgo 式顶栏，透明底；左边一颗胶囊（头像 + ⋯），旁边一颗胶囊写对话标题。点头像开侧栏
+        ChatTopBarStyle.VIRGO -> {
+            val pillBorder = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = floatingColor,
+                    shadowElevation = 2.dp,
+                    border = pillBorder,
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .height(44.dp)
+                            .padding(start = 4.dp, end = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (onBack != null) {
+                            CompactTopBarIconButton(
+                                icon = HugeIcons.ArrowLeft01,
+                                contentDescription = stringResource(R.string.back),
+                                onClick = onBack,
+                            )
+                        }
+                        UIAvatar(
+                            name = name,
+                            value = assistant.avatar,
+                            modifier = Modifier.size(36.dp),
+                            onClick = openDrawerOrBack,
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Box(
+                            modifier = Modifier
+                                .width(1.dp)
+                                .height(18.dp)
+                                .background(MaterialTheme.colorScheme.outlineVariant)
+                        )
+                        ChatPageMenu(
+                            enabled = conversation.messageNodes.isNotEmpty(),
+                            onNewChat = onNewChat,
+                            isSideThread = isSideThread,
+                            onBranch = onBranch,
+                            onWriteBack = onWriteBack,
+                            isStationed = isStationed,
+                            onToggleStation = onToggleStation,
+                            trigger = { onClick ->
+                                Box(
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(CircleShape)
+                                        .clickable(onClick = onClick),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                                        repeat(3) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(4.dp)
+                                                    .background(MaterialTheme.colorScheme.onSurface, CircleShape)
+                                            )
+                                        }
+                                    }
+                                }
+                            },
+                        )
+                    }
+                }
+                Surface(
+                    shape = CircleShape,
+                    color = floatingColor,
+                    shadowElevation = 2.dp,
+                    border = pillBorder,
+                    modifier = Modifier.weight(1f, fill = false),
+                ) {
+                    Text(
+                        text = conversation.title.ifBlank { "新聊天" },
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 11.dp),
+                    )
+                }
+            }
+        }
+
         ChatTopBarStyle.START -> {
             Row(
                 modifier = Modifier
@@ -925,18 +1117,19 @@ private fun DecorativeAssistantAvatar(
     }
 }
 
-// 顶栏右侧的会话菜单；空对话没有内容可概览、导出或删除，菜单项全部置灰
-// 小猫屋：换成自定义的悬浮卡片菜单（见 FloatingCardMenu），分组：查看/导出/存档 · 支线 · 删除（红色放最后）
+// 小猫屋：顶栏 ⋯ 菜单精简成三项：新对话、新支线、设为驻守对话（搜索/工具箱/设置都挪到侧栏了）。
+// 在支线里多一项「写回主线」。空对话还没存下来，新支线和驻守置灰
 @Composable
 private fun ChatPageMenu(
     enabled: Boolean,
-    onShowOverview: () -> Unit,
-    onExport: () -> Unit,
-    onDelete: () -> Unit,
-    onOpenArchive: () -> Unit,
+    onNewChat: () -> Unit,
     isSideThread: Boolean = false,
     onBranch: () -> Unit = {},
     onWriteBack: () -> Unit = {},
+    isStationed: Boolean = false,
+    onToggleStation: () -> Unit = {},
+    /** 小猫屋：自定义触发按钮（Virgo 顶栏用横着的三个点）；null 时是原来的竖三点 */
+    trigger: (@Composable (onClick: () -> Unit) -> Unit)? = null,
 ) {
     var expanded by remember { mutableStateOf(false) }
 
@@ -944,14 +1137,13 @@ private fun ChatPageMenu(
     fun MenuItem(
         text: String,
         icon: ImageVector,
-        destructive: Boolean = false,
+        itemEnabled: Boolean = enabled,
         onClick: () -> Unit,
     ) {
         FloatingCardMenuItem(
             text = text,
             icon = icon,
-            enabled = enabled,
-            destructive = destructive,
+            enabled = itemEnabled,
             onClick = {
                 expanded = false
                 onClick()
@@ -960,35 +1152,27 @@ private fun ChatPageMenu(
     }
 
     Box {
-        CompactTopBarIconButton(
-            icon = HugeIcons.MoreVertical,
-            contentDescription = stringResource(R.string.more_options),
-            onClick = { expanded = true },
-        )
+        if (trigger != null) {
+            trigger { expanded = true }
+        } else {
+            CompactTopBarIconButton(
+                icon = HugeIcons.MoreVertical,
+                contentDescription = stringResource(R.string.more_options),
+                onClick = { expanded = true },
+            )
+        }
         FloatingCardMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
         ) {
             MenuItem(
-                text = stringResource(R.string.chat_page_conversation_map),
-                icon = HugeIcons.LeftToRightListBullet,
-                onClick = onShowOverview,
+                text = "新对话",
+                icon = HugeIcons.MessageAdd01,
+                itemEnabled = true,
+                onClick = onNewChat,
             )
             MenuItem(
-                text = stringResource(R.string.export_title),
-                icon = HugeIcons.Share04,
-                onClick = onExport,
-            )
-            // 每次压缩的摘要和原文都在这里，压缩不会删掉聊天
-            MenuItem(
-                text = "压缩存档",
-                icon = HugeIcons.Package01,
-                onClick = onOpenArchive,
-            )
-            FloatingCardMenuDivider()
-            // 小猫屋：主线 / 支线
-            MenuItem(
-                text = "开一条支线",
+                text = "新支线",
                 icon = HugeIcons.GitFork,
                 onClick = onBranch,
             )
@@ -999,12 +1183,10 @@ private fun ChatPageMenu(
                     onClick = onWriteBack,
                 )
             }
-            FloatingCardMenuDivider()
             MenuItem(
-                text = stringResource(R.string.delete),
-                icon = HugeIcons.Delete01,
-                destructive = true,
-                onClick = onDelete,
+                text = if (isStationed) "取消驻守" else "设为驻守对话",
+                icon = HugeIcons.Notification01,
+                onClick = onToggleStation,
             )
         }
     }

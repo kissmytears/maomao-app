@@ -173,6 +173,16 @@ class ConversationRepository(
         return pickMostRecentlyActive(candidates)
     }
 
+    /** 小猫屋：按 id 取投递窗口（驻守对话用）；对话不存在时返回 null */
+    suspend fun getActiveConversationById(id: Uuid): ActiveConversation? {
+        val entity = conversationDAO.getConversationById(id.toString()) ?: return null
+        return ActiveConversation(
+            id = Uuid.parse(entity.id),
+            assistantId = Uuid.parse(entity.assistantId),
+            lastUserMessageAt = entity.lastUserMessageAt.takeIf { it > 0 },
+        )
+    }
+
     /**
      * 给迁移上来的老会话补"最后用户发言时间"。
      *

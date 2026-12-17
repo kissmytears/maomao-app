@@ -170,6 +170,10 @@ enum class InputBarStyle {
 
     @SerialName("compact")
     COMPACT,
+
+    // Virgo 式：一颗圆胶囊，左边 +，中间「说点什么」，右边圆形麦克风（有字时换成发送）
+    @SerialName("virgo")
+    VIRGO,
 }
 
 // 小猫屋：气泡形状
@@ -218,6 +222,26 @@ enum class ChatAvatarPosition {
     HIDDEN,
 }
 
+// 小猫屋：头像在气泡旁边时摆在哪一句旁边。连着同一个人发的几条算一组
+@Serializable
+enum class ChatAvatarAnchor {
+    // 每条消息都有头像，和这条消息顶部对齐
+    @SerialName("top")
+    TOP,
+
+    // 一组里只有第一条有头像（句首）
+    @SerialName("first")
+    FIRST,
+
+    // 一组里只有最后一条有头像，和底部对齐（句尾）
+    @SerialName("last")
+    LAST,
+
+    // 每一个气泡旁边都有头像（拆分的小气泡也各有一个）
+    @SerialName("every")
+    EVERY,
+}
+
 // 小猫屋：消息时间显示位置。HIDDEN 不单独存，由 showDateTimeInMessage = false 表示，
 // 这样老用户的开关原样生效
 @Serializable
@@ -245,6 +269,14 @@ enum class ChatTopBarStyle {
     // 头像在正中间，名字在头像下面（像 iMessage）
     @SerialName("center")
     CENTER,
+
+    // 奶白：整条奶白色底的顶栏
+    @SerialName("cream")
+    CREAM,
+
+    // Virgo 式：透明底，左边胶囊（头像 + ⋯），旁边胶囊写对话标题
+    @SerialName("virgo")
+    VIRGO,
 }
 
 @Serializable
@@ -273,6 +305,7 @@ data class DisplaySetting(
     val chatAvatarSize: Int = 28,
     val chatAvatarShape: ChatAvatarShape = ChatAvatarShape.CIRCLE,
     val chatAvatarPosition: ChatAvatarPosition = ChatAvatarPosition.HEADER,
+    val chatAvatarAnchor: ChatAvatarAnchor = ChatAvatarAnchor.TOP,
     /** 小猫屋：时间显示在哪；只在 showDateTimeInMessage 打开时生效，默认气泡下方（原来的位置） */
     val messageTimePosition: MessageTimePosition = MessageTimePosition.BELOW,
     val chatTopBarStyle: ChatTopBarStyle = ChatTopBarStyle.START,
