@@ -30,6 +30,15 @@ import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchColors
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import me.rerere.rikkahub.ui.theme.LocalWhiteTheme
+import me.rerere.rikkahub.ui.theme.WhiteTokens
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -50,6 +59,49 @@ import me.rerere.rikkahub.ui.theme.CustomColors
 private val CardGroupCorner = 20.dp
 private val CardGroupItemSpacing = 2.dp
 private val CardGroupInnerCorner = 4.dp
+
+// 小猫屋「白色」：一组是一整张白卡（圆角 20、柔阴影），组内各项不留缝、不分段
+private val WhiteGroupCorner = 20.dp
+
+@Composable
+private fun groupOuterCorner() = if (LocalWhiteTheme.current) WhiteGroupCorner else CardGroupCorner
+
+@Composable
+private fun groupInnerCorner() = if (LocalWhiteTheme.current) 0.dp else CardGroupInnerCorner
+
+@Composable
+private fun groupItemSpacing() = if (LocalWhiteTheme.current) 0.dp else CardGroupItemSpacing
+
+@Composable
+private fun groupItemShape(index: Int, count: Int): Shape {
+    val outer = groupOuterCorner()
+    val inner = groupInnerCorner()
+    val top = if (index == 0) outer else inner
+    val bottom = if (index == count - 1) outer else inner
+    return RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
+}
+
+// 白色主题下的紧凑字号：标题 15、灰色说明 12.5、右侧取值 13.5
+private val WhiteHeadlineStyle = TextStyle(fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium)
+private val WhiteSupportingStyle = TextStyle(fontSize = 12.5.sp, lineHeight = 17.sp)
+private val WhiteTrailingStyle = TextStyle(fontSize = 13.5.sp, lineHeight = 18.sp)
+
+/** 白色主题下给一段内容套上字号（颜色仍由外层决定） */
+@Composable
+private fun whiteStyled(style: TextStyle, content: (@Composable () -> Unit)?): (@Composable () -> Unit)? {
+    if (content == null || !LocalWhiteTheme.current) return content
+    return { ProvideTextStyle(LocalTextStyle.current.merge(style), content) }
+}
+
+/** 白色主题的卡片阴影：柔和、扩散 */
+internal fun Modifier.whiteCardShadow(radius: androidx.compose.ui.unit.Dp, elevation: androidx.compose.ui.unit.Dp = 10.dp) =
+    this.shadow(
+        elevation = elevation,
+        shape = RoundedCornerShape(radius),
+        clip = false,
+        ambientColor = WhiteTokens.ShadowAmbient,
+        spotColor = WhiteTokens.ShadowSpot,
+    )
 
 private data class CardGroupItem(
     val onClick: (() -> Unit)?,
@@ -159,7 +211,12 @@ fun CardGroupScope.switchItem(
     supportingContent = supportingContent,
     leadingContent = leadingContent,
     trailingContent = {
-        Switch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            enabled = enabled,
+            colors = if (LocalWhiteTheme.current) whiteSwitchColors() else SwitchDefaults.colors(),
+        )
     },
     headlineContent = headlineContent,
 )
@@ -187,6 +244,24 @@ fun CardGroupIcon(
         targetValue = contentColor,
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
     )
+    if (LocalWhiteTheme.current) {
+        // 小猫屋「白色」：白色圆角小方块，自带一点柔阴影，图标是线稿
+        Box(
+            modifier = modifier
+                .size(32.dp)
+                .whiteCardShadow(10.dp, elevation = 4.dp)
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(10.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+                tint = animatedContentColor,
+            )
+        }
+        return
+    }
     Box(
         modifier = modifier
             .size(40.dp)
@@ -208,17 +283,19 @@ fun CardGroupValue(
     text: String,
     modifier: Modifier = Modifier,
 ) {
+    val white = LocalWhiteTheme.current
     Surface(
         modifier = modifier,
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        color = if (white) WhiteTokens.Pill else MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = if (white) WhiteTokens.Ink else MaterialTheme.colorScheme.onSecondaryContainer,
     ) {
         Text(
             text = text,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
             // 等宽数字，拖动滑块时标签宽度不跳
-            style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+            style = (if (white) MaterialTheme.typography.labelLarge.merge(WhiteTrailingStyle) else MaterialTheme.typography.labelLarge)
+                .copy(fontFeatureSettings = "tnum"),
             maxLines = 1,
         )
     }
@@ -233,7 +310,7 @@ private fun CardGroupFormItem(
 ) {
     Surface(
         modifier = item.modifier.fillMaxWidth(),
-        shape = cardGroupItemShape(index, count),
+        shape = groupItemShape(index, count),
         color = CustomColors.listItemColors.containerColor,
     ) {
         Column(
@@ -251,14 +328,21 @@ private fun CardGroupFormItem(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
+                        val white = LocalWhiteTheme.current
                         item.headlineContent?.let { headline ->
-                            ProvideTextStyle(MaterialTheme.typography.bodyLarge, headline)
+                            ProvideTextStyle(
+                                if (white) MaterialTheme.typography.bodyLarge.merge(WhiteHeadlineStyle) else MaterialTheme.typography.bodyLarge,
+                                headline,
+                            )
                         }
                         item.supportingContent?.let { supporting ->
                             CompositionLocalProvider(
                                 LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant
                             ) {
-                                ProvideTextStyle(MaterialTheme.typography.bodyMedium, supporting)
+                                ProvideTextStyle(
+                                    if (white) MaterialTheme.typography.bodyMedium.merge(WhiteSupportingStyle) else MaterialTheme.typography.bodyMedium,
+                                    supporting,
+                                )
                             }
                         }
                     }
@@ -282,17 +366,19 @@ private fun CardGroupListItem(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
 
+    val outerCorner = groupOuterCorner()
+    val innerCorner = groupInnerCorner()
     val topCorner by animateDpAsState(
-        targetValue = if (isPressed || count == 1 || isFirst) CardGroupCorner else CardGroupInnerCorner,
+        targetValue = if (isPressed || count == 1 || isFirst) outerCorner else innerCorner,
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
     )
     val bottomCorner by animateDpAsState(
-        targetValue = if (isPressed || count == 1 || isLast) CardGroupCorner else CardGroupInnerCorner,
+        targetValue = if (isPressed || count == 1 || isLast) outerCorner else innerCorner,
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
     )
 
     ListItem(
-        headlineContent = item.headlineContent ?: {},
+        headlineContent = whiteStyled(WhiteHeadlineStyle, item.headlineContent) ?: {},
         modifier = item.modifier
             .fillMaxWidth()
             .clip(
@@ -313,9 +399,9 @@ private fun CardGroupListItem(
                 } else Modifier
             ),
         overlineContent = item.overlineContent,
-        supportingContent = item.supportingContent,
+        supportingContent = whiteStyled(WhiteSupportingStyle, item.supportingContent),
         leadingContent = item.leadingContent,
-        trailingContent = item.trailingContent,
+        trailingContent = whiteStyled(WhiteTrailingStyle, item.trailingContent),
         colors = item.colors ?: CustomColors.listItemColors,
     )
 }
@@ -329,10 +415,18 @@ fun CardGroup(
     val scope = CardGroupScopeImpl()
     scope.content()
 
+    val white = LocalWhiteTheme.current
+    val itemSpacing = groupItemSpacing()
     Column(modifier = modifier) {
         if (title != null) {
             CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.primary) {
-                ProvideTextStyle(MaterialTheme.typography.titleSmallEmphasized) {
+                ProvideTextStyle(
+                    if (white) {
+                        TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold)
+                    } else {
+                        MaterialTheme.typography.titleSmallEmphasized
+                    }
+                ) {
                     Box(modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 8.dp)) {
                         title()
                     }
@@ -340,15 +434,19 @@ fun CardGroup(
             }
         }
         val count = scope.items.size
-        scope.items.fastForEachIndexed { index, item ->
-            val formContent = item.formContent
-            if (formContent != null) {
-                CardGroupFormItem(item = item, formContent = formContent, count = count, index = index)
-            } else {
-                CardGroupListItem(item = item, count = count, index = index)
-            }
-            if (index != count - 1) {
-                Spacer(modifier = Modifier.height(CardGroupItemSpacing))
+        Column(
+            modifier = if (white && count > 0) Modifier.whiteCardShadow(WhiteGroupCorner) else Modifier,
+        ) {
+            scope.items.fastForEachIndexed { index, item ->
+                val formContent = item.formContent
+                if (formContent != null) {
+                    CardGroupFormItem(item = item, formContent = formContent, count = count, index = index)
+                } else {
+                    CardGroupListItem(item = item, count = count, index = index)
+                }
+                if (index != count - 1 && itemSpacing > 0.dp) {
+                    Spacer(modifier = Modifier.height(itemSpacing))
+                }
             }
         }
     }
@@ -393,3 +491,14 @@ private fun CardGroupPreview() {
         }
     }
 }
+
+/** 小猫屋「白色」开关：开是黑色轨道 + 白色圆点，关是浅灰轨道 + 白色圆点，没有描边 */
+@Composable
+fun whiteSwitchColors(): SwitchColors = SwitchDefaults.colors(
+    checkedThumbColor = Color.White,
+    checkedTrackColor = WhiteTokens.Ink,
+    checkedBorderColor = Color.Transparent,
+    uncheckedThumbColor = Color.White,
+    uncheckedTrackColor = WhiteTokens.SwitchOff,
+    uncheckedBorderColor = Color.Transparent,
+)

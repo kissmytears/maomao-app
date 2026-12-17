@@ -176,6 +176,11 @@ object CustomColors {
 
     val topBarColors: TopAppBarColors
         @Composable get() {
+            // 小猫屋「白色」：顶栏和页面同一个浅灰底
+            if (LocalWhiteTheme.current) return TopAppBarDefaults.topAppBarColors(
+                containerColor = colorScheme.background,
+                scrolledContainerColor = colorScheme.background,
+            )
             return if (!LocalDarkMode.current) TopAppBarDefaults.topAppBarColors(
                 containerColor = colorScheme.surfaceContainer,
                 scrolledContainerColor = colorScheme.surfaceContainer

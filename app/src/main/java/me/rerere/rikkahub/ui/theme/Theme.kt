@@ -113,6 +113,7 @@ fun RikkahubTheme(
         LocalDarkMode provides darkTheme,
         LocalExtendColors provides extendColors,
         LocalOverscrollFactory provides null,
+        LocalWhiteTheme provides (shapes != null),
     ) {
         MaterialExpressiveTheme(
             colorScheme = colorSchemeConverted,
@@ -126,7 +127,7 @@ fun RikkahubTheme(
 
 private val WhiteThemeShapes = Shapes(
     medium = RoundedCornerShape(12.dp),
-    large = RoundedCornerShape(18.dp),
+    large = RoundedCornerShape(20.dp),
     extraLarge = RoundedCornerShape(24.dp),
 )
 

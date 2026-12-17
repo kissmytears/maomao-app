@@ -46,6 +46,40 @@ object DesktopIcons {
         close()
     }
 
+    /** 坐着的小猫：线稿，邮票头上用 */
+    val Cat: ImageVector by lazy {
+        icon("DesktopCat") {
+            line {
+                moveTo(8f, 9f)
+                lineTo(8.6f, 4.5f)
+                lineTo(10.8f, 6.6f)
+                curveTo(11.6f, 6.4f, 12.4f, 6.4f, 13.2f, 6.6f)
+                lineTo(15.4f, 4.5f)
+                lineTo(16f, 9f)
+                curveTo(16f, 11.4f, 14.2f, 13f, 12f, 13f)
+                curveTo(9.8f, 13f, 8f, 11.4f, 8f, 9f)
+            }
+            line {
+                moveTo(9.4f, 12.4f)
+                curveTo(7.6f, 14f, 7f, 16.6f, 7.4f, 19.2f)
+                curveTo(7.5f, 19.7f, 7.9f, 20f, 8.4f, 20f)
+                lineTo(15.6f, 20f)
+                curveTo(16.1f, 20f, 16.5f, 19.7f, 16.6f, 19.2f)
+                curveTo(17f, 16.6f, 16.4f, 14f, 14.6f, 12.4f)
+            }
+            line {
+                moveTo(16.4f, 18.6f)
+                curveTo(18.6f, 18.6f, 19.8f, 17.4f, 19.6f, 15.6f)
+            }
+            line(width = 1.3f) {
+                moveTo(10.2f, 9.4f)
+                lineTo(10.9f, 9.4f)
+                moveTo(13.1f, 9.4f)
+                lineTo(13.8f, 9.4f)
+            }
+        }
+    }
+
     /** 小房子：回桌面 */
     val House: ImageVector by lazy {
         icon("DesktopHouse") {
