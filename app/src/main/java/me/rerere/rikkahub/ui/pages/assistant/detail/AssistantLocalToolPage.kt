@@ -249,28 +249,28 @@ private fun AssistantLocalToolContent(
                     }
                 },
             )
+        }
+        CardGroup(title = { Text("查看我的手机") }) {
             toolItem(
                 option = LocalToolOption.ScreenTime,
                 icon = HugeIcons.SmartPhone01,
                 title = R.string.assistant_page_local_tools_screen_time_title,
                 description = R.string.assistant_page_local_tools_screen_time_desc,
             )
-        }
-        CardGroup(title = { Text("日子") }) {
             toolItem(
                 option = LocalToolOption.Calendar,
                 icon = HugeIcons.Calendar03,
                 title = R.string.assistant_page_local_tools_calendar_title,
                 description = R.string.assistant_page_local_tools_calendar_desc,
             )
-        }
-        CardGroup(title = { Text("记事") }) {
             toolItem(
                 option = LocalToolOption.Clipboard,
                 icon = HugeIcons.ClipboardPaste,
                 title = R.string.assistant_page_local_tools_clipboard_title,
                 description = R.string.assistant_page_local_tools_clipboard_desc,
             )
+        }
+        CardGroup(title = { Text("记事") }) {
             toolItem(
                 option = LocalToolOption.AskUser,
                 icon = HugeIcons.MessageQuestion,
