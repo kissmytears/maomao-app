@@ -1,5 +1,9 @@
 package me.rerere.rikkahub.ui.pages.assistant.detail
 
+import me.rerere.rikkahub.ui.components.ui.PreviewPill
+import me.rerere.rikkahub.ui.components.ui.StampHeader
+import me.rerere.rikkahub.ui.components.ui.StampPage
+import me.rerere.rikkahub.ui.components.ui.rememberTimePreviewText
 import android.Manifest
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
@@ -231,6 +235,7 @@ private fun AssistantLocalToolContent(
             .padding(bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        StampHeader(page = StampPage.TOOLS, title = "工具箱", subtitle = "打开哪一样，他就多会一样本事")
         CardGroup {
             toolItem(
                 option = LocalToolOption.JavascriptEngine,
@@ -241,8 +246,14 @@ private fun AssistantLocalToolContent(
             toolItem(
                 option = LocalToolOption.TimeInfo,
                 icon = HugeIcons.Clock01,
-                title = R.string.assistant_page_local_tools_time_info_title,
-                description = R.string.assistant_page_local_tools_time_info_desc,
+                title = { Text(stringResource(R.string.assistant_page_local_tools_time_info_title)) },
+                description = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(R.string.assistant_page_local_tools_time_info_desc))
+                        // 小猫屋：浅灰胶囊里预览他会拿到的时间
+                        PreviewPill(text = rememberTimePreviewText())
+                    }
+                },
             )
             toolItem(
                 option = LocalToolOption.Clipboard,

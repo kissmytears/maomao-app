@@ -1,5 +1,7 @@
 package me.rerere.rikkahub.ui.pages.setting
 
+import me.rerere.rikkahub.ui.components.ui.StampPage
+import me.rerere.rikkahub.ui.components.ui.stampHeaderItem
 import android.content.Context
 import android.graphics.Typeface
 import android.net.Uri
@@ -128,11 +130,13 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = CustomColors.topBarColors.containerColor
     ) { contentPadding ->
+        val stampWhite = me.rerere.rikkahub.ui.theme.LocalWhiteTheme.current
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = contentPadding + PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            stampHeaderItem(white = stampWhite, page = StampPage.DISPLAY, title = "界面", subtitle = "消息长什么样、字多大")
             item {
                 CardGroup(
                     title = { Text(stringResource(R.string.setting_page_message_display_settings)) },

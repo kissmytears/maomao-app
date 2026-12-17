@@ -1,5 +1,7 @@
 package me.rerere.rikkahub.ui.pages.setting
 
+import me.rerere.rikkahub.ui.components.ui.StampPage
+import me.rerere.rikkahub.ui.components.ui.stampHeaderItem
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,6 +38,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.rerere.rikkahub.R
+import me.rerere.rikkahub.Screen
+import me.rerere.hugeicons.HugeIcons
+import me.rerere.hugeicons.stroke.ArrowRight01
+import androidx.compose.material3.Icon
+import me.rerere.rikkahub.ui.context.LocalNavController
+import me.rerere.rikkahub.ui.hooks.rememberAmoledDarkMode
+import me.rerere.rikkahub.ui.hooks.rememberColorMode
+import me.rerere.rikkahub.ui.theme.ColorMode
+import me.rerere.rikkahub.ui.theme.presets.WHITE_THEME_ID
 import me.rerere.rikkahub.data.datastore.BubbleShape
 import me.rerere.rikkahub.data.datastore.ChatAvatarAnchor
 import me.rerere.rikkahub.data.datastore.ChatAvatarPosition
@@ -94,11 +105,12 @@ fun ChatRoomSettingsPage(assistantId: String, vm: SettingVM = koinViewModel()) {
     var userNickname by remember { mutableStateOf(settings.displaySetting.userNickname) }
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val navController = LocalNavController.current
 
     Scaffold(
         topBar = {
             LargeFlexibleTopAppBar(
-                title = { Text("对话设置") },
+                title = { Text("聊天外观") },
                 navigationIcon = { BackButton() },
                 scrollBehavior = scrollBehavior,
                 colors = CustomColors.topBarColors
@@ -107,11 +119,13 @@ fun ChatRoomSettingsPage(assistantId: String, vm: SettingVM = koinViewModel()) {
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = CustomColors.topBarColors.containerColor
     ) { contentPadding ->
+        val stampWhite = me.rerere.rikkahub.ui.theme.LocalWhiteTheme.current
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = contentPadding + PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            stampHeaderItem(white = stampWhite, page = StampPage.LOOK, title = "聊天外观", subtitle = "聊天室的样子，跟着我喜欢的来")
             item {
                 ChatRoomPreview(
                     displaySetting = displaySetting,
