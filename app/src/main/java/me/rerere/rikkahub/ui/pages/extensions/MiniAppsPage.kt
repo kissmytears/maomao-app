@@ -130,8 +130,8 @@ fun MiniAppPage(id: String) {
             AndroidView(
                 factory = { ctx ->
                     WebView(ctx).apply {
-                        settings.javaScriptEnabled = true
-                        settings.domStorageEnabled = true
+                        this.settings.javaScriptEnabled = true
+                        this.settings.domStorageEnabled = true
                         // 默认不联网：拦掉 http/https 加载
                         webViewClient = object : android.webkit.WebViewClient() {
                             override fun shouldOverrideUrlLoading(view: WebView?, request: android.webkit.WebResourceRequest?): Boolean {

@@ -5,6 +5,9 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
+import androidx.compose.material3.Shapes
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
@@ -125,9 +128,33 @@ fun RikkahubTheme(
             surfaceContainer = c,
             surfaceContainerHigh = c.copy(alpha = maxOf(c.alpha, 0.88f)),
             surfaceContainerHighest = c.copy(alpha = maxOf(c.alpha, 0.92f)),
-            outline = cardSpec.border.copy(alpha = maxOf(cardSpec.border.alpha, 0.85f)),
-            outlineVariant = cardSpec.border,
+            // 字色也跟皮肤：邮票 #222/#9a9a9f、丁香 Virgo #26252C/#8E8C98、茉莉票夹 #23272d/#8b9099
+            onBackground = cardSpec.ink,
+            onSurface = cardSpec.ink,
+            onSurfaceVariant = cardSpec.inkSub,
+            outline = cardSpec.inkFaint,
+            outlineVariant = cardSpec.hair,
         )
+    }
+    // 圆角也跟皮肤：弹窗/菜单/标签/卡片不再是 M3 默认的大圆角
+    val skinShapes = remember(cardSpec.texture) {
+        when (cardSpec.texture) {
+            CardTexture.KITTY_STAMP -> Shapes(
+                extraSmall = RoundedCornerShape(6.dp), small = RoundedCornerShape(10.dp),
+                medium = RoundedCornerShape(16.dp), large = RoundedCornerShape(22.dp),
+                extraLarge = RoundedCornerShape(22.dp),
+            )
+            CardTexture.LILAC_LETTER -> Shapes(
+                extraSmall = RoundedCornerShape(8.dp), small = RoundedCornerShape(12.dp),
+                medium = RoundedCornerShape(16.dp), large = RoundedCornerShape(20.dp),
+                extraLarge = RoundedCornerShape(24.dp),
+            )
+            CardTexture.JASMINE_LETTER -> Shapes(
+                extraSmall = RoundedCornerShape(3.dp), small = RoundedCornerShape(4.dp),
+                medium = RoundedCornerShape(6.dp), large = RoundedCornerShape(6.dp),
+                extraLarge = RoundedCornerShape(10.dp),
+            )
+        }
     }
 
     CompositionLocalProvider(
@@ -145,7 +172,8 @@ fun RikkahubTheme(
                 titleFont = cardSpec.titleFont,
             ),
             content = content,
-            motionScheme = MotionScheme.expressive()
+            motionScheme = MotionScheme.expressive(),
+            shapes = skinShapes,
         )
     }
 }

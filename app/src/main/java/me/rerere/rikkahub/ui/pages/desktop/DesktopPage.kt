@@ -432,7 +432,7 @@ fun DesktopPage() {
             DesktopStylePanel(spec, style, panelTab, { panelTab = it }, ::updateStyle,
                 onPickWallpaper = {
                     wallpaperPicker.launch(
-                        ActivityResultContracts.PickVisualMediaRequest(
+                        androidx.activity.result.PickVisualMediaRequest(
                             ActivityResultContracts.PickVisualMedia.ImageOnly))
                 },
                 schemes = settings.desktopSchemes,

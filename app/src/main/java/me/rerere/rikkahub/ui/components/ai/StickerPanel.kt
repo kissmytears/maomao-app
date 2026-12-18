@@ -412,7 +412,7 @@ fun StickerPanelSheet(
                         colors = materialTextButtonColors(), enabled = !busy,
                         onClick = {
                             imagePicker.launch(
-                                ActivityResultContracts.PickVisualMediaRequest(
+                                androidx.activity.result.PickVisualMediaRequest(
                                     ActivityResultContracts.PickVisualMedia.ImageOnly,
                                 )
                             )

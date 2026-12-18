@@ -759,7 +759,7 @@ fun MusicPage() {
                                     fontWeight = FontWeight.SemiBold,
                                     fontFamily = spec.titleFont, modifier = Modifier.weight(1f))
                                 TextButton(colors = materialTextButtonColors(), onClick = {
-                                    bgPicker.launch(ActivityResultContracts
+                                    bgPicker.launch(androidx.activity.result
                                         .PickVisualMediaRequest(
                                             ActivityResultContracts.PickVisualMedia.ImageOnly))
                                 }) { Text("导入相册背景图", fontSize = 12.sp) }

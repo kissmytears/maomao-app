@@ -41,8 +41,20 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.ClipOp
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.addOutline
+import androidx.compose.ui.graphics.asAndroidPath
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.font.FontVariation
+import androidx.compose.ui.text.font.FontWeight
+import android.os.Build
+import me.rerere.rikkahub.R
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.font.Font
@@ -52,11 +64,20 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * 卡片质感三套（念念定名）+ 材质三档。
- * 她要的是有卡片感和柔和阴影的层次，不是只有细线的平卡：
- * 阴影按质感分色（邮票灰柔影 / 丁香紫纸淡影 / 茉莉暖纸影），
- * 材质再调阴影实淡与通透（纯色实影 / 磨砂淡影 / 液态高光边+影）。
- * 不要 RikkaHub 大圆角土气图标风：圆角压到 6~12dp。
+ * 三套 UI 皮肤（念念定名，没有「默认」）× 材质三档。
+ *
+ * - 小猫邮票 KITTY_STAMP：照家里小猫屋 PWA（maomao-desktop/settings/index.html 环境感知/我的账号页）。
+ *   页底 #f4f4f6、白卡圆角 28×0.8、柔影 0 6 20 rgba(0,0,0,.07)+0 1 4 rgba(0,0,0,.04)、
+ *   黑色 ON 药丸/开关 #2b2b2e、灰色白话注释 #9a9a9f、页顶齿孔邮票 No.00X + 英文 + 线描小猫。
+ *   PWA 整页 zoom .8，这里所有尺寸已按 0.8 折算成 dp/sp。卡面本身不画齿孔/内框/猫爪。
+ * - 丁香信笺 LILAC_LETTER：Virgo 真实取值（PaperUi/DrawerPaper/MemPaper/PaperSheet 里的资源值，代码自写）。
+ *   页底 #ECEAF2、白纸卡圆角 20（列表行 16、记忆纸 18）、影 r7dp dy2dp #14302838、0.8dp 发丝边 #0F000000、
+ *   墨 #26252C / 次 #8E8C98 / 小标 #6F6D79 + 衬线斜体英文 #AAA8B3、线描图标 #5E5C68、柔和紫 #5C4E80、
+ *   输入底 #F4F3F8 圆角 14、主按钮 #2E2D36。
+ * - 茉莉旧信 JASMINE_LETTER：票夹小样（piao-jia-xiao-yang.html）CSS 原值。
+ *   纸白 #ffffff、墨 #23272d / #8b9099 / #b9bec6、发丝 #e7e9ed / #dde3ea、圆角 6、
+ *   冷色长影 0 28 48 -26 rgba(40,55,80,.28) + 0 2 6 rgba(40,55,80,.05)、墨水蓝 #27436e、邮戳 #b26a62、
+ *   Pinyon Script 花体 + Cormorant Garamond 大写小字。
  */
 enum class CardTexture(val id: String, val label: String, val english: String) {
     KITTY_STAMP("kitty_stamp", "小猫邮票", "KITTY STAMP"),
@@ -78,6 +99,11 @@ enum class CardMaterial(val id: String, val label: String) {
     }
 }
 
+/**
+ * 一层投影，照 CSS box-shadow：x 固定 0，dy 下移，blur 模糊半径（CSS 口径），spread 可为负（收进去）。
+ */
+data class SkinShadow(val dy: Dp, val blur: Dp, val spread: Dp, val color: Color)
+
 data class CardStyleSpec(
     val container: Color,
     val border: Color,
@@ -85,23 +111,55 @@ data class CardStyleSpec(
     val corner: Dp,
     val titleFont: FontFamily,
     val accent: Color,
-    /** 阴影高度，越大影子越散越柔 */
+    /** 旧接口：没走 cardSurface、自己 Modifier.shadow 的地方用的高度 */
     val shadowElevation: Dp,
-    /** 主阴影色（带质感色偏，alpha 决定实淡） */
     val shadowSpot: Color,
-    /** 环境阴影色，比主影更淡一层 */
     val shadowAmbient: Color,
-    /** 卡面顶部高光线颜色，液态玻璃最明显，纯色近乎没有 */
+    /** 卡面顶部高光线，只有液态玻璃有 */
     val highlight: Color,
-    /** 页面底色：三套皮肤连整页底一起换，不只是卡片换个影子色 */
-    val pageBackground: Color = Color(0xFFEFEBF7),
-    /** 装饰线色（齿孔/信纸横线/双框/邮戳），三套各画各的 */
-    val decoration: Color = Color(0xFF8B7BC7),
-    /** 这份 spec 是哪套质感、哪档材质，逐处套用时靠它调通透 */
+    val pageBackground: Color = Color(0xFFECEAF2),
+    /** 装饰色（邮戳/小猫线条） */
+    val decoration: Color = Color(0xFF7D7D82),
     val texture: CardTexture = CardTexture.LILAC_LETTER,
     val material: CardMaterial = CardMaterial.SOLID,
+    /** 真投影：按 CSS 值逐层画（API 28+ 用画笔阴影，旧机退回 elevation） */
+    val shadows: List<SkinShadow> = emptyList(),
+    /** 正文墨色 / 次要灰 / 更淡的注释灰 */
+    val ink: Color = Color(0xFF222222),
+    val inkSub: Color = Color(0xFF9A9A9F),
+    val inkFaint: Color = Color(0xFFB4B4B8),
+    /** 行间分隔线 */
+    val hair: Color = Color(0xFFEEEEEF),
+    /** 输入框底 */
+    val field: Color = Color(0xFFF5F5F7),
+    val fieldCorner: Dp = 13.dp,
+    /** 设置分组整卡圆角（单卡用 corner） */
+    val groupCorner: Dp = 22.dp,
+    /** 开关：开 / 关轨道 / 关边线 */
+    val switchOn: Color = Color(0xFF2B2B2E),
+    val switchOff: Color = Color(0xFFE3E4E8),
+    val switchOffBorder: Color = Color.Transparent,
+    /** 英文小字体（Helvetica 式无衬线 / Virgo 衬线斜体 / Cormorant） */
+    val captionFont: FontFamily = FontFamily.SansSerif,
+    val captionItalic: Boolean = false,
+    /** 列表行字号：标题 / 白话注释 / 标题字距(em) */
+    val itemTitleSize: Float = 13.5f,
+    val itemNoteSize: Float = 11.5f,
+    val itemTitleSpacing: Float = 0f,
+    /** 分组小标题 */
+    val groupLabelSize: Float = 12f,
+    val groupLabelColor: Color = Color(0xFF222222),
+    val groupLabelSpacing: Float = 0.06f,
+    /** 设置图标：底块色（透明 = 只画线描图标）/ 图标色 / 底块边长 / 圆角 / 图标大小 */
+    val iconTile: Color = Color(0xFFE9E9EC),
+    val iconTint: Color = Color(0xFF5C5C62),
+    val iconTileSize: Dp = 26.dp,
+    val iconTileCorner: Dp = 8.dp,
+    val iconSize: Dp = 16.dp,
+    /** 主按钮（深色药丸） */
+    val buttonDark: Color = Color(0xFF222222),
+    val onButtonDark: Color = Color.White,
 ) {
-    /** 有色容器（主按钮/开关/滑杆等）套材质后的不透明度：纯色实、磨砂透一点、液态更透 */
     val accentAlpha: Float
         get() = when (material) {
             CardMaterial.SOLID -> 1f
@@ -109,207 +167,283 @@ data class CardStyleSpec(
             CardMaterial.LIQUID -> 0.70f
         }
 
-    /** 把任意语义色染上当前材质的通透，不改色相 */
     fun tint(color: Color): Color = color.copy(alpha = color.alpha * accentAlpha)
 
-    /** 弱容器（文字钮/图标钮/标签药丸底）：卡面色再淡一层 */
     fun softContainer(strength: Float = 0.55f): Color =
         container.copy(alpha = container.alpha * strength)
 }
 
+/** Cormorant Garamond（OFL，licenses/fonts），茉莉旧信的大写小字和数字用 */
+@OptIn(ExperimentalTextApi::class)
+val CormorantFamily: FontFamily = FontFamily(
+    Font(
+        R.font.cormorant_garamond,
+        weight = FontWeight.Normal,
+        variationSettings = FontVariation.Settings(FontVariation.weight(400)),
+    ),
+    Font(
+        R.font.cormorant_garamond,
+        weight = FontWeight.Medium,
+        variationSettings = FontVariation.Settings(FontVariation.weight(500)),
+    ),
+    Font(
+        R.font.cormorant_garamond,
+        weight = FontWeight.SemiBold,
+        variationSettings = FontVariation.Settings(FontVariation.weight(600)),
+    ),
+)
+
 fun cardStyleSpec(texture: CardTexture, material: CardMaterial, dark: Boolean, context: Context? = null): CardStyleSpec {
     val base = when (texture) {
-        // 小猫邮票：PWA「我的账号/环境感知」那套，干净白卡、细灰线、灰色柔影
         CardTexture.KITTY_STAMP -> CardStyleSpec(
+            // PWA .kc：#fff、圆角 28×.8≈22、柔影
             container = if (dark) Color(0xFF232326) else Color(0xFFFFFFFF),
-            border = if (dark) Color(0xFF3A3A3C) else Color(0xFFE7E7EB),
-            borderWidth = 1.dp,
-            corner = 3.dp,
+            border = Color.Transparent,
+            borderWidth = 0.dp,
+            corner = 22.dp,
             titleFont = FontFamily.Default,
-            accent = Color(0xFF3A3A3C),
+            accent = if (dark) Color(0xFFE8E8EA) else Color(0xFF2B2B2E),
             pageBackground = if (dark) Color(0xFF17171A) else Color(0xFFF4F4F6),
-            decoration = if (dark) Color(0xFF6E6E78) else Color(0xFFC9CDD6),
-            shadowElevation = 7.dp,
-            shadowSpot = Color(0xFF3C3C46).copy(alpha = if (dark) 0.45f else 0.20f),
-            shadowAmbient = Color(0xFF3C3C46).copy(alpha = if (dark) 0.30f else 0.10f),
-            highlight = Color.White.copy(alpha = if (dark) 0.06f else 0.5f),
+            decoration = if (dark) Color(0xFF9A9AA0) else Color(0xFF7D7D82),
+            shadowElevation = 6.dp,
+            shadowSpot = Color.Black.copy(alpha = if (dark) 0.45f else 0.12f),
+            shadowAmbient = Color.Black.copy(alpha = if (dark) 0.30f else 0.06f),
+            highlight = Color.Transparent,
+            shadows = listOf(
+                SkinShadow(4.8.dp, 16.dp, 0.dp, Color.Black.copy(alpha = if (dark) 0.40f else 0.07f)),
+                SkinShadow(0.8.dp, 3.2.dp, 0.dp, Color.Black.copy(alpha = if (dark) 0.25f else 0.04f)),
+            ),
+            ink = if (dark) Color(0xFFEDEDEF) else Color(0xFF222222),
+            inkSub = if (dark) Color(0xFF8E8E93) else Color(0xFF9A9A9F),
+            inkFaint = if (dark) Color(0xFF6E6E73) else Color(0xFFA2A2A6),
+            hair = if (dark) Color(0xFF2E2E32) else Color(0xFFEEEEEF),
+            field = if (dark) Color(0xFF2A2A2E) else Color(0xFFF5F5F7),
+            fieldCorner = 13.dp,
+            groupCorner = 22.dp,
+            switchOn = if (dark) Color(0xFFE8E8EA) else Color(0xFF2B2B2E),
+            switchOff = if (dark) Color(0xFF3A3A3E) else Color(0xFFE3E4E8),
+            switchOffBorder = Color.Transparent,
+            captionFont = FontFamily.SansSerif,
+            itemTitleSize = 13.5f,
+            itemNoteSize = 11.5f,
+            groupLabelSize = 12f,
+            groupLabelColor = if (dark) Color(0xFFEDEDEF) else Color(0xFF2E2D2B),
+            groupLabelSpacing = 0.06f,
+            iconTile = if (dark) Color(0xFF2E2E33) else Color(0xFFE9E9EC),
+            iconTint = if (dark) Color(0xFFC9C9CF) else Color(0xFF5C5C62),
+            iconTileSize = 26.dp,
+            iconTileCorner = 8.dp,
+            iconSize = 16.dp,
+            buttonDark = if (dark) Color(0xFFE8E8EA) else Color(0xFF222222),
+            onButtonDark = if (dark) Color(0xFF17171A) else Color.White,
         )
-        // 丁香信笺：Virgo 紫色纸质，紫调淡影，影子比邮票更散
         CardTexture.LILAC_LETTER -> CardStyleSpec(
-            container = if (dark) Color(0xFF2E2742) else Color(0xFFF5F1FC),
-            border = if (dark) Color(0xFF524670) else Color(0xFFDDD2F2),
-            borderWidth = 1.dp,
-            corner = 16.dp,
-            titleFont = FontFamily.Serif,
-            accent = Color(0xFF7A63B8),
-            pageBackground = if (dark) Color(0xFF1D1830) else Color(0xFFEEE8FA),
-            decoration = if (dark) Color(0xFF7A63B8) else Color(0xFFC4B2E8),
-            shadowElevation = 9.dp,
-            shadowSpot = Color(0xFF6E5AA8).copy(alpha = if (dark) 0.50f else 0.30f),
-            shadowAmbient = Color(0xFF8B7BC7).copy(alpha = if (dark) 0.32f else 0.16f),
-            highlight = Color.White.copy(alpha = if (dark) 0.08f else 0.55f),
+            // Virgo PaperUi.drawPaper：白纸 r20，影 r7 dy2 #14302838，发丝 0.8dp #0F000000
+            container = if (dark) Color(0xFF26252C) else Color(0xFFFFFFFF),
+            border = if (dark) Color(0x1FFFFFFF) else Color(0x0F000000),
+            borderWidth = 0.8.dp,
+            corner = 20.dp,
+            titleFont = FontFamily.Default,
+            accent = if (dark) Color(0xFFC9C0E6) else Color(0xFF5C4E80),
+            pageBackground = if (dark) Color(0xFF1E1D23) else Color(0xFFECEAF2),
+            decoration = if (dark) Color(0xFF9E9BA8) else Color(0xFF8E8C98),
+            shadowElevation = 6.dp,
+            shadowSpot = if (dark) Color(0x50000000) else Color(0x22302838),
+            shadowAmbient = if (dark) Color(0x30000000) else Color(0x14302838),
+            highlight = Color.Transparent,
+            // Android 阴影半径 7dp ≈ CSS blur 8dp
+            shadows = listOf(
+                SkinShadow(2.dp, 8.dp, 0.dp, if (dark) Color(0x50000000) else Color(0x14302838)),
+            ),
+            ink = if (dark) Color(0xFFECEAF2) else Color(0xFF26252C),
+            inkSub = if (dark) Color(0xFF9E9BA8) else Color(0xFF8E8C98),
+            inkFaint = if (dark) Color(0xFF8C8996) else Color(0xFFAAA8B3),
+            hair = if (dark) Color(0x1FFFFFFF) else Color(0xFFE4E3EA),
+            field = if (dark) Color(0xFF1E1D23) else Color(0xFFF4F3F8),
+            fieldCorner = 14.dp,
+            groupCorner = 20.dp,
+            switchOn = if (dark) Color(0xFFE6E4EE) else Color(0xFF2E2D36),
+            switchOff = if (dark) Color(0xFF35343C) else Color(0xFFE6E5EC),
+            switchOffBorder = Color.Transparent,
+            captionFont = FontFamily.Serif,
+            captionItalic = true,
+            itemTitleSize = 15f,
+            itemNoteSize = 11.5f,
+            groupLabelSize = 12.5f,
+            groupLabelColor = if (dark) Color(0xFFB5B2BF) else Color(0xFF6F6D79),
+            groupLabelSpacing = 0f,
+            iconTile = Color.Transparent,
+            iconTint = if (dark) Color(0xFFC9C7D4) else Color(0xFF5E5C68),
+            iconTileSize = 26.dp,
+            iconTileCorner = 8.dp,
+            iconSize = 19.dp,
+            buttonDark = if (dark) Color(0xFFE6E4EE) else Color(0xFF2E2D36),
+            onButtonDark = if (dark) Color(0xFF1E1D23) else Color.White,
         )
-        // 茉莉旧信：票夹小样花体纸质，暖白纸面、暖棕纸影
         CardTexture.JASMINE_LETTER -> CardStyleSpec(
-            container = if (dark) Color(0xFF322C24) else Color(0xFFFCF8EF),
-            border = if (dark) Color(0xFF574E3E) else Color(0xFFE8DFC9),
+            // 票夹小样 .config-paper：#fff、1px #dde3ea、圆角 6、冷色长影
+            container = if (dark) Color(0xFF1F232A) else Color(0xFFFFFFFF),
+            border = if (dark) Color(0xFF323944) else Color(0xFFDDE3EA),
             borderWidth = 1.dp,
             corner = 6.dp,
-            // 茉莉旧信真花体：票夹小样里的 Pinyon Script 抽出转 TTF 打包，不再用系统 Cursive
             titleFont = context?.let { pinyonFontFamily(it) } ?: FontFamily.Cursive,
-            accent = Color(0xFF9A7B45),
-            pageBackground = if (dark) Color(0xFF211C14) else Color(0xFFF6EFE0),
-            decoration = if (dark) Color(0xFF8A7440) else Color(0xFFD8C69A),
-            shadowElevation = 8.dp,
-            shadowSpot = Color(0xFF8A7440).copy(alpha = if (dark) 0.48f else 0.30f),
-            shadowAmbient = Color(0xFFA08C5B).copy(alpha = if (dark) 0.30f else 0.16f),
-            highlight = Color(0xFFFFFBF0).copy(alpha = if (dark) 0.07f else 0.6f),
+            accent = if (dark) Color(0xFF9FB4D6) else Color(0xFF27436E),
+            pageBackground = if (dark) Color(0xFF15181D) else Color(0xFFFFFFFF),
+            decoration = Color(0xFFB26A62),
+            shadowElevation = 10.dp,
+            shadowSpot = if (dark) Color(0x66000000) else Color(0x47283750),
+            shadowAmbient = if (dark) Color(0x30000000) else Color(0x0D283750),
+            highlight = Color.Transparent,
+            shadows = listOf(
+                SkinShadow(28.dp, 48.dp, (-26).dp, if (dark) Color(0x80000000) else Color(0x47283750)),
+                SkinShadow(2.dp, 6.dp, 0.dp, if (dark) Color(0x33000000) else Color(0x0D283750)),
+            ),
+            ink = if (dark) Color(0xFFE6E8EC) else Color(0xFF23272D),
+            inkSub = if (dark) Color(0xFF9AA0A9) else Color(0xFF8B9099),
+            inkFaint = if (dark) Color(0xFF6B717B) else Color(0xFFB9BEC6),
+            hair = if (dark) Color(0xFF2C323B) else Color(0xFFE7E9ED),
+            field = if (dark) Color(0xFF1B1F25) else Color(0xFFFBFCFD),
+            fieldCorner = 6.dp,
+            groupCorner = 6.dp,
+            switchOn = if (dark) Color(0xFF6F8CBB) else Color(0xFF27436E),
+            switchOff = if (dark) Color(0xFF2A3038) else Color(0xFFEDF0F3),
+            switchOffBorder = if (dark) Color(0xFF3A424D) else Color(0xFFC9D1DA),
+            captionFont = CormorantFamily,
+            itemTitleSize = 13.5f,
+            itemNoteSize = 11f,
+            itemTitleSpacing = 0.1f,
+            groupLabelSize = 12f,
+            groupLabelColor = if (dark) Color(0xFF9AA0A9) else Color(0xFF8B9099),
+            groupLabelSpacing = 0.42f,
+            iconTile = Color.Transparent,
+            iconTint = if (dark) Color(0xFF8A919B) else Color(0xFFB9BEC6),
+            iconTileSize = 22.dp,
+            iconTileCorner = 0.dp,
+            iconSize = 18.dp,
+            buttonDark = if (dark) Color(0xFFE6E8EC) else Color(0xFF23272D),
+            onButtonDark = if (dark) Color(0xFF15181D) else Color(0xFFF7F8FA),
         )
     }
-    // 材质调阴影实淡、通透与高光：纯色实影，磨砂淡影，液态高光边+影
+    // 材质：纯色实影，磨砂淡一层+半透，液态更透+白色高光边
     val styled = when (material) {
         CardMaterial.SOLID -> base
         CardMaterial.FROSTED -> base.copy(
             container = base.container.copy(alpha = 0.74f),
-            border = base.border.copy(alpha = 0.75f),
+            border = if (base.borderWidth > 0.dp) base.border.copy(alpha = base.border.alpha * 0.75f)
+                else Color.White.copy(alpha = if (dark) 0.10f else 0.45f),
+            borderWidth = if (base.borderWidth > 0.dp) base.borderWidth else 0.8.dp,
             shadowElevation = base.shadowElevation * 0.55f,
             shadowSpot = base.shadowSpot.copy(alpha = base.shadowSpot.alpha * 0.55f),
             shadowAmbient = base.shadowAmbient.copy(alpha = base.shadowAmbient.alpha * 0.6f),
-            highlight = base.highlight.copy(alpha = base.highlight.alpha * 0.8f),
+            shadows = base.shadows.map { it.copy(color = it.color.copy(alpha = it.color.alpha * 0.6f)) },
+            field = base.field.copy(alpha = 0.7f),
         )
         CardMaterial.LIQUID -> base.copy(
             container = base.container.copy(alpha = 0.58f),
             border = Color.White.copy(alpha = if (dark) 0.35f else 0.75f),
             borderWidth = 1.2.dp,
-            corner = 12.dp,
             shadowElevation = base.shadowElevation * 0.85f,
             shadowSpot = base.shadowSpot.copy(alpha = base.shadowSpot.alpha * 0.85f),
+            shadows = base.shadows.map { it.copy(color = it.color.copy(alpha = it.color.alpha * 0.85f)) },
             highlight = Color.White.copy(alpha = if (dark) 0.28f else 0.9f),
+            field = base.field.copy(alpha = 0.6f),
         )
     }
     return styled.copy(texture = texture, material = material)
 }
 
-/** 当前卡片质感，由 RikkahubTheme 按设置提供，桌面/设置/分组卡统一读它。 */
+/** 当前皮肤，由 RikkahubTheme 按设置提供，全 app 统一读它。 */
 val LocalCardStyle = compositionLocalOf {
     cardStyleSpec(CardTexture.LILAC_LETTER, CardMaterial.SOLID, dark = false)
 }
 
 /**
- * 带阴影的卡面：柔影 + 卡面底色 + 细线边 + 顶部高光线。
- * shadowScale 给小元素（图标盒、色卡）把影子收小，大卡用 1f。
+ * 按 spec.shadows 画真投影（CSS box-shadow 口径，含负 spread），只画在卡面外面，
+ * 不压暗磨砂/液态的半透卡面。API 28 以下硬件画布不支持画笔阴影，退回 elevation。
+ */
+fun Modifier.skinShadow(spec: CardStyleSpec, shape: Shape, scale: Float = 1f): Modifier =
+    shadowLayers(spec.shadows, shape, scale, spec.shadowElevation, spec.shadowAmbient, spec.shadowSpot)
+
+/** 按一组 CSS 口径投影画影子（任意形状，含齿孔邮票这种凹形） */
+fun Modifier.shadowLayers(
+    shadows: List<SkinShadow>,
+    shape: Shape,
+    scale: Float = 1f,
+    fallbackElevation: Dp = 6.dp,
+    fallbackAmbient: Color = Color.Black.copy(alpha = 0.06f),
+    fallbackSpot: Color = Color.Black.copy(alpha = 0.12f),
+): Modifier {
+    if (scale <= 0f || shadows.isEmpty()) return this
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+        return this.shadow(
+            elevation = fallbackElevation * scale,
+            shape = shape,
+            clip = false,
+            ambientColor = fallbackAmbient,
+            spotColor = fallbackSpot,
+        )
+    }
+    return this.drawBehind {
+        val cardPath = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawBehind)) }
+        clipPath(cardPath, ClipOp.Difference) {
+            drawIntoCanvas { canvas ->
+                shadows.forEach { s ->
+                    val spread = s.spread.toPx() * scale
+                    val w = size.width + spread * 2f
+                    val h = size.height + spread * 2f
+                    if (w <= 0f || h <= 0f) return@forEach
+                    val caster = Path().apply {
+                        addOutline(shape.createOutline(Size(w, h), layoutDirection, this@drawBehind))
+                        translate(Offset(-spread, -spread))
+                    }
+                    val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                        style = android.graphics.Paint.Style.FILL
+                        color = android.graphics.Color.WHITE
+                        // CSS blur 半径 → Android 阴影半径（sigma 换算约 0.85 倍）
+                        setShadowLayer(
+                            (s.blur.toPx() * 0.85f * scale).coerceAtLeast(0.5f),
+                            0f,
+                            s.dy.toPx() * scale,
+                            s.color.toArgb(),
+                        )
+                    }
+                    canvas.nativeCanvas.drawPath(caster.asAndroidPath(), paint)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * 卡面：真投影 + 卡面底色 + 发丝边（+ 液态高光线）。三套都不再画齿孔/信纸横线/花——
+ * 邮票只出现在页顶的 SkinPageHeader 里。
+ * shadowScale 给小元素（图标盒、药丸）把影子收小，大卡用 1f。
  */
 fun Modifier.cardSurface(
     spec: CardStyleSpec,
     shape: Shape = RoundedCornerShape(spec.corner),
     shadowScale: Float = 1f,
 ): Modifier = this
-    .shadow(
-        elevation = spec.shadowElevation * shadowScale,
-        shape = shape,
-        clip = false,
-        ambientColor = spec.shadowAmbient,
-        spotColor = spec.shadowSpot,
-    )
+    .skinShadow(spec, shape, shadowScale)
     .clip(shape)
     .background(spec.container)
-    .border(spec.borderWidth, spec.border, shape)
-    .drawWithContent {
-        // 三套皮肤的真样子画在内容底下（齿孔/信纸线/双框邮戳），不挡字：
-        // 小元素（药丸、图标盒）只留边框圆角差，大卡才画满装饰。
-        val big = size.width > 110.dp.toPx() && size.height > 52.dp.toPx()
-        if (big) {
-            val deco = spec.decoration
-            when (spec.texture) {
-                CardTexture.KITTY_STAMP -> {
-                    // 小猫邮票（PWA/票夹版头那张）：四边齿孔 + 内细框 + 右上小猫爪
-                    val r = 2.6.dp.toPx(); val step = 11.dp.toPx(); val inset = 5.dp.toPx()
-                    var x = inset + step / 2
-                    while (x < size.width - inset) {
-                        drawCircle(deco.copy(alpha = 0.55f), r, Offset(x, inset))
-                        drawCircle(deco.copy(alpha = 0.55f), r, Offset(x, size.height - inset))
-                        x += step
-                    }
-                    var y = inset + step / 2
-                    while (y < size.height - inset) {
-                        drawCircle(deco.copy(alpha = 0.55f), r, Offset(inset, y))
-                        drawCircle(deco.copy(alpha = 0.55f), r, Offset(size.width - inset, y))
-                        y += step
-                    }
-                    val f = 10.dp.toPx()
-                    drawRect(deco.copy(alpha = 0.7f), Offset(f, f),
-                        Size(size.width - 2 * f, size.height - 2 * f), style = Stroke(0.8.dp.toPx()))
-                    // 小猫爪：一个掌垫 + 四个趾垫，右上角
-                    val cx = size.width - 24.dp.toPx(); val cy = 20.dp.toPx()
-                    val paw = spec.accent.copy(alpha = 0.35f)
-                    drawOval(paw, Offset(cx - 5.dp.toPx(), cy), Size(10.dp.toPx(), 8.dp.toPx()))
-                    listOf(-8f, -3f, 3f, 8f).forEach { dx ->
-                        drawOval(paw, Offset(cx + dx.dp.toPx() - 2.dp.toPx(), cy - 6.dp.toPx()),
-                            Size(4.dp.toPx(), 5.5.dp.toPx()))
-                    }
-                }
-                CardTexture.LILAC_LETTER -> {
-                    // 丁香信笺（Virgo 紫纸）：信纸横线 + 左侧装订竖线 + 右上丁香花串
-                    val line = deco.copy(alpha = 0.35f)
-                    var y = 26.dp.toPx()
-                    while (y < size.height - 8.dp.toPx()) {
-                        drawLine(line, Offset(14.dp.toPx(), y),
-                            Offset(size.width - 14.dp.toPx(), y), 0.8.dp.toPx())
-                        y += 22.dp.toPx()
-                    }
-                    drawLine(deco.copy(alpha = 0.55f), Offset(14.dp.toPx(), 10.dp.toPx()),
-                        Offset(14.dp.toPx(), size.height - 10.dp.toPx()), 1.dp.toPx())
-                    // 丁香：一串由大到小的紫圆点，右上角垂下来
-                    val cx = size.width - 22.dp.toPx()
-                    listOf(0f to 5.5f, -6f to 4.5f, 6f to 4.5f, -3f to 3.8f, 3f to 3.8f, 0f to 3f)
-                        .forEachIndexed { i, (dx, r) ->
-                            drawCircle(
-                                Color(0xFF9B83D6).copy(alpha = 0.5f - i * 0.05f),
-                                r.dp.toPx(),
-                                Offset(cx + dx.dp.toPx(), (14 + i * 6).dp.toPx()),
-                            )
-                        }
-                }
-                CardTexture.JASMINE_LETTER -> {
-                    // 茉莉旧信（票夹花体纸）：双细框 + 右上邮戳圆 + 左下茉莉五瓣
-                    val f1 = 6.dp.toPx(); val f2 = 9.5.dp.toPx()
-                    drawRect(deco.copy(alpha = 0.8f), Offset(f1, f1),
-                        Size(size.width - 2 * f1, size.height - 2 * f1), style = Stroke(0.9.dp.toPx()))
-                    drawRect(deco.copy(alpha = 0.55f), Offset(f2, f2),
-                        Size(size.width - 2 * f2, size.height - 2 * f2), style = Stroke(0.7.dp.toPx()))
-                    // 邮戳：票夹那枚 --seal 陶红双圆 + 波浪线
-                    val seal = Color(0xFFB26A62).copy(alpha = 0.38f)
-                    val pc = Offset(size.width - 30.dp.toPx(), 30.dp.toPx())
-                    drawCircle(seal, 17.dp.toPx(), pc, style = Stroke(1.4.dp.toPx()))
-                    drawCircle(seal, 12.5.dp.toPx(), pc, style = Stroke(0.9.dp.toPx()))
-                    repeat(3) { i ->
-                        val wy = pc.y - 6.dp.toPx() + i * 6.dp.toPx()
-                        drawLine(seal, Offset(pc.x - 26.dp.toPx(), wy),
-                            Offset(pc.x - 12.dp.toPx(), wy), 1.2.dp.toPx(),
-                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 3f)))
-                    }
-                    // 茉莉：五瓣小白花带金心，左下角
-                    val fc = Offset(22.dp.toPx(), size.height - 20.dp.toPx())
-                    repeat(5) { i ->
-                        val a = Math.toRadians((i * 72 - 90).toDouble())
-                        drawCircle(Color.White.copy(alpha = 0.85f), 4.2.dp.toPx(),
-                            Offset(fc.x + (kotlin.math.cos(a) * 5.dp.toPx()).toFloat(),
-                                fc.y + (kotlin.math.sin(a) * 5.dp.toPx()).toFloat()))
-                    }
-                    drawCircle(Color(0xFFD9B45B).copy(alpha = 0.9f), 2.4.dp.toPx(), fc)
-                }
-            }
-        }
-        drawContent()
-        // 顶部一条高光线，液态玻璃最亮，给卡面玻璃/纸的层次
-        val y = 1.dp.toPx()
-        drawLine(
-            color = spec.highlight,
-            start = Offset(12.dp.toPx(), y),
-            end = Offset(size.width - 12.dp.toPx(), y),
-            strokeWidth = 1.dp.toPx(),
-        )
-    }
+    .then(
+        if (spec.borderWidth > 0.dp && spec.border.alpha > 0f)
+            Modifier.border(spec.borderWidth, spec.border, shape)
+        else Modifier
+    )
+    .then(
+        if (spec.highlight.alpha > 0f) Modifier.drawWithContent {
+            drawContent()
+            val y = 1.dp.toPx()
+            drawLine(
+                color = spec.highlight,
+                start = Offset(12.dp.toPx(), y),
+                end = Offset(size.width - 12.dp.toPx(), y),
+                strokeWidth = 1.dp.toPx(),
+            )
+        } else Modifier
+    )
 
 
 /** 材质面别名：卡片/按钮/导航栏/弹窗逐处套用时读起来是同一件事。 */
@@ -342,14 +476,26 @@ fun materialBorder(): BorderStroke {
 @Composable
 fun materialSheetShape(): Shape {
     val spec = LocalCardStyle.current
-    return RoundedCornerShape(
-        topStart = spec.corner + 10.dp, topEnd = spec.corner + 10.dp,
-    )
+    // Virgo PaperSheet 顶角 24；邮票 PWA .sheet 24×.8；茉莉纸 6+4
+    val r = when (spec.texture) {
+        CardTexture.KITTY_STAMP -> 20.dp
+        CardTexture.LILAC_LETTER -> 24.dp
+        CardTexture.JASMINE_LETTER -> 10.dp
+    }
+    return RoundedCornerShape(topStart = r, topEnd = r)
 }
 
 @Composable
-fun materialDialogShape(): Shape =
-    RoundedCornerShape(LocalCardStyle.current.corner + 8.dp)
+fun materialDialogShape(): Shape {
+    val spec = LocalCardStyle.current
+    return RoundedCornerShape(
+        when (spec.texture) {
+            CardTexture.KITTY_STAMP -> 22.dp
+            CardTexture.LILAC_LETTER -> 24.dp
+            CardTexture.JASMINE_LETTER -> 6.dp
+        }
+    )
+}
 
 @Composable
 fun materialMenuShape(): Shape =
@@ -384,9 +530,10 @@ fun materialCardElevation(scale: Float = 0.6f): CardElevation {
 @Composable
 fun materialButtonColors(): ButtonColors {
     val spec = LocalCardStyle.current
+    // 三套参考稿的主按钮都是深墨药丸（PWA #222 / Virgo #2E2D36 / 票夹 #23272d）
     return ButtonDefaults.buttonColors(
-        containerColor = spec.tint(MaterialTheme.colorScheme.primary),
-        contentColor = MaterialTheme.colorScheme.onPrimary,
+        containerColor = spec.tint(spec.buttonDark),
+        contentColor = spec.onButtonDark,
     )
 }
 
@@ -480,13 +627,16 @@ fun materialFabContainer(): Color =
 @Composable
 fun materialSwitchColors(): SwitchColors {
     val spec = LocalCardStyle.current
+    // 开关按皮肤：邮票黑轨白钮、丁香深墨、茉莉墨水蓝；关着是浅灰轨白钮
     return SwitchDefaults.colors(
-        checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-        checkedTrackColor = spec.tint(MaterialTheme.colorScheme.primary),
-        checkedBorderColor = spec.border,
-        uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        uncheckedTrackColor = spec.container,
-        uncheckedBorderColor = spec.border,
+        checkedThumbColor = Color.White,
+        checkedTrackColor = spec.tint(spec.switchOn),
+        checkedBorderColor = Color.Transparent,
+        checkedIconColor = spec.switchOn,
+        uncheckedThumbColor = Color.White,
+        uncheckedTrackColor = spec.switchOff,
+        uncheckedBorderColor = spec.switchOffBorder,
+        uncheckedIconColor = spec.switchOff,
     )
 }
 
@@ -494,9 +644,9 @@ fun materialSwitchColors(): SwitchColors {
 fun materialSliderColors(): SliderColors {
     val spec = LocalCardStyle.current
     return SliderDefaults.colors(
-        thumbColor = spec.tint(MaterialTheme.colorScheme.primary),
-        activeTrackColor = spec.tint(MaterialTheme.colorScheme.primary),
-        inactiveTrackColor = spec.container,
+        thumbColor = spec.tint(spec.switchOn),
+        activeTrackColor = spec.tint(spec.switchOn),
+        inactiveTrackColor = spec.switchOff,
         activeTickColor = MaterialTheme.colorScheme.onPrimary,
         inactiveTickColor = spec.border,
     )
@@ -506,9 +656,9 @@ fun materialSliderColors(): SliderColors {
 fun materialCheckboxColors(): CheckboxColors {
     val spec = LocalCardStyle.current
     return CheckboxDefaults.colors(
-        checkedColor = spec.tint(MaterialTheme.colorScheme.primary),
-        uncheckedColor = spec.border,
-        checkmarkColor = MaterialTheme.colorScheme.onPrimary,
+        checkedColor = spec.tint(spec.switchOn),
+        uncheckedColor = spec.inkFaint,
+        checkmarkColor = Color.White,
     )
 }
 
@@ -516,8 +666,8 @@ fun materialCheckboxColors(): CheckboxColors {
 fun materialRadioColors(): RadioButtonColors {
     val spec = LocalCardStyle.current
     return RadioButtonDefaults.colors(
-        selectedColor = spec.tint(MaterialTheme.colorScheme.primary),
-        unselectedColor = spec.border,
+        selectedColor = spec.tint(spec.switchOn),
+        unselectedColor = spec.inkFaint,
     )
 }
 
@@ -552,12 +702,15 @@ fun materialChipColors(): SelectableChipColors {
 @Composable
 fun materialTextFieldColors(): TextFieldColors {
     val spec = LocalCardStyle.current
+    // 邮票/丁香：浅灰圆角底（PWA #f5f5f7 / Virgo #F4F3F8）；茉莉：透明底只留一条发丝下划线
+    val jasmine = spec.texture == CardTexture.JASMINE_LETTER
     return TextFieldDefaults.colors(
-        focusedContainerColor = spec.container,
-        unfocusedContainerColor = spec.softContainer(0.75f),
-        disabledContainerColor = spec.softContainer(0.4f),
-        focusedIndicatorColor = spec.accent,
-        unfocusedIndicatorColor = spec.border,
+        focusedContainerColor = if (jasmine) Color.Transparent else spec.field,
+        unfocusedContainerColor = if (jasmine) Color.Transparent else spec.field,
+        disabledContainerColor = if (jasmine) Color.Transparent else spec.field.copy(alpha = spec.field.alpha * 0.6f),
+        focusedIndicatorColor = if (jasmine) spec.accent else Color.Transparent,
+        unfocusedIndicatorColor = if (jasmine) spec.hair else Color.Transparent,
+        cursorColor = spec.ink,
     )
 }
 
@@ -565,12 +718,14 @@ fun materialTextFieldColors(): TextFieldColors {
 @Composable
 fun materialOutlinedTextFieldColors(): TextFieldColors {
     val spec = LocalCardStyle.current
+    val jasmine = spec.texture == CardTexture.JASMINE_LETTER
     return OutlinedTextFieldDefaults.colors(
-        focusedContainerColor = spec.container,
-        unfocusedContainerColor = spec.softContainer(0.75f),
-        disabledContainerColor = spec.softContainer(0.4f),
-        focusedBorderColor = spec.accent,
-        unfocusedBorderColor = spec.border,
+        focusedContainerColor = if (jasmine) spec.container else spec.field,
+        unfocusedContainerColor = if (jasmine) spec.container else spec.field,
+        disabledContainerColor = spec.field.copy(alpha = spec.field.alpha * 0.6f),
+        focusedBorderColor = if (jasmine) spec.accent else spec.inkFaint,
+        unfocusedBorderColor = if (jasmine) spec.hair else Color.Transparent,
+        cursorColor = spec.ink,
     )
 }
 

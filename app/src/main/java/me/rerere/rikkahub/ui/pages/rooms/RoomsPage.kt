@@ -49,7 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import me.rerere.ai.provider.ProviderManager
-import me.rerere.ai.ui.MessageRole
+import me.rerere.ai.core.MessageRole
 import me.rerere.ai.ui.UIMessage
 import me.rerere.ai.ui.UIMessagePart
 import me.rerere.rikkahub.data.ai.backgroundTextGenerationParams
@@ -317,7 +317,7 @@ fun MomentsPage() {
         }
         Row {
             TextButton(colors = materialTextButtonColors(), onClick = {
-                imagePicker.launch(ActivityResultContracts.PickVisualMediaRequest(
+                imagePicker.launch(androidx.activity.result.PickVisualMediaRequest(
                     ActivityResultContracts.PickVisualMedia.ImageOnly))
             }) { Text("配图") }
             TextButton(colors = materialTextButtonColors(), enabled = (draft.isNotBlank() || pendingImages.isNotEmpty()) && !busy,

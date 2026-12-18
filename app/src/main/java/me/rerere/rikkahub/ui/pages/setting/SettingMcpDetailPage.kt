@@ -356,7 +356,7 @@ private fun McpCommonOptionsConfigure(
             ) {
                 Text(stringResource(R.string.setting_mcp_page_enable))
                 Spacer(Modifier.weight(1f))
-                Switch(colors = materialSwitchColors(), 
+                Switch(
                     checked = config.commonOptions.enable,
                     onCheckedChange = { enabled ->
                         update(
@@ -717,7 +717,7 @@ private fun McpToolCard(
                         text = stringResource(R.string.setting_mcp_page_needs_approval),
                         style = MaterialTheme.typography.labelSmall,
                     )
-                    Switch(colors = materialSwitchColors(), 
+                    Switch(
                         checked = tool.needsApproval,
                         onCheckedChange = onNeedsApprovalChange,
                         size = SwitchSize.Small
@@ -732,7 +732,7 @@ private fun McpToolCard(
                         text = "启用",
                         style = MaterialTheme.typography.labelSmall,
                     )
-                    Switch(colors = materialSwitchColors(), 
+                    Switch(
                         checked = tool.enable,
                         onCheckedChange = onEnableChange,
                         size = SwitchSize.Small

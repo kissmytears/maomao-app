@@ -369,7 +369,7 @@ fun AlbumPage() {
             return@RoomScaffold
         }
         TextButton(colors = materialTextButtonColors(), onClick = {
-            picker.launch(ActivityResultContracts.PickVisualMediaRequest(
+            picker.launch(androidx.activity.result.PickVisualMediaRequest(
                 ActivityResultContracts.PickVisualMedia.ImageOnly))
         }) { Text("选照片") }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }

@@ -21,6 +21,11 @@ import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 import me.rerere.rikkahub.data.datastore.DisplaySetting
 import me.rerere.rikkahub.ui.theme.LocalCardStyle
+import me.rerere.rikkahub.ui.theme.cardSurface
+import androidx.compose.material3.IconButtonColors
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
 
 // 顶部栏按钮的浮动胶囊容器，背景效果与底部输入框保持一致；
 // 背景单独一层，按 [showBackground] 淡入淡出，按钮本身始终显示
@@ -34,7 +39,7 @@ fun ChatTopBarCapsule(
 ) {
     val spec = LocalCardStyle.current
     val containerColor = spec.container
-    val barShape: Shape = when (displaySetting.topBarStyle) {
+    val barShape: RoundedCornerShape = when (displaySetting.topBarStyle) {
         "rounded" -> RoundedCornerShape(16.dp)
         "plain" -> RoundedCornerShape(0.dp)
         else -> CircleShape
@@ -44,29 +49,50 @@ fun ChatTopBarCapsule(
             displaySetting.topBarOpacity.coerceIn(0.2f, 1f) else 0f,
         label = "ChatTopBarCapsuleBackground",
     )
+    // 胶囊底：皮肤卡面色按「顶栏不透明度」淡入，不再叠 haze 玻璃白雾（那层白 tint 正是按钮发白的来源），
+    // 也不再对整块 Surface 做 graphicsLayer 透明（会把影子一起洗成灰白）
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
         if (backgroundAlpha > 0f) {
-            Surface(
+            Box(
                 modifier = Modifier
                     .matchParentSize()
-                    .graphicsLayer { alpha = backgroundAlpha }
-                    .clip(barShape)
-                    .chatInputHaze(
-                        hazeState = hazeState,
-                        displaySetting = displaySetting,
-                        containerColor = containerColor,
-                        shape = barShape,
-                    ),
-                shape = barShape,
-                border = BorderStroke(spec.borderWidth, spec.border),
-                shadowElevation = spec.shadowElevation * 0.5f,
-                color = if (displaySetting.enableBlurEffect) Color.Transparent else containerColor,
-                content = {},
+                    .cardSurface(
+                        spec.copy(
+                            container = containerColor.copy(
+                                alpha = maxOf(containerColor.alpha, 0.94f) * backgroundAlpha,
+                            ),
+                        ),
+                        barShape,
+                        shadowScale = 0.5f * backgroundAlpha,
+                    )
             )
         }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            content = content,
-        )
+        CompositionLocalProvider(LocalContentColor provides spec.ink) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                content = content,
+            )
+        }
     }
+}
+
+/** 顶栏图标钮：透明底 + 皮肤墨色，不再套 softContainer 的半透明白圆 */
+@Composable
+fun topBarIconButtonColors(): IconButtonColors {
+    val spec = LocalCardStyle.current
+    return IconButtonDefaults.iconButtonColors(
+        containerColor = Color.Transparent,
+        contentColor = spec.ink,
+    )
+}
+
+/** 顶栏两侧的圆钮底：皮肤卡面实色（磨砂/液态也压到 0.94 不透明）+ 皮肤投影，深浅色都不发白 */
+@Composable
+fun Modifier.topBarButtonSurface(): Modifier {
+    val spec = LocalCardStyle.current
+    return this.cardSurface(
+        spec.copy(container = spec.container.copy(alpha = maxOf(spec.container.alpha, 0.94f))),
+        CircleShape,
+        shadowScale = 0.6f,
+    )
 }

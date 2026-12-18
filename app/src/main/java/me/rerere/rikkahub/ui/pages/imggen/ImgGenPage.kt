@@ -239,7 +239,7 @@ private fun BottomBar(
     pagerState: PagerState,
     scope: CoroutineScope
 ) {
-    NavigationBar(containerColor = materialContainer(), shadowElevation = materialBarElevation())  {
+    NavigationBar(containerColor = materialContainer()) {
         NavigationBarItem(colors = materialNavItemColors(), 
             selected = 0 == pagerState.currentPage,
             label = {

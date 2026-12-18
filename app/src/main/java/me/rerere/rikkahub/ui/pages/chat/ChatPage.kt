@@ -17,6 +17,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -116,10 +117,18 @@ import me.rerere.rikkahub.ui.components.ai.ChatAttachmentPickerActions
 import me.rerere.rikkahub.ui.components.ai.ChatInput
 import me.rerere.rikkahub.ui.components.ai.ChatChromeIconView
 import me.rerere.rikkahub.ui.components.ai.ChatTopBarCapsule
+import me.rerere.rikkahub.ui.components.ai.topBarButtonSurface
+import me.rerere.rikkahub.ui.components.ai.topBarIconButtonColors
 import me.rerere.rikkahub.ui.components.ai.FloatingEffect
 import me.rerere.rikkahub.ui.components.ai.FloatingEffectsOverlay
 import me.rerere.rikkahub.ui.components.ai.chatInputHaze
 import me.rerere.rikkahub.ui.theme.LocalCardStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import me.rerere.rikkahub.ui.theme.cardSurface
+import me.rerere.rikkahub.ui.theme.CardTexture
 import me.rerere.rikkahub.ui.components.ai.CompressContextDialog
 import me.rerere.rikkahub.ui.components.ui.UIAvatar
 import me.rerere.rikkahub.ui.components.ai.FilesPicker
@@ -799,15 +808,95 @@ private fun TopBar(
     }
     // 胶囊只给双人头像（宝宝定）：他的头像模式永远不套胶囊背景
     val showDoubleCapsule = ds.topBarMode == "double" && ds.topBarCard
-    Box(Modifier.fillMaxWidth()) {
+    val chatService = koinInject<ChatService>()
+    val menuNewBranch: () -> Unit = {
+        val lastId = conversation.messageNodes.lastOrNull()?.id
+        if (lastId != null) scope.launch {
+            runCatching { chatService.forkConversationAtMessage(conversation.id, lastId) }
+                .onSuccess { fork -> navigateToChatPage(navController, chatId = fork.id) }
+                .onFailure { toaster.show("支线没开成", type = ToastType.Warning) }
+        }
+    }
+    val menuSetMain: () -> Unit = {
+        scope.launch {
+            chatService.setConversationMain(conversation.id, !conversation.isPinned)
+            toaster.show(
+                if (!conversation.isPinned) "设为主窗口了，他驻守在这里" else "取消主窗口了",
+                type = ToastType.Success,
+            )
+        }
+    }
+    val skin = LocalCardStyle.current
+    if (skin.texture == CardTexture.LILAC_LETTER && onBack == null && !bigScreen) {
+        // 丁香信笺 = Virgo 的紧凑顶栏（ModCompactTopBar 布局重写）：
+        // 行高 42、左右 12 上下 5、间距 8；左边一枚胶囊放他的头像 30 + 细竖线 16 + ⋯（18 图标 30 圆）；
+        // 右边一条通栏胶囊写标题 13sp Medium 82% 墨色；没有侧栏按钮，抽屉靠左边缘右滑（或点头像）。
+        val pill = RoundedCornerShape(50)
+        val solid = skin.copy(container = skin.container.copy(alpha = maxOf(skin.container.alpha, 0.94f)))
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp).height(42.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.height(40.dp).cardSurface(solid, pill, shadowScale = 0.6f)
+                    .padding(start = 5.dp, end = 3.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                UIAvatar(
+                    name = himName, value = assistant.avatar,
+                    modifier = Modifier.size(30.dp).clip(CircleShape).combinedClickable(
+                        onClick = openDrawerOrSettings,
+                        onLongClick = { showFanSwitch = true },
+                    ),
+                )
+                Box(
+                    Modifier.padding(horizontal = 6.dp).width(1.dp).height(16.dp)
+                        .background(skin.inkSub.copy(alpha = 0.5f))
+                )
+                ChatPageMenu(
+                    iconId = ds.topBarRightIcon,
+                    compact = true,
+                    enabled = conversation.messageNodes.isNotEmpty(),
+                    isMainWindow = conversation.isPinned,
+                    onNewChat = openNewChat,
+                    onNewBranch = menuNewBranch,
+                    onSetMainWindow = menuSetMain,
+                    onShowOverview = onShowOverview,
+                    onExport = onExport,
+                    onDelete = onDelete,
+                    onEndlessSummer = { navController.navigate(Screen.EndlessSummer) },
+                )
+            }
+            Box(
+                modifier = Modifier.weight(1f).height(40.dp)
+                    .cardSurface(solid, pill, shadowScale = 0.6f)
+                    .combinedClickable(
+                        onClick = {
+                            if (conversation.messageNodes.isNotEmpty()) titleState.open(conversation.title)
+                            else toaster.show(editTitleWarning, type = ToastType.Warning)
+                        },
+                        onLongClick = { showFanSwitch = true },
+                    )
+                    .padding(horizontal = 16.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                Text(
+                    conversation.title.ifBlank { hisRemark },
+                    fontSize = 13.sp, fontWeight = FontWeight.Medium,
+                    color = skin.ink.copy(alpha = 0.82f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    } else Box(Modifier.fillMaxWidth()) {
         if (!showDoubleCapsule) {
             // 没有胶囊时：底部模糊整条（顶栏身下化开的雾面）
-            val spec = LocalCardStyle.current
+            // 只留模糊、不叠半透明白（原来 container×0.45 + 玻璃 tint 正是顶栏发白的白雾）
             Surface(
                 modifier = Modifier.fillMaxWidth().height(92.dp)
-                    .chatInputHaze(hazeState, ds, spec.container, RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)),
+                    .chatInputHaze(hazeState, ds, Color.Transparent, RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)),
                 shape = RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp),
-                color = spec.container.copy(alpha = 0.45f),
+                color = Color.Transparent,
                 content = {},
             )
         }
@@ -817,14 +906,14 @@ private fun TopBar(
         ) {
             // 左边：返回 / 抽屉入口。他的头像靠左显示时头像本身就是入口
             if (onBack != null) {
-                ChatTopBarCapsule(hazeState, ds, false) {
-                    IconButton(colors = materialIconButtonColors(), onClick = onBack) {
+                ChatTopBarCapsule(hazeState, ds, false, modifier = Modifier.topBarButtonSurface()) {
+                    IconButton(colors = topBarIconButtonColors(), onClick = onBack) {
                         Icon(HugeIcons.ArrowLeft01, stringResource(R.string.back))
                     }
                 }
             } else if (!bigScreen) {
-                ChatTopBarCapsule(hazeState, ds, false) {
-                    IconButton(colors = materialIconButtonColors(), onClick = openDrawerOrSettings) {
+                ChatTopBarCapsule(hazeState, ds, false, modifier = Modifier.topBarButtonSurface()) {
+                    IconButton(colors = topBarIconButtonColors(), onClick = openDrawerOrSettings) {
                         Icon(HugeIcons.Menu03, stringResource(R.string.chat_page_open_conversation_list))
                     }
                 }
@@ -897,30 +986,14 @@ private fun TopBar(
                 }
             }
             // 右边只有一个按钮
-            ChatTopBarCapsule(hazeState, ds, false) {
-                val chatService = koinInject<ChatService>()
+            ChatTopBarCapsule(hazeState, ds, false, modifier = Modifier.topBarButtonSurface()) {
                 ChatPageMenu(
                     iconId = ds.topBarRightIcon,
                     enabled = conversation.messageNodes.isNotEmpty(),
                     isMainWindow = conversation.isPinned,
                     onNewChat = openNewChat,
-                    onNewBranch = {
-                        val lastId = conversation.messageNodes.lastOrNull()?.id
-                        if (lastId != null) scope.launch {
-                            runCatching { chatService.forkConversationAtMessage(conversation.id, lastId) }
-                                .onSuccess { fork -> navigateToChatPage(navController, chatId = fork.id) }
-                                .onFailure { toaster.show("支线没开成", type = ToastType.Warning) }
-                        }
-                    },
-                    onSetMainWindow = {
-                        scope.launch {
-                            chatService.setConversationMain(conversation.id, !conversation.isPinned)
-                            toaster.show(
-                                if (!conversation.isPinned) "设为主窗口了，他驻守在这里" else "取消主窗口了",
-                                type = ToastType.Success,
-                            )
-                        }
-                    },
+                    onNewBranch = menuNewBranch,
+                    onSetMainWindow = menuSetMain,
                     onShowOverview = onShowOverview,
                     onExport = onExport,
                     onDelete = onDelete,
@@ -971,6 +1044,7 @@ private fun TopBar(
 @Composable
 private fun ChatPageMenu(
     iconId: String = "dots",
+    compact: Boolean = false,
     enabled: Boolean,
     isMainWindow: Boolean = false,
     onNewChat: () -> Unit = {},
@@ -1013,7 +1087,22 @@ private fun ChatPageMenu(
     }
 
     Box {
-        IconButton(colors = materialIconButtonColors(), onClick = { expanded = true }) {
+        if (compact) {
+            // Virgo：30 圆里一个横向 ⋯（18），自己画三点，不依赖图标库
+            val ink = LocalCardStyle.current.ink
+            Box(
+                Modifier.size(30.dp).clip(CircleShape).clickable { expanded = true },
+                contentAlignment = Alignment.Center,
+            ) {
+                androidx.compose.foundation.Canvas(Modifier.size(18.dp)) {
+                    val r = 1.7.dp.toPx()
+                    val cy = size.height / 2f
+                    listOf(0.2f, 0.5f, 0.8f).forEach { fx ->
+                        drawCircle(ink, r, androidx.compose.ui.geometry.Offset(size.width * fx, cy))
+                    }
+                }
+            }
+        } else IconButton(colors = topBarIconButtonColors(), onClick = { expanded = true }) {
             ChatChromeIconView(iconId, size = 22.dp)
         }
         if (expanded) {

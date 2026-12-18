@@ -120,7 +120,7 @@ fun DesktopPhotoSection(
                     colors = materialTextButtonColors(), enabled = !busy,
                     onClick = {
                         addPicker.launch(
-                            ActivityResultContracts.PickVisualMediaRequest(
+                            androidx.activity.result.PickVisualMediaRequest(
                                 ActivityResultContracts.PickVisualMedia.ImageOnly,
                             )
                         )
@@ -164,7 +164,7 @@ fun DesktopPhotoSection(
                         TextButton(colors = materialTextButtonColors(), enabled = !busy, onClick = {
                             replaceId = photo.id
                             replacePicker.launch(
-                                ActivityResultContracts.PickVisualMediaRequest(
+                                androidx.activity.result.PickVisualMediaRequest(
                                     ActivityResultContracts.PickVisualMedia.ImageOnly,
                                 )
                             )
@@ -209,7 +209,7 @@ fun DesktopPhotoSection(
                     modifier = Modifier.cardSurface(spec, RoundedCornerShape(8.dp), 0.35f)
                         .clickable(enabled = !busy) {
                             addPicker.launch(
-                                ActivityResultContracts.PickVisualMediaRequest(
+                                androidx.activity.result.PickVisualMediaRequest(
                                     ActivityResultContracts.PickVisualMedia.ImageOnly,
                                 )
                             )

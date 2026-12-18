@@ -5,6 +5,7 @@ import me.rerere.rikkahub.ui.theme.materialSwitchColors
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -53,6 +54,10 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.fastForEachIndexed
 import me.rerere.rikkahub.ui.theme.CustomColors
 import me.rerere.rikkahub.ui.theme.LocalCardStyle
+import me.rerere.rikkahub.ui.theme.CardTexture
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.em
 import me.rerere.rikkahub.ui.theme.cardSurface
 import me.rerere.rikkahub.ui.theme.materialPill
 
@@ -180,8 +185,8 @@ fun cardGroupItemShape(index: Int, count: Int): Shape {
     return RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
 }
 
-// 设置图标照家里小猫屋（maomao-desktop .tile）：30x30、圆角9、底 #e9e9ec、
-// 线描图标 18、色 #5c5c62；深色时底色压暗。不要原版彩色大圆底。
+// 设置图标跟皮肤：小猫邮票照 PWA .tile（灰底小方块 30×.8、圆角 9×.8、线描 #5c5c62）；
+// 丁香信笺照 Virgo 抽屉（不要底块，只画 #5E5C68 线描）；茉莉旧信照票夹（淡墨 #b9bec6 线描）。
 @Composable
 fun CardGroupIcon(
     icon: ImageVector,
@@ -189,19 +194,19 @@ fun CardGroupIcon(
     containerColor: Color = MaterialTheme.colorScheme.secondaryContainer,
     contentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
 ) {
-    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val spec = LocalCardStyle.current
     Box(
         modifier = modifier
-            .size(30.dp)
-            .clip(RoundedCornerShape(9.dp))
-            .background(if (dark) Color(0xFF2E2E33) else Color(0xFFE9E9EC)),
+            .size(spec.iconTileSize)
+            .clip(RoundedCornerShape(spec.iconTileCorner))
+            .background(spec.iconTile),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            modifier = Modifier.size(18.dp),
-            tint = if (dark) Color(0xFFC9C9CF) else Color(0xFF5C5C62),
+            modifier = Modifier.size(spec.iconSize),
+            tint = spec.iconTint,
         )
     }
 }
@@ -254,13 +259,13 @@ private fun CardGroupFormItem(
                         verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
                         item.headlineContent?.let { headline ->
-                            ProvideTextStyle(MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold), headline)
+                            ProvideTextStyle(skinItemTitleStyle(), headline)
                         }
                         item.supportingContent?.let { supporting ->
                             CompositionLocalProvider(
-                                LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant
+                                LocalContentColor provides LocalCardStyle.current.inkSub
                             ) {
-                                ProvideTextStyle(MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp), supporting)
+                                ProvideTextStyle(skinItemNoteStyle(), supporting)
                             }
                         }
                     }
@@ -284,20 +289,19 @@ private fun CardGroupListItem(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
 
+    val groupCorner = LocalCardStyle.current.groupCorner
     val topCorner by animateDpAsState(
-        targetValue = if (isPressed || count == 1 || isFirst) CardGroupCorner else CardGroupInnerCorner,
+        targetValue = if (isPressed || count == 1 || isFirst) groupCorner else CardGroupInnerCorner,
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
     )
     val bottomCorner by animateDpAsState(
-        targetValue = if (isPressed || count == 1 || isLast) CardGroupCorner else CardGroupInnerCorner,
+        targetValue = if (isPressed || count == 1 || isLast) groupCorner else CardGroupInnerCorner,
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
     )
 
     ListItem(
         headlineContent = {
-            ProvideTextStyle(
-                MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-            ) { item.headlineContent?.invoke() }
+            ProvideTextStyle(skinItemTitleStyle()) { item.headlineContent?.invoke() }
         },
         modifier = item.modifier
             .fillMaxWidth()
@@ -322,9 +326,9 @@ private fun CardGroupListItem(
         supportingContent = item.supportingContent?.let { supporting ->
             {
                 CompositionLocalProvider(
-                    LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant
+                    LocalContentColor provides LocalCardStyle.current.inkSub
                 ) {
-                    ProvideTextStyle(MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp)) { supporting() }
+                    ProvideTextStyle(skinItemNoteStyle()) { supporting() }
                 }
             }
         },
@@ -346,23 +350,37 @@ fun CardGroup(
     scope.content()
 
     Column(modifier = modifier) {
+        val spec = LocalCardStyle.current
         if (title != null) {
-            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+            // 分组小标题跟皮肤：邮票 PWA .group-label 粗黑；丁香 Virgo 小标 12.5 粗 #6F6D79；
+            // 茉莉票夹 .section-head 12sp 字距 .42em 灰 + 右侧发丝线
+            CompositionLocalProvider(LocalContentColor provides spec.groupLabelColor) {
                 ProvideTextStyle(
-                    MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    MaterialTheme.typography.titleMedium.copy(
+                        fontSize = spec.groupLabelSize.sp,
+                        fontWeight = if (spec.texture == CardTexture.JASMINE_LETTER) FontWeight.Normal else FontWeight.Bold,
+                        letterSpacing = spec.groupLabelSpacing.em,
+                        fontFamily = FontFamily.Default,
+                    )
                 ) {
-                    Box(modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 10.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp, bottom = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         title()
+                        if (spec.texture == CardTexture.JASMINE_LETTER) {
+                            Spacer(Modifier.size(10.dp))
+                            Box(Modifier.weight(1f).height(1.dp).background(spec.hair))
+                        }
                     }
                 }
             }
         }
         val count = scope.items.size
-        val spec = LocalCardStyle.current
         Column(
             modifier = Modifier.cardSurface(
                 spec,
-                shape = RoundedCornerShape(28.dp),
+                shape = RoundedCornerShape(spec.groupCorner),
             )
         ) {
         scope.items.fastForEachIndexed { index, item ->
@@ -373,10 +391,15 @@ fun CardGroup(
                 CardGroupListItem(item = item, count = count, index = index)
             }
             if (index != count - 1) {
-                // 行间细线左缩进 62（图标30+间距），照家里设置页
+                // 行间发丝线：邮票 #eeeeef 左缩进到文字、丁香 #E4E3EA、茉莉 #e7e9ed 两侧留白
                 Box(
-                    Modifier.fillMaxWidth().height(1.dp).offset(x = 62.dp)
-                        .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
+                    Modifier.fillMaxWidth()
+                        .padding(
+                            start = if (spec.texture == CardTexture.JASMINE_LETTER) 16.dp else 56.dp,
+                            end = if (spec.texture == CardTexture.JASMINE_LETTER) 16.dp else 0.dp,
+                        )
+                        .height(if (spec.texture == CardTexture.LILAC_LETTER) 0.8.dp else 1.dp)
+                        .background(spec.hair)
                 )
             }
         }
@@ -422,4 +445,35 @@ private fun CardGroupPreview() {
             }
         }
     }
+}
+
+
+/** 列表行标题：邮票 PWA .name（16×.8 粗）/ Virgo 抽屉 15sp / 票夹 13.5 字距 .1em */
+@Composable
+internal fun skinItemTitleStyle(): TextStyle {
+    val spec = LocalCardStyle.current
+    return MaterialTheme.typography.bodyLarge.copy(
+        fontSize = spec.itemTitleSize.sp,
+        fontWeight = when (spec.texture) {
+            CardTexture.KITTY_STAMP -> FontWeight.SemiBold
+            CardTexture.LILAC_LETTER -> FontWeight.Medium
+            CardTexture.JASMINE_LETTER -> FontWeight.Normal
+        },
+        letterSpacing = spec.itemTitleSpacing.em,
+        color = spec.ink,
+        fontFamily = FontFamily.Default,
+    )
+}
+
+/** 列表行白话注释：邮票 .rsub 灰 / Virgo 11.5 #8E8C98 / 票夹 .small 11sp 淡墨 */
+@Composable
+internal fun skinItemNoteStyle(): TextStyle {
+    val spec = LocalCardStyle.current
+    return MaterialTheme.typography.bodyMedium.copy(
+        fontSize = spec.itemNoteSize.sp,
+        lineHeight = (spec.itemNoteSize * 1.55f).sp,
+        letterSpacing = if (spec.texture == CardTexture.JASMINE_LETTER) 0.06.em else 0.em,
+        color = spec.inkSub,
+        fontFamily = FontFamily.Default,
+    )
 }

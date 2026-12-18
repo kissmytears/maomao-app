@@ -363,7 +363,7 @@ fun SettingBubblePage(section: String = "avatar", vm: SettingVM = koinViewModel(
                         )
                         if (cfg.style != "none") {
                             sliderItem(
-                                "$label大小",
+                                "${label}大小",
                                 "${(cfg.sizeRatio * 100).roundToInt()}%",
                                 cfg.sizeRatio,
                                 0.5f..1.6f,
@@ -1430,7 +1430,6 @@ private fun PreviewBubble(text: String, color: Color, ds: DisplaySetting, fontFa
     }
 }
 
-@Composable
 internal fun me.rerere.rikkahub.ui.components.ui.CardGroupScope.sliderItem(
     label: String,
     valueText: String,
@@ -1702,8 +1701,6 @@ private fun ColorCardRow(selectedArgb: Long, onSelect: (Long) -> Unit) {
 }
 
 @Composable
-
-@Composable
 private fun IconChoiceRow(selected: String, onPick: (String) -> Unit) {
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ChatChromeIcon.options.forEach { (id, label) ->
@@ -1737,6 +1734,7 @@ private fun IconChoiceCard(id: String, label: String, selected: Boolean, onClick
     }
 }
 
+@Composable
 internal fun ChoiceCard(label: String, selected: Boolean, onClick: () -> Unit) {
     Box(
         modifier = Modifier
