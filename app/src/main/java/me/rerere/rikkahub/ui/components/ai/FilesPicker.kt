@@ -1,5 +1,8 @@
 package me.rerere.rikkahub.ui.components.ai
 
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialTonalButtonColors
+
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
@@ -22,6 +25,21 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
+import me.rerere.rikkahub.ui.theme.LocalCardStyle
+import me.rerere.rikkahub.ui.theme.cardSurface
 import androidx.compose.material3.Badge
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -58,7 +76,6 @@ import me.rerere.hugeicons.stroke.Camera01
 import me.rerere.hugeicons.stroke.Codesandbox
 import me.rerere.hugeicons.stroke.ComputerTerminal01
 import me.rerere.hugeicons.stroke.Files02
-import me.rerere.hugeicons.stroke.Folder01
 import me.rerere.hugeicons.stroke.Image02
 import me.rerere.hugeicons.stroke.MusicNote03
 import me.rerere.hugeicons.stroke.Package
@@ -66,7 +83,20 @@ import me.rerere.hugeicons.stroke.Package01
 import me.rerere.hugeicons.stroke.PaintBoard
 import me.rerere.hugeicons.stroke.Settings02
 import me.rerere.hugeicons.stroke.Video01
-import me.rerere.hugeicons.stroke.Voice
+import me.rerere.hugeicons.stroke.Search01
+import me.rerere.hugeicons.stroke.Mic01
+import me.rerere.hugeicons.stroke.Earth
+import me.rerere.hugeicons.stroke.MoneyBag02
+import me.rerere.hugeicons.stroke.Bookshelf01
+import me.rerere.hugeicons.stroke.Sparkles
+import me.rerere.ai.provider.ProviderQuota
+import me.rerere.ai.provider.supportsQuota
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import me.rerere.rikkahub.ui.context.LocalToaster
+import me.rerere.ui.toast.ToastType
+import androidx.compose.foundation.layout.fillMaxSize
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.Screen
 import me.rerere.rikkahub.data.ai.mcp.McpManager
@@ -82,7 +112,6 @@ import me.rerere.rikkahub.ui.context.LocalNavController
 import me.rerere.rikkahub.ui.context.LocalSettings
 import me.rerere.rikkahub.ui.hooks.ChatInputState
 import me.rerere.rikkahub.utils.formatNumber
-import me.rerere.workspace.WorkspaceShellStatus
 import org.koin.compose.koinInject
 
 // 顺序决定切换方向：往后是进入下一级，往前是返回
@@ -133,8 +162,6 @@ internal fun FilesPicker(
     val boundWorkspace = remember(workspaces, assistant.workspaceId) {
         workspaces.find { it.id == assistant.workspaceId?.toString() }
     }
-    val showCwd = boundWorkspace != null && boundWorkspace.shellStatus == WorkspaceShellStatus.READY.name
-    var showCwdSheet by remember { mutableStateOf(false) }
 
     var page by remember { mutableStateOf(FilesPickerPage.MAIN) }
     // 在子页面时，返回键回到上一级而不是关闭 sheet
@@ -190,196 +217,42 @@ internal fun FilesPicker(
                 onBack = { page = FilesPickerPage.SEARCH },
             )
 
-            // 矮屏上放不下时可以滚动，避免底部的压缩对话等入口被挤出屏幕
-            FilesPickerPage.MAIN -> Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp)
-                    .padding(bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                AttachmentGrid(
-                    actions = buildList {
-                        add(AttachmentAction(HugeIcons.Camera01, R.string.take_picture, onTakePic))
-                        add(AttachmentAction(HugeIcons.Image02, R.string.photo, onPickImage))
-                        add(AttachmentAction(HugeIcons.PaintBoard, R.string.sketch, onSketch))
-                        if (provider != null && provider is ProviderSetting.Google) {
-                            add(AttachmentAction(HugeIcons.Video01, R.string.video, onPickVideo))
-                            add(AttachmentAction(HugeIcons.MusicNote03, R.string.audio, onPickAudio))
-                        }
-                        add(AttachmentAction(HugeIcons.Files02, R.string.upload_file, onPickFile))
-                        onStartVoiceMode?.let { start ->
-                            add(AttachmentAction(HugeIcons.Voice, R.string.chat_page_voice_title, start))
-                        }
-                    }
-                )
 
-                // 分段列表：各项按显示条件依次占位，首尾项才有大圆角
-                val showWorkspace = workspaces.isNotEmpty()
-                val showMcp = settings.mcpServers.isNotEmpty()
-                // 限制了上下文消息数就是滚动上下文，旧消息会自动移出，不需要压缩
-                val showCompress = assistant.contextMessageLimit <= 0
-                val itemCount = 2 + listOf(showWorkspace, showWorkspace && showCwd, showMcp, showCompress).count { it }
-                var itemIndex = 0
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-                ) {
-                    SearchPickerListItem(
-                        enableSearch = assistant.enableWebSearch,
-                        settings = settings,
-                        model = chatModel,
-                        shapes = ListItemDefaults.segmentedShapes(index = itemIndex++, count = itemCount),
-                        onClick = { page = FilesPickerPage.SEARCH },
-                    )
-
-                    if (showWorkspace) {
-                        WorkspacePickerListItem(
-                            assistant = assistant,
-                            workspaces = workspaces,
-                            shapes = ListItemDefaults.segmentedShapes(index = itemIndex++, count = itemCount),
-                            onUpdateAssistant = onUpdateAssistant,
-                            onNavigateToDetail = { id ->
-                                onDismiss()
-                                navController.navigate(Screen.WorkspaceDetail(id))
-                            },
-                            onNavigateToTerminal = { id ->
-                                onDismiss()
-                                navController.navigate(Screen.WorkspaceTerminal(id))
-                            },
-                            onNavigateToManage = {
-                                onDismiss()
-                                navController.navigate(Screen.Workspaces)
-                            },
-                        )
-
-                        // Workspace CWD
-                        if (showCwd) {
-                            SegmentedListItem(
-                                onClick = { showCwdSheet = true },
-                                shapes = ListItemDefaults.segmentedShapes(index = itemIndex++, count = itemCount),
-                                leadingContent = {
-                                    Icon(
-                                        imageVector = HugeIcons.Folder01,
-                                        contentDescription = stringResource(R.string.workspace_cwd_select_directory),
-                                    )
-                                },
-                                trailingContent = {
-                                    Icon(HugeIcons.ArrowRight01, contentDescription = null)
-                                },
-                            ) {
-                                Text(
-                                    text = conversation.workspaceCwd ?: boundWorkspace?.workspaceDir().orEmpty(),
-                                    // 路径的末尾更有辨识度，放不下时省略开头
-                                    maxLines = 1,
-                                    overflow = TextOverflow.StartEllipsis,
-                                )
-                            }
-                        }
-                    }
-
-                    if (showMcp) {
-                        McpPickerListItem(
-                            assistant = assistant,
-                            servers = settings.mcpServers,
-                            mcpManager = mcpManager,
-                            shapes = ListItemDefaults.segmentedShapes(index = itemIndex++, count = itemCount),
-                            onClick = { page = FilesPickerPage.MCP },
-                        )
-                    }
-
-                    // Extensions (Quick Messages + Prompt Injections + Skills)
-                    val activeCount =
-                        assistant.quickMessageIds.size +
-                            assistant.modeInjectionIds.size +
-                            assistant.lorebookIds.size +
-                            assistant.enabledSkills.size
-                    SegmentedListItem(
-                        onClick = { page = FilesPickerPage.EXTENSIONS },
-                        shapes = ListItemDefaults.segmentedShapes(index = itemIndex++, count = itemCount),
-                        leadingContent = {
-                            Icon(
-                                imageVector = HugeIcons.Package,
-                                contentDescription = null,
-                            )
-                        },
-                        trailingContent = {
-                            if (activeCount > 0) {
-                                CountBadge(count = activeCount)
-                            }
-                        },
-                    ) {
-                        Text(stringResource(R.string.assistant_page_tab_extensions))
-                    }
-
-                    // Compress History Button
-                    if (showCompress) {
-                        SegmentedListItem(
-                            onClick = { onShowCompressDialogChange(true) },
-                            shapes = ListItemDefaults.segmentedShapes(index = itemIndex++, count = itemCount),
-                            leadingContent = {
-                                Icon(
-                                    imageVector = HugeIcons.Package01,
-                                    contentDescription = null,
-                                )
-                            },
-                            trailingContent = {
-                                val contextTokens = remember(conversation.messageNodes) {
-                                    conversation.lastContextTokens()
-                                }
-                                val contextLength = chatModel?.contextLength?.takeIf { it > 0 }
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                ) {
-                                    Column(horizontalAlignment = Alignment.End) {
-                                        if (conversation.messageNodes.isNotEmpty()) {
-                                            Text(
-                                                text = stringResource(R.string.chat_page_message_count, conversation.messageNodes.size),
-                                                style = MaterialTheme.typography.labelMedium,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
-                                        }
-                                        if (contextTokens != null && contextLength != null) {
-                                            Text(
-                                                text = "${contextTokens.formatNumber()} / ${contextLength.formatNumber()}",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
-                                        }
-                                    }
-                                    if (contextTokens != null && contextLength != null) {
-                                        ContextUsageRing(fraction = contextTokens.toFloat() / contextLength)
-                                    }
-                                }
-                            },
-                        ) {
-                            Text(stringResource(R.string.chat_page_compress_context))
-                        }
-                    }
-                }
-            }
+            // 加号菜单：功能照 Virgo 清单，样子照图二卡片大小错落+玻璃材质（卡片质感×材质三档）
+            FilesPickerPage.MAIN -> PlusMenuCards(
+                state = state,
+                assistant = assistant,
+                settings = settings,
+                conversation = conversation,
+                chatModel = chatModel,
+                workspaces = workspaces,
+                boundWorkspaceName = boundWorkspace?.name,
+                onTakePic = onTakePic,
+                onPickImage = onPickImage,
+                onPickVideo = onPickVideo,
+                onPickFile = onPickFile,
+                onSketch = onSketch,
+                onStartVoiceMode = onStartVoiceMode,
+                onSearch = { page = FilesPickerPage.SEARCH },
+                onMcp = { page = FilesPickerPage.MCP },
+                onExtensions = { page = FilesPickerPage.EXTENSIONS },
+                onCompress = { onShowCompressDialogChange(true) },
+                onDismiss = onDismiss,
+            )
         }
     }
 
-    if (showCwdSheet && boundWorkspace != null) {
-        WorkspaceCwdPickerSheet(
-            workspaceId = boundWorkspace.id,
-            workspaceDir = boundWorkspace.workspaceDir(),
-            currentCwd = conversation.workspaceCwd,
-            onSelectCwd = { newCwd ->
-                onUpdateWorkspaceCwd(newCwd)
-            },
-            onDismiss = { showCwdSheet = false },
-        )
-    }
 
     // Compress Context Dialog
     if (showCompressDialog) {
-        CompressContextDialog(onDismiss = {
-            onShowCompressDialogChange(false)
-            onDismiss()
-        }, onConfirm = onCompressContext)
+        CompressContextDialog(
+            messages = conversation.currentMessages,
+            onDismiss = {
+                onShowCompressDialogChange(false)
+                onDismiss()
+            },
+            onConfirm = onCompressContext,
+        )
     }
 }
 
@@ -419,14 +292,14 @@ private fun WorkspacePickerListItem(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (boundWorkspace != null) {
-                    IconButton(onClick = { onNavigateToDetail(boundWorkspace.id) }) {
+                    IconButton(colors = materialIconButtonColors(), onClick = { onNavigateToDetail(boundWorkspace.id) }) {
                         Icon(
                             imageVector = HugeIcons.Settings02,
                             contentDescription = stringResource(R.string.workspace_detail),
                         )
                     }
                     if (boundWorkspace.supportsTerminal()) {
-                        IconButton(onClick = { onNavigateToTerminal(boundWorkspace.id) }) {
+                        IconButton(colors = materialIconButtonColors(), onClick = { onNavigateToTerminal(boundWorkspace.id) }) {
                             Icon(
                                 imageVector = HugeIcons.ComputerTerminal01,
                                 contentDescription = stringResource(R.string.workspace_terminal),
@@ -481,7 +354,7 @@ private fun ExtensionPickerPage(
         SheetHeader(
             title = stringResource(R.string.assistant_page_tab_extensions),
             navigationIcon = {
-                IconButton(onClick = onBack) {
+                IconButton(colors = materialIconButtonColors(), onClick = onBack) {
                     Icon(HugeIcons.ArrowLeft01, contentDescription = stringResource(R.string.back))
                 }
             },
@@ -546,7 +419,7 @@ private fun AttachmentTile(
     action: AttachmentAction,
     modifier: Modifier = Modifier,
 ) {
-    FilledTonalButton(
+    FilledTonalButton(colors = materialTonalButtonColors(), 
         onClick = action.onClick,
         // 按下时圆角收紧
         shapes = ButtonDefaults.shapes(
@@ -618,4 +491,254 @@ private fun AttachmentGridPreview() {
         ),
         modifier = Modifier.padding(16.dp),
     )
+}
+
+/** 颜文字分类（表情包面板顶部药丸切换用，点一下插入输入框不关面板）。 */
+internal val KaomojiCategories: List<Pair<String, List<String>>> = listOf(
+    "开心" to listOf("(˶ᵔᵕᵔ˶)", "(≧▽≦)", "(๑˃ᴗ˂)ﻭ", "ヽ(✿ﾟ▽ﾟ)ノ", "(´▽`ʃ♡ƪ)", "(☆▽☆)", "(o´▽`o)", "(*^▽^*)"),
+    "撒娇" to listOf("(˶˃ ᵕ ˂˶)", "(´,,•ω•,,)♡", "(๑•́ ₃ •̀๑)", "(つ≧▽≦)つ", "(づ￣ ³￣)づ", "(♡˙︶˙♡)", "(˶>⩊<˶)", "(⁄ ⁄•⁄ω⁄•⁄ ⁄)"),
+    "委屈" to listOf("(´；ω；`)", "(｡•́︿•̀｡)", "(；′⌒`)", "(ó﹏ò｡)", "(>_<)", "(╥﹏╥)", "(´-ω-`)", "(｡ŏ﹏ŏ)"),
+    "生气" to listOf("(╯°□°）╯", "(¬_¬)", "(￣へ￣)", "(｀Д´)", "(╬◣д◢)", "(눈_눈)", "( •̀ω•́ )✧", "(ᗒᗣᗕ)՞"),
+    "猫猫" to listOf("(=^･ω･^=)", "(ฅ^•ﻌ•^ฅ)", "ฅ(•ㅅ•❀)ฅ", "(=①ω①=)", "ᓚᘏᗢ", "(=｀ω´=)", "(^･o･^)ﾉ”", "(=^‥^=)"),
+    "爱心" to listOf("(♡˙︶˙♡)", "♡(˃͈ દ ˂͈ ༶ )", "(´∀｀)♡", "♡＾▽＾♡", "( ˘ ³˘)♥", "(●♡∀♡)", "♡( ◡‿◡ )", "(❤ ω ❤)"),
+)
+
+/** 加号菜单三页错落卡（宝宝定）：左页一起、默认固定中间页、右页工具。全部套卡片质感×材质三档。 */
+@Composable
+private fun PlusMenuCards(
+    state: ChatInputState,
+    assistant: Assistant,
+    settings: Settings,
+    conversation: Conversation,
+    chatModel: Model?,
+    workspaces: List<WorkspaceEntity>,
+    boundWorkspaceName: String?,
+    onTakePic: () -> Unit,
+    onPickImage: () -> Unit,
+    onPickVideo: () -> Unit,
+    onPickFile: () -> Unit,
+    onSketch: () -> Unit,
+    onStartVoiceMode: (() -> Unit)?,
+    onSearch: () -> Unit,
+    onMcp: () -> Unit,
+    onExtensions: () -> Unit,
+    onCompress: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val spec = LocalCardStyle.current
+    val navController = LocalNavController.current
+    val toaster = LocalToaster.current
+
+    @Composable
+    fun Card(
+        modifier: Modifier,
+        height: androidx.compose.ui.unit.Dp,
+        onClick: () -> Unit,
+        content: @Composable () -> Unit,
+    ) {
+        Box(
+            modifier.height(height)
+                .cardSurface(spec, RoundedCornerShape(24.dp), shadowScale = 0.8f)
+                .clickable { onClick() }
+                .padding(16.dp),
+        ) { content() }
+    }
+    @Composable
+    fun Small(icon: ImageVector?, label: String, modifier: Modifier, onClick: () -> Unit) {
+        Card(modifier, 96.dp, onClick) {
+            Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center) {
+                if (icon != null) Icon(icon, null, Modifier.size(26.dp))
+                Text(label, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+            }
+        }
+    }
+
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp)) {
+        // 三页：左一起 / 中间（默认）/ 右工具
+        val pagerState = rememberPagerState(initialPage = 1) { 3 }
+        HorizontalPager(state = pagerState, modifier = Modifier.fillMaxWidth()) { pagerPage ->
+            if (pagerPage == 0) {
+                // 左页：一起（一起听/一起看/一起读真页；见面邀约先占位，下次再做）
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Card(Modifier.weight(1.15f), 168.dp, {
+                            onDismiss(); navController.navigate(Screen.Music)
+                        }) {
+                            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
+                                Icon(HugeIcons.MusicNote03, null, Modifier.size(28.dp).align(Alignment.End))
+                                Column {
+                                    Text("一起听", fontSize = 18.sp, fontFamily = spec.titleFont)
+                                    Text("和他一起听", fontSize = 12.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Card(Modifier.fillMaxWidth(), 78.dp, {
+                                onDismiss(); navController.navigate(Screen.Movie)
+                            }) {
+                                Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center) {
+                                    Icon(HugeIcons.Video01, null, Modifier.size(24.dp))
+                                    Text("一起看", fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+                                }
+                            }
+                            Card(Modifier.fillMaxWidth(), 78.dp, {
+                                onDismiss(); navController.navigate(Screen.CoRead)
+                            }) {
+                                Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center) {
+                                    Icon(HugeIcons.Bookshelf01, null, Modifier.size(24.dp))
+                                    Text("一起读", fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+                                }
+                            }
+                        }
+                    }
+                }
+            } else if (pagerPage == 1) {
+                // 中间页（默认固定停这里）：照片/拍摄/附件/视频/语音通话/扩展/压缩
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        // 照片大卡
+                        Card(Modifier.weight(1.15f), 168.dp, onPickImage) {
+                            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
+                                Icon(HugeIcons.Image02, null, Modifier.size(28.dp).align(Alignment.End))
+                                Column {
+                                    Text("照片", fontSize = 18.sp, fontFamily = spec.titleFont)
+                                    Text("从相册选", fontSize = 12.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Card(Modifier.fillMaxWidth(), 78.dp, onTakePic) {
+                                Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center) {
+                                    Icon(HugeIcons.Camera01, null, Modifier.size(24.dp))
+                                    Text("拍照", fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+                                }
+                            }
+                            Card(Modifier.fillMaxWidth(), 78.dp, onPickFile) {
+                                Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center) {
+                                    Icon(HugeIcons.Files02, null, Modifier.size(24.dp))
+                                    Text("上传文件", fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+                                }
+                            }
+                        }
+                    }
+                    // 第二排：视频 / 语音通话 / 扩展 / 压缩（收藏、文件去掉，颜文字挪进表情包面板）
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Small(HugeIcons.Video01, "视频", Modifier.weight(1f), onPickVideo)
+                        Small(HugeIcons.Mic01, "语音通话", Modifier.weight(1f)) {
+                            if (onStartVoiceMode != null) onStartVoiceMode()
+                            else toaster.show("语音通话还没接好，先用输入栏的语音输入", type = ToastType.Warning)
+                        }
+                        Small(HugeIcons.Package, "扩展", Modifier.weight(1f), onExtensions)
+                        Small(HugeIcons.Package01, "压缩", Modifier.weight(1f), onCompress)
+                    }
+                }
+            } else {
+                // 右页工具：左边浏览器、画草图上下，右边 MCP 大卡；下面工作区；最后一排余额、网络搜索
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Card(Modifier.fillMaxWidth(), 54.dp, {
+                                onDismiss()
+                                navController.navigate(Screen.WebView(url = "https://www.bing.com"))
+                            }) {
+                                Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.Center) {
+                                    Icon(HugeIcons.Earth, null, Modifier.size(20.dp))
+                                    Text("浏览器", fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp))
+                                }
+                            }
+                            Card(Modifier.fillMaxWidth(), 54.dp, onSketch) {
+                                Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.Center) {
+                                    Icon(HugeIcons.PaintBoard, null, Modifier.size(20.dp))
+                                    Text("草图", fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp))
+                                }
+                            }
+                        }
+                        // MCP 大卡靠右（没配服务器也显示，点进 MCP 页配置）
+                        Card(Modifier.weight(1.15f), 120.dp, onMcp) {
+                            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
+                                Icon(HugeIcons.ComputerTerminal01, null,
+                                    Modifier.size(28.dp).align(Alignment.End))
+                                Column {
+                                    Text("MCP", fontSize = 17.sp, fontFamily = spec.titleFont)
+                                    Text(
+                                        if (settings.mcpServers.isEmpty()) "还没配服务器"
+                                        else "${settings.mcpServers.size} 台服务器",
+                                        fontSize = 12.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    // 工作区一整排（绑了显示名字，没绑点进去选/建）
+                    Card(Modifier.fillMaxWidth(), 72.dp, {
+                        onDismiss(); navController.navigate(Screen.Workspaces)
+                    }) {
+                        Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(HugeIcons.Codesandbox, null, Modifier.size(24.dp))
+                            Column(Modifier.padding(start = 12.dp)) {
+                                Text("工作区", fontSize = 14.sp, fontFamily = spec.titleFont)
+                                Text(
+                                    boundWorkspaceName ?: "还没绑，点进去选一个",
+                                    fontSize = 12.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
+                    // 最后一排：余额（真查额度，没配明说）/ 网络搜索（现成搜索页）
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        val modelProvider = chatModel?.findProvider(providers = settings.providers)
+                        val balanceText = if (modelProvider == null || !modelProvider.supportsQuota) "未配置查询"
+                        else when (val q = rememberProviderQuota(modelProvider)) {
+                            null -> "查询中…"
+                            else -> q.getOrNull()?.let { quota ->
+                                when (quota) {
+                                    is ProviderQuota.Balance -> quota.value
+                                    is ProviderQuota.UsageLimits -> quota.windows.joinToString(" · ") {
+                                        "${it.usedPercent.toInt()}%"
+                                    }.ifBlank { "—" }
+                                }
+                            } ?: "查不到"
+                        }
+                        Card(Modifier.weight(1f), 96.dp, {
+                            onDismiss()
+                            if (modelProvider != null)
+                                navController.navigate(Screen.SettingProviderDetail(modelProvider.id.toString()))
+                            else navController.navigate(Screen.SettingProvider)
+                        }) {
+                            Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center) {
+                                Icon(HugeIcons.MoneyBag02, null, Modifier.size(26.dp))
+                                Text("余额", fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+                                Text(balanceText, fontSize = 11.sp, maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                        Small(HugeIcons.Search01, "网络搜索", Modifier.weight(1f), onSearch)
+                    }
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.Center) {
+            repeat(3) { i ->
+                Box(Modifier.padding(horizontal = 3.dp)
+                    .size(width = if (pagerState.currentPage == i) 18.dp else 6.dp, height = 6.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(if (pagerState.currentPage == i) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.outlineVariant))
+            }
+        }
+    }
+
 }

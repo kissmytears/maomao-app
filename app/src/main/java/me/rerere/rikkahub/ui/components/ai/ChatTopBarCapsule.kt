@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -18,6 +20,12 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 import me.rerere.rikkahub.data.datastore.DisplaySetting
+import me.rerere.rikkahub.ui.theme.LocalCardStyle
+import me.rerere.rikkahub.ui.theme.cardSurface
+import androidx.compose.material3.IconButtonColors
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
 
 // 顶部栏按钮的浮动胶囊容器，背景效果与底部输入框保持一致；
 // 背景单独一层，按 [showBackground] 淡入淡出，按钮本身始终显示
@@ -29,33 +37,57 @@ fun ChatTopBarCapsule(
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
-    val containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+    val spec = LocalCardStyle.current
+    val containerColor = spec.container
+    val barShape: RoundedCornerShape = when (displaySetting.topBarStyle) {
+        "rounded" -> RoundedCornerShape(16.dp)
+        "plain" -> RoundedCornerShape(0.dp)
+        else -> CircleShape
+    }
     val backgroundAlpha by animateFloatAsState(
-        targetValue = if (showBackground) 1f else 0f,
+        targetValue = if (showBackground && displaySetting.topBarStyle != "plain")
+            displaySetting.topBarOpacity.coerceIn(0.2f, 1f) else 0f,
         label = "ChatTopBarCapsuleBackground",
     )
+    // 胶囊底：皮肤卡面色按「顶栏不透明度」淡入，不再叠 haze 玻璃白雾（那层白 tint 正是按钮发白的来源），
+    // 也不再对整块 Surface 做 graphicsLayer 透明（会把影子一起洗成灰白）
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
         if (backgroundAlpha > 0f) {
-            Surface(
+            Box(
                 modifier = Modifier
                     .matchParentSize()
-                    .graphicsLayer { alpha = backgroundAlpha }
-                    .clip(CircleShape)
-                    .chatInputHaze(
-                        hazeState = hazeState,
-                        displaySetting = displaySetting,
-                        containerColor = containerColor,
-                        shape = CircleShape,
-                    ),
-                shape = CircleShape,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-                color = if (displaySetting.enableBlurEffect) Color.Transparent else containerColor,
-                content = {},
+                    .cardSurface(
+                        spec.copy(
+                            container = containerColor.copy(alpha = containerColor.alpha * backgroundAlpha),
+                        ),
+                        barShape,
+                        shadowScale = 0.5f * backgroundAlpha,
+                    )
             )
         }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            content = content,
-        )
+        CompositionLocalProvider(LocalContentColor provides spec.ink) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                content = content,
+            )
+        }
     }
+}
+
+/** 顶栏图标钮：透明底 + 皮肤墨色，不再套 softContainer 的半透明白圆 */
+@Composable
+fun topBarIconButtonColors(): IconButtonColors {
+    val spec = LocalCardStyle.current
+    return IconButtonDefaults.iconButtonColors(
+        containerColor = Color.Transparent,
+        contentColor = spec.ink,
+    )
+}
+
+/** 顶栏两侧的圆钮底：皮肤卡面 × 材质 + 皮肤投影；去掉了原来的半透明白圆和玻璃白 tint */
+@Composable
+fun Modifier.topBarButtonSurface(): Modifier {
+    val spec = LocalCardStyle.current
+    // 卡面色直接用皮肤×材质的结果（纯色实、磨砂/液态按材质透），只是不再额外叠白雾
+    return this.cardSurface(spec, CircleShape, shadowScale = 0.6f)
 }

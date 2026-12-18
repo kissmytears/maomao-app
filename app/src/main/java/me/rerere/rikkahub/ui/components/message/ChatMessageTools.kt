@@ -1,5 +1,15 @@
 package me.rerere.rikkahub.ui.components.message
 
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialChipColors
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialDialogShape
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+import me.rerere.rikkahub.ui.theme.materialSheetShape
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+import me.rerere.rikkahub.ui.theme.materialTonalButtonColors
+import me.rerere.rikkahub.ui.theme.materialTonalIconButtonColors
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -234,7 +244,7 @@ fun ChainOfThoughtScope.ChatMessageToolStep(
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    FilledTonalIconButton(
+                    FilledTonalIconButton(colors = materialTonalIconButtonColors(), 
                         onClick = { showDenyDialog = true },
                         modifier = Modifier.size(28.dp),
                     ) {
@@ -244,7 +254,7 @@ fun ChainOfThoughtScope.ChatMessageToolStep(
                             modifier = Modifier.size(14.dp)
                         )
                     }
-                    FilledTonalIconButton(
+                    FilledTonalIconButton(colors = materialTonalIconButtonColors(), 
                         onClick = { onToolApproval(tool.toolCallId, true, "") },
                         modifier = Modifier.size(28.dp),
                     ) {
@@ -316,7 +326,7 @@ fun ChainOfThoughtScope.ChatMessageToolStep(
     }
 
     if (showResult) {
-        ModalBottomSheet(
+        ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), 
             sheetState = rememberBottomSheetState(
                 initialValue = SheetValue.Hidden,
                 enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
@@ -443,7 +453,7 @@ private fun ChainOfThoughtScope.AskUserToolStep(
                                 ) {
                                     q.options.forEach { option ->
                                         val selectedOptions = multiAnswers[q.id] ?: emptySet()
-                                        FilterChip(
+                                        FilterChip(colors = materialChipColors(), border = materialBorder(), 
                                             selected = if (q.selectionType == "multi") {
                                                 option in selectedOptions
                                             } else {
@@ -471,7 +481,7 @@ private fun ChainOfThoughtScope.AskUserToolStep(
                                 }
                             }
 
-                            OutlinedTextField(
+                            OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                                 value = answers[q.id] ?: "",
                                 onValueChange = { answers[q.id] = it },
                                 modifier = Modifier.fillMaxWidth(),
@@ -500,7 +510,7 @@ private fun ChainOfThoughtScope.AskUserToolStep(
 
                 // Submit button
                 if (isPending && onToolAnswer != null) {
-                    FilledTonalButton(
+                    FilledTonalButton(colors = materialTonalButtonColors(), 
                         onClick = {
                             val answerPayload = buildJsonObject {
                                 put("answers", buildJsonObject {
@@ -556,13 +566,13 @@ private fun ToolDenyReasonDialog(
 ) {
     var reason by remember { mutableStateOf("") }
 
-    AlertDialog(
+    AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
         onDismissRequest = onDismiss,
         title = {
             Text(stringResource(R.string.chat_message_tool_deny_dialog_title))
         },
         text = {
-            OutlinedTextField(
+            OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                 value = reason,
                 onValueChange = { reason = it },
                 label = { Text(stringResource(R.string.chat_message_tool_deny_dialog_hint)) },
@@ -573,12 +583,12 @@ private fun ToolDenyReasonDialog(
             )
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(reason) }) {
+            TextButton(colors = materialTextButtonColors(), onClick = { onConfirm(reason) }) {
                 Text(stringResource(R.string.chat_message_tool_deny))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(colors = materialTextButtonColors(), onClick = onDismiss) {
                 Text(stringResource(android.R.string.cancel))
             }
         }

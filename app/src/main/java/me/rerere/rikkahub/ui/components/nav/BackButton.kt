@@ -5,23 +5,27 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.ArrowLeft01
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.ui.context.LocalNavController
-import me.rerere.rikkahub.ui.theme.CustomColors
+import me.rerere.rikkahub.ui.theme.LocalCardStyle
+import me.rerere.rikkahub.ui.theme.cardSurface
 
 @Composable
 fun BackButton(modifier: Modifier = Modifier) {
     val navController = LocalNavController.current
+    val spec = LocalCardStyle.current
     FilledTonalIconButton(
         onClick = {
             navController.popBackStack()
         },
-        modifier = modifier,
+        modifier = modifier.cardSurface(spec, CircleShape, shadowScale = 0.4f),
         shapes = IconButtonDefaults.shapes(),
-        colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = CustomColors.listItemColors.containerColor),
+        colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = Color.Transparent),
     ) {
         Icon(
             imageVector = HugeIcons.ArrowLeft01,

@@ -1,5 +1,10 @@
 package me.rerere.rikkahub.ui.components.ai
 
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialDialogShape
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+import me.rerere.rikkahub.ui.theme.materialTextFieldColors
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -72,7 +77,7 @@ internal fun MessageQueuePanel(
                             .padding(vertical = 8.dp),
                     )
                     if (state.paused) {
-                        TextButton(onClick = onResume) { Text(stringResource(R.string.chat_page_queue_resume)) }
+                        TextButton(colors = materialTextButtonColors(), onClick = onResume) { Text(stringResource(R.string.chat_page_queue_resume)) }
                     }
                 }
                 LazyColumn(modifier = Modifier.heightIn(max = 180.dp)) {
@@ -98,7 +103,7 @@ internal fun MessageQueuePanel(
                                     maxLines = 2,
                                     overflow = TextOverflow.Ellipsis,
                                 )
-                                TextButton(onClick = { onRemove(item.id) }) {
+                                TextButton(colors = materialTextButtonColors(), onClick = { onRemove(item.id) }) {
                                     Text(stringResource(R.string.chat_page_queue_remove))
                                 }
                             }
@@ -131,11 +136,11 @@ internal fun MessageQueuePanel(
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                             )
-                            TextButton(
+                            TextButton(colors = materialTextButtonColors(), 
                                 enabled = !message.isEditing,
                                 onClick = { editing = onBeginEdit(message.id) },
                             ) { Text(if (message.isEditing) stringResource(R.string.chat_page_queue_editing) else stringResource(R.string.edit)) }
-                            TextButton(
+                            TextButton(colors = materialTextButtonColors(), 
                                 enabled = !message.isEditing,
                                 onClick = { onRemove(message.id) },
                             ) { Text(stringResource(R.string.chat_page_queue_remove)) }
@@ -158,13 +163,13 @@ internal fun MessageQueuePanel(
         DisposableEffect(message.id) {
             onDispose { finishEdit(message.id, null) }
         }
-        AlertDialog(
+        AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
             onDismissRequest = { editing = null },
             title = { Text(stringResource(R.string.chat_page_queue_edit_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (input.messageContent.isNotEmpty()) MediaFileInputRow(input)
-                    TextField(
+                    TextField(colors = materialTextFieldColors(), 
                         state = input.textContent,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -177,7 +182,7 @@ internal fun MessageQueuePanel(
                 }
             },
             confirmButton = {
-                TextButton(
+                TextButton(colors = materialTextButtonColors(), 
                     enabled = !input.isEmpty(),
                     onClick = {
                         onFinishEdit(message.id, input.getContents())
@@ -186,7 +191,7 @@ internal fun MessageQueuePanel(
                 ) { Text(stringResource(R.string.chat_page_save)) }
             },
             dismissButton = {
-                TextButton(onClick = { editing = null }) { Text(stringResource(R.string.cancel)) }
+                TextButton(colors = materialTextButtonColors(), onClick = { editing = null }) { Text(stringResource(R.string.cancel)) }
             },
         )
     }

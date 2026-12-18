@@ -1,5 +1,9 @@
 package me.rerere.rikkahub.ui.components.ui
 
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialCardElevation
+import me.rerere.rikkahub.ui.theme.materialTopBarColors
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
@@ -169,7 +173,7 @@ fun <T> ChainOfThought(
     }
 
     when (style) {
-        ChainOfThoughtStyle.CARD -> Card(
+        ChainOfThoughtStyle.CARD -> Card(border = materialBorder(), elevation = materialCardElevation(), 
             modifier = modifier,
             colors = cardColors,
             shape = RoundedCornerShape(20.dp),
@@ -802,7 +806,7 @@ private fun ChainOfThoughtPreviewContent(style: ChainOfThoughtStyle) {
     MaterialTheme {
         Scaffold(
             topBar = {
-                TopAppBar(
+                TopAppBar(colors = materialTopBarColors(), 
                     title = {
                         Text("Chain of thought")
                     }

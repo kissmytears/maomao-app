@@ -1,5 +1,7 @@
 package me.rerere.rikkahub.ui.components.richtext
 
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+
 import android.graphics.BitmapFactory
 import android.util.Base64
 import android.webkit.JavascriptInterface
@@ -125,7 +127,7 @@ fun Mermaid(
                     .padding(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                IconButton(
+                IconButton(colors = materialIconButtonColors(), 
                     onClick = {
                         val contentId = WebViewContentCache.store(context.cacheDir, html)
                         navController.navigate(Screen.WebView(contentId = contentId))
@@ -136,7 +138,7 @@ fun Mermaid(
                         contentDescription = stringResource(R.string.code_block_preview)
                     )
                 }
-                IconButton(
+                IconButton(colors = materialIconButtonColors(), 
                     onClick = {
                         webViewState.webView?.evaluateJavascript(
                             "exportSvgToPng();",

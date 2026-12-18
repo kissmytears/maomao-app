@@ -1,5 +1,10 @@
 package me.rerere.rikkahub.ui.components.message
 
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialSheetShape
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -165,7 +170,7 @@ private fun ChatMessageRecallSheet(
     // 刚点过的词当场变灰，不用等下一轮检索才看出效果
     val blocked = remember { mutableStateListOf<String>() }
 
-    ModalBottomSheet(onDismissRequest = onDismissRequest) {
+    ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), onDismissRequest = onDismissRequest) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -278,7 +283,7 @@ private fun ChatMessageRecallSheet(
                             }
                         }
                     }
-                    IconButton(
+                    IconButton(colors = materialIconButtonColors(), 
                         onClick = {
                             if (busy) return@IconButton
                             busy = true
@@ -323,7 +328,7 @@ private fun ChatMessageRecallSheet(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f),
                     )
-                    TextButton(
+                    TextButton(colors = materialTextButtonColors(), 
                         onClick = {
                             if (busy) return@TextButton
                             busy = true

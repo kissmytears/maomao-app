@@ -1,5 +1,11 @@
 package me.rerere.rikkahub.ui.components.ai
 
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialSheetShape
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+import me.rerere.rikkahub.ui.theme.materialTonalButtonColors
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -75,7 +81,7 @@ fun WorkspaceCwdPickerSheet(
         }
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -98,7 +104,7 @@ fun WorkspaceCwdPickerSheet(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                IconButton(
+                IconButton(colors = materialIconButtonColors(), 
                     enabled = browsePath.isNotBlank(),
                     onClick = {
                         browsePath = browsePath.substringBeforeLast('/', missingDelimiterValue = "")
@@ -168,14 +174,14 @@ fun WorkspaceCwdPickerSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (currentCwd != null) {
-                    TextButton(onClick = {
+                    TextButton(colors = materialTextButtonColors(), onClick = {
                         onSelectCwd(null)
                         onDismiss()
                     }) {
                         Text(stringResource(R.string.workspace_cwd_reset))
                     }
                 }
-                FilledTonalButton(onClick = {
+                FilledTonalButton(colors = materialTonalButtonColors(), onClick = {
                     onSelectCwd(toAbsolutePath(workspaceDir, browsePath))
                     onDismiss()
                 }) {

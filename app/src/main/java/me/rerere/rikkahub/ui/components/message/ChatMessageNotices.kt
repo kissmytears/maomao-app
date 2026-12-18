@@ -1,5 +1,7 @@
 package me.rerere.rikkahub.ui.components.message
 
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -26,13 +28,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import me.rerere.ai.ui.UIMessage
 import me.rerere.ai.ui.UIMessagePart
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.Notification01
 import me.rerere.rikkahub.R
+import me.rerere.rikkahub.ui.context.LocalSettings
 
 /**
  * 空闲时单独开一轮的运行时通知。角色是 user 但不是用户说的话，
@@ -48,42 +50,41 @@ fun ChatMessageNotices(
     var expanded by rememberSaveable { mutableStateOf(false) }
     val notices = remember(message.parts) { message.parts.filterIsInstance<UIMessagePart.Notice>() }
 
-    Surface(
-        onClick = { expanded = !expanded },
+    // 居中提示：胶囊有底 / 没有底一行小字（正体），点开看原文
+    Column(
         modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            notices.forEach { notice ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
+        notices.forEach { notice ->
+            CenteredHint(
+                text = notice.title,
+                styleId = LocalSettings.current.displaySetting.centeredHintStyle,
+                onClick = { expanded = !expanded },
+                leading = {
                     Icon(
                         imageVector = HugeIcons.Notification01,
                         contentDescription = null,
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(15.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Text(
-                        text = notice.title,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-            AnimatedVisibility(
-                visible = expanded,
-                enter = expandVertically() + fadeIn(),
-                exit = shrinkVertically() + fadeOut(),
+                },
+            )
+        }
+        AnimatedVisibility(
+            visible = expanded,
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut(),
+        ) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     notices.forEach { notice ->
                         Text(
                             text = notice.text,
@@ -96,9 +97,9 @@ fun ChatMessageNotices(
                         horizontalArrangement = Arrangement.End,
                     ) {
                         if (onRetry != null) {
-                            TextButton(onClick = onRetry) { Text(stringResource(R.string.chat_page_notice_retry)) }
+                            TextButton(colors = materialTextButtonColors(), onClick = onRetry) { Text(stringResource(R.string.chat_page_notice_retry)) }
                         }
-                        TextButton(onClick = onDelete) { Text(stringResource(R.string.delete)) }
+                        TextButton(colors = materialTextButtonColors(), onClick = onDelete) { Text(stringResource(R.string.delete)) }
                     }
                 }
             }

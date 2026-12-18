@@ -1,5 +1,7 @@
 package me.rerere.rikkahub.ui.components.ai
 
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -56,8 +58,8 @@ internal fun VoiceModeRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            if (isError) TextButton(onClick = onRetry) { Text(stringResource(R.string.chat_page_voice_retry)) }
-            TextButton(onClick = onStop) { Text(stringResource(R.string.chat_page_voice_end)) }
+            if (isError) TextButton(colors = materialTextButtonColors(), onClick = onRetry) { Text(stringResource(R.string.chat_page_voice_retry)) }
+            TextButton(colors = materialTextButtonColors(), onClick = onStop) { Text(stringResource(R.string.chat_page_voice_end)) }
         }
         if (isError && !state.error.isNullOrBlank()) {
             Text(state.error, style = MaterialTheme.typography.bodySmall, color = statusColor)

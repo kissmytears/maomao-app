@@ -1,5 +1,8 @@
 package me.rerere.rikkahub.ui.components.message
 
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialSheetShape
+
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -72,7 +75,7 @@ fun ChatMessageNerdLine(
 ) {
     val settings = LocalSettings.current
     val usage = message.usage
-    if (!settings.displaySetting.showTokenUsage || usage == null) return
+    if (!settings.displaySetting.showTokenUsage || settings.displaySetting.tokenStyle == "hidden" || usage == null) return
 
     val stats = remember(message) { message.nerdStats(usage) }
     // 消息里的模型快照不带上下文窗口，只能从设置里按 ID 找；模型被删了就不显示窗口大小
@@ -80,6 +83,15 @@ fun ChatMessageNerdLine(
         settings.findModelById(message.modelId)?.contextLength?.takeIf { it > 0 }
     }
     var showDetails by rememberSaveable { mutableStateOf(false) }
+    if (settings.displaySetting.tokenStyle == "plain") {
+        Text(
+            text = stats.contextTokens.formatNumber(),
+            style = MaterialTheme.typography.labelSmall,
+            color = color,
+            modifier = modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+        )
+        return
+    }
 
     ProvideTextStyle(MaterialTheme.typography.labelSmall.copy(color = color)) {
         CompositionLocalProvider(LocalContentColor provides color) {
@@ -133,7 +145,7 @@ private fun UsageSheet(
     contextLength: Int?,
     onDismiss: () -> Unit,
 ) {
-    ModalBottomSheet(
+    ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), 
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
@@ -338,80 +350,3 @@ private fun UIMessage.nerdStats(usage: TokenUsage): NerdStats {
 }
 
 private fun Int.exact(): String = NumberFormat.getIntegerInstance().format(this)
-
-/**
- * 小猫屋：长按弹窗里清楚列出这条消息多少字、占多少 token。
- * 字数按正文和思考链分别数（去掉空白）；token 来自接口返回的用量，没有就只显示字数。
- */
-@Composable
-fun ChatMessageTokenBreakdown(
-    message: UIMessage,
-    modifier: Modifier = Modifier,
-) {
-    val settings = LocalSettings.current
-    val textChars = remember(message) {
-        message.parts.filterIsInstance<me.rerere.ai.ui.UIMessagePart.Text>()
-            .sumOf { p -> p.text.count { !it.isWhitespace() } }
-    }
-    val reasoningChars = remember(message) {
-        message.parts.filterIsInstance<me.rerere.ai.ui.UIMessagePart.Reasoning>()
-            .sumOf { p -> p.reasoning.count { !it.isWhitespace() } }
-    }
-    val usage = message.usage
-    val stats = remember(message) { usage?.let { message.nerdStats(it) } }
-    val contextLength = remember(settings.providers, message.modelId) {
-        settings.findModelById(message.modelId)?.contextLength?.takeIf { it > 0 }
-    }
-    val rows = buildList {
-        add("正文" to "${textChars.exact()} 字")
-        if (reasoningChars > 0) add("思考链" to "${reasoningChars.exact()} 字")
-        if (stats != null) {
-            val total = stats.total
-            val last = stats.lastUsage
-            if (total.completionTokens > 0) {
-                add("输出" to "${total.completionTokens.exact()} tokens")
-                if (textChars + reasoningChars > 0) {
-                    val ratio = (textChars + reasoningChars).toFloat() / total.completionTokens
-                    add("每 token" to "约 ${ratio.toFixed(2)} 字")
-                }
-            }
-            add("输入" to "${last.promptTokens.exact()} tokens")
-            if (last.cachedTokens > 0) {
-                val pct = if (last.promptTokens > 0) last.cachedTokens * 100 / last.promptTokens else 0
-                add("缓存命中" to "${last.cachedTokens.exact()} tokens · $pct%")
-            }
-            val ctx = last.promptTokens + last.completionTokens
-            add(
-                "上下文" to if (contextLength != null) {
-                    "${ctx.exact()} / ${contextLength.exact()} · ${ctx * 100 / contextLength}%"
-                } else "${ctx.exact()} tokens"
-            )
-            if (stats.steps > 1) add("工具轮次" to "${stats.steps} 轮（输入累计 ${total.promptTokens.exact()}）")
-            if (stats.tps != null) add("速度" to "${stats.tps.toFixed(1)} tok/s")
-        }
-    }
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        rows.forEach { (label, value) ->
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    text = value,
-                    style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-        }
-    }
-}

@@ -1,5 +1,12 @@
 package me.rerere.rikkahub.ui.components.message
 
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialCardColors
+import me.rerere.rikkahub.ui.theme.materialCardElevation
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialSheetShape
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.LinearEasing
@@ -61,7 +68,7 @@ fun LanguageSelectionDialog(
     onClearTranslation: () -> Unit = {},
     onDismissRequest: () -> Unit
 ) {
-    ModalBottomSheet(
+    ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), 
         onDismissRequest = onDismissRequest,
         sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)),
     ) {
@@ -84,7 +91,7 @@ fun LanguageSelectionDialog(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 items(TranslationLanguages) { language ->
-                    Card(
+                    Card(colors = materialCardColors(), border = materialBorder(), elevation = materialCardElevation(), 
                         onClick = {
                             onLanguageSelected(language)
                         },
@@ -111,7 +118,7 @@ fun LanguageSelectionDialog(
                 }
 
                 item {
-                    Card(
+                    Card(colors = materialCardColors(), border = materialBorder(), elevation = materialCardElevation(), 
                         onClick = {
                             onClearTranslation()
                         },
@@ -180,7 +187,7 @@ fun CollapsibleTranslationText(
             }
 
             // 折叠/展开按钮
-            IconButton(
+            IconButton(colors = materialIconButtonColors(), 
                 onClick = { isCollapsed = !isCollapsed },
                 modifier = Modifier.size(32.dp)
             ) {
@@ -201,7 +208,7 @@ fun CollapsibleTranslationText(
             enter = expandVertically() + fadeIn(),
             exit = shrinkVertically() + fadeOut()
         ) {
-            Card(
+            Card(border = materialBorder(), elevation = materialCardElevation(), 
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 8.dp),
