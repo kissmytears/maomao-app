@@ -953,8 +953,6 @@ sealed interface Screen : NavKey {
     data class SettingBubble(val section: String = "avatar") : Screen
 
     @Serializable
-
-    @Serializable
     data object SettingFont : Screen
 
     @Serializable
@@ -980,8 +978,6 @@ sealed interface Screen : NavKey {
 
     @Serializable
     data class SettingProviderDetail(val providerId: String) : Screen
-
-    @Serializable
 
     @Serializable
     // promptTab=true 时直接打开「提示词」页签（系统设置「压缩提示词自定义」直达）
