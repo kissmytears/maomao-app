@@ -71,6 +71,7 @@ import me.rerere.rikkahub.data.db.MigrationState
 import me.rerere.rikkahub.data.event.AppEvent
 import me.rerere.rikkahub.data.event.AppEventBus
 import me.rerere.rikkahub.data.repository.MediaCreationRepository
+import me.rerere.rikkahub.service.EXTRA_AUTO_VOICE
 import me.rerere.rikkahub.service.MediaCreationForegroundService
 import me.rerere.rikkahub.ui.activity.SafeModeActivity
 import me.rerere.rikkahub.ui.components.ui.TTSController
@@ -82,6 +83,7 @@ import me.rerere.rikkahub.ui.context.LocalTTSState
 import me.rerere.rikkahub.ui.context.LocalToaster
 import me.rerere.rikkahub.ui.context.Navigator
 import me.rerere.rikkahub.ui.hooks.readBooleanPreference
+import me.rerere.rikkahub.ui.hooks.readStringPreference
 import me.rerere.rikkahub.ui.hooks.rememberCustomAsrState
 import me.rerere.rikkahub.ui.hooks.rememberCustomTtsState
 import me.rerere.rikkahub.ui.pages.assistant.AssistantPage
@@ -96,9 +98,27 @@ import me.rerere.rikkahub.ui.pages.assistant.detail.AssistantPromptPage
 import me.rerere.rikkahub.ui.pages.assistant.detail.AssistantRequestPage
 import me.rerere.rikkahub.ui.pages.backup.BackupPage
 import me.rerere.rikkahub.ui.pages.chat.ChatPage
-import me.rerere.rikkahub.ui.pages.debug.DebugPage
 import me.rerere.rikkahub.ui.pages.desktop.DesktopPage
+import me.rerere.rikkahub.ui.pages.desktop.DesktopPlaceholderPage
+import me.rerere.rikkahub.ui.pages.rooms.DiaryPage
+import me.rerere.rikkahub.ui.pages.rooms.MomentsPage
+import me.rerere.rikkahub.ui.pages.rooms.AnniversaryPage
+import me.rerere.rikkahub.ui.pages.rooms.AlbumPage
+import me.rerere.rikkahub.ui.pages.rooms.CoReadPage
+import me.rerere.rikkahub.ui.pages.rooms.CottagePage
+import me.rerere.rikkahub.ui.pages.rooms.LettersPage
+import me.rerere.rikkahub.ui.pages.rooms.MusicPage
+import me.rerere.rikkahub.ui.pages.rooms.GuardPage
+import me.rerere.rikkahub.ui.pages.rooms.MoodPage
+import me.rerere.rikkahub.ui.pages.rooms.StudyPage
+import me.rerere.rikkahub.ui.pages.rooms.EndlessSummerPage
+import me.rerere.rikkahub.ui.pages.rooms.MoviePage
+import me.rerere.rikkahub.ui.pages.rooms.CallInvitePage
+import me.rerere.rikkahub.ui.pages.rooms.WeatherPage
+import me.rerere.rikkahub.ui.pages.debug.DebugPage
 import me.rerere.rikkahub.ui.pages.extensions.ExtensionsPage
+import me.rerere.rikkahub.ui.pages.extensions.MiniAppsPage
+import me.rerere.rikkahub.ui.pages.extensions.MiniAppPage
 import me.rerere.rikkahub.ui.pages.extensions.PromptPage
 import me.rerere.rikkahub.ui.pages.extensions.QuickMessagesPage
 import me.rerere.rikkahub.ui.pages.extensions.skills.SkillDetailPage
@@ -128,9 +148,9 @@ import me.rerere.rikkahub.ui.pages.setting.SettingPreferencesNotificationPage
 import me.rerere.rikkahub.ui.pages.setting.SettingPreferencesGeneralPage
 import me.rerere.rikkahub.ui.pages.setting.SettingPreferencesNetworkPage
 import me.rerere.rikkahub.ui.pages.setting.SettingPreferencesUIPage
-import me.rerere.rikkahub.ui.pages.setting.ChatRoomSettingsPage
-import me.rerere.rikkahub.ui.pages.chat.CompressionArchiveDetailPage
-import me.rerere.rikkahub.ui.pages.chat.CompressionArchivePage
+import me.rerere.rikkahub.ui.pages.setting.SettingBubblePage
+import me.rerere.rikkahub.ui.pages.setting.SettingEnvPage
+import me.rerere.rikkahub.ui.pages.setting.SettingFontPage
 import me.rerere.rikkahub.ui.pages.setting.SettingThemePage
 import me.rerere.rikkahub.ui.pages.setting.SettingDonatePage
 import me.rerere.rikkahub.ui.pages.setting.SettingFilesPage
@@ -140,6 +160,7 @@ import me.rerere.rikkahub.ui.pages.setting.SettingModelPage
 import me.rerere.rikkahub.ui.pages.setting.SettingPage
 import me.rerere.rikkahub.ui.pages.setting.SettingProviderDetailPage
 import me.rerere.rikkahub.ui.pages.setting.SettingProviderPage
+import me.rerere.rikkahub.ui.pages.setting.SettingRelaySiteDetailPage
 import me.rerere.rikkahub.ui.pages.setting.SettingSearchDetailPage
 import me.rerere.rikkahub.ui.pages.setting.SettingSearchPage
 import me.rerere.rikkahub.ui.pages.setting.SettingMediaPage
@@ -265,11 +286,19 @@ class RouteActivity : ComponentActivity() {
             )
             else -> mediaCreationDestination(intent)
                 ?: intent.getStringExtra(EXTRA_CONVERSATION_ID)?.let { conversationId ->
-                    val chat = Screen.Chat(conversationId)
-                    val navigator = Navigator(backStack) { readBooleanPreference(IM_MODE_PREFERENCE, false) }
-                    // 小猫屋：栈底是桌面，聊天页压在桌面（IM 模式是桌面上的 Home）上面，返回时回桌面
-                    if (navigator.currentChat?.id != conversationId) navigator.navigateToChat(chat)
-                    null
+                    // 来电接听带 autoVoice：进聊天页自动开麦（见 ChatPage）
+                    val chat = Screen.Chat(
+                        conversationId,
+                        autoVoice = intent.getBooleanExtra(EXTRA_AUTO_VOICE, false),
+                    )
+                    val navigator = Navigator(backStack)
+                    // IM 模式下聊天页要紧挨着栈底的 Home，宽屏才能并排显示
+                    if (navigator.isImMode) {
+                        if (navigator.currentChat?.id != conversationId) navigator.navigateToChat(chat)
+                        null
+                    } else {
+                        chat
+                    }
                 }
         }
         if (destination != null && backStack.lastOrNull() != destination) {
@@ -312,10 +341,27 @@ class RouteActivity : ComponentActivity() {
         }
         val migrationState by DatabaseMigrationTracker.state.collectAsStateWithLifecycle()
 
-        // 小猫屋：打开 App 先到桌面。经典模式和 IM 模式都以桌面为栈底，
-        // 进哪个对话（新开还是接着上次）等点了桌面上的「聊天」再按设置决定
-        val backStack = rememberNavBackStack(Screen.Desktop)
-        val imMode by remember(backStack) { derivedStateOf { backStack.any { it == Screen.Home } } }
+        // IM 模式开关放在 SharedPreferences 里：启动时 Settings 可能还没读完，栈底要同步决定
+        val startScreen = if (true) {
+            // 测试版：启动默认进小屋桌面，聊天/设置/记忆等从桌面图标进
+            Screen.Desktop
+        } else if (readBooleanPreference(IM_MODE_PREFERENCE, false)) {
+            Screen.Home
+        } else {
+            Screen.Chat(
+                id = if (readBooleanPreference("create_new_conversation_on_start", true)) {
+                    Uuid.random().toString()
+                } else {
+                    readStringPreference(
+                        "lastConversationId",
+                        Uuid.random().toString()
+                    ) ?: Uuid.random().toString()
+                }
+            )
+        }
+
+        val backStack = rememberNavBackStack(startScreen)
+        val imMode by remember(backStack) { derivedStateOf { backStack.firstOrNull() == Screen.Home } }
         // IM 模式宽屏时首页和聊天页并排；返回键先关掉右侧的会话，和手机上从聊天页返回首页一致
         val listDetailStrategy = rememberListDetailSceneStrategy<NavKey>(
             backNavigationBehavior = BackNavigationBehavior.PopLatest,
@@ -330,7 +376,7 @@ class RouteActivity : ComponentActivity() {
 
         SharedTransitionLayout {
             CompositionLocalProvider(
-                LocalNavController provides Navigator(backStack) { readBooleanPreference(IM_MODE_PREFERENCE, false) },
+                LocalNavController provides Navigator(backStack),
                 LocalSharedTransitionScope provides this,
                 LocalSettings provides settings,
                 LocalToaster provides toastState,
@@ -370,12 +416,8 @@ class RouteActivity : ComponentActivity() {
                                 slideOutHorizontally { it }
                         },
                         entryProvider = entryProvider {
-                            entry<Screen.Desktop> {
-                                DesktopPage()
-                            }
-
                             entry<Screen.Chat>(
-                                // 经典模式下聊天页压在桌面上，切换会话用淡入淡出；
+                                // 经典模式下聊天页是栈底，切换会话用淡入淡出；
                                 // IM 模式下它是从 Home 推进来的二级页面，宽屏时作为 Home 右侧的详情栏
                                 metadata = if (imMode) {
                                     ListDetailSceneStrategy.detailPane()
@@ -390,8 +432,50 @@ class RouteActivity : ComponentActivity() {
                                     files = key.files.map { it.toUri() },
                                     nodeId = key.nodeId?.let { Uuid.parse(it) },
                                     assistantId = key.assistantId?.let { Uuid.parse(it) },
+                                    autoVoice = key.autoVoice,
                                 )
                             }
+
+                            entry<Screen.Desktop> {
+                                DesktopPage()
+                            }
+
+                            entry<Screen.DesktopPlaceholder> { key ->
+                                DesktopPlaceholderPage(key.label)
+                            }
+
+                            entry<Screen.MyAccount> {
+                                me.rerere.rikkahub.ui.pages.setting.MyAccountPage()
+                            }
+
+                            entry<Screen.DesktopLook> { key ->
+                                me.rerere.rikkahub.ui.pages.desktop.DesktopLookPage(key.tab)
+                            }
+
+                            entry<Screen.Diary> {
+                                DiaryPage()
+                            }
+
+                            entry<Screen.Moments> {
+                                MomentsPage()
+                            }
+
+                            entry<Screen.Anniversary> {
+                                AnniversaryPage()
+                            }
+
+                            entry<Screen.Cottage> { CottagePage() }
+                            entry<Screen.Letters> { LettersPage() }
+                            entry<Screen.Music> { MusicPage() }
+                            entry<Screen.Album> { AlbumPage() }
+                            entry<Screen.CoRead> { CoReadPage() }
+                            entry<Screen.Study> { StudyPage() }
+                            entry<Screen.Mood> { MoodPage() }
+                            entry<Screen.Guard> { GuardPage() }
+                            entry<Screen.EndlessSummer> { EndlessSummerPage() }
+                            entry<Screen.Movie> { MoviePage() }
+                            entry<Screen.CallInvite> { CallInvitePage() }
+                            entry<Screen.Weather> { WeatherPage() }
 
                             entry<Screen.Home>(
                                 metadata = ListDetailSceneStrategy.listPane(
@@ -501,6 +585,18 @@ class RouteActivity : ComponentActivity() {
                                 SettingThemePage()
                             }
 
+                            entry<Screen.SettingBubble> {
+                                SettingBubblePage(section = it.section)
+                            }
+
+                            entry<Screen.SettingEnv> {
+                                SettingEnvPage()
+                            }
+
+                            entry<Screen.SettingFont> {
+                                SettingFontPage()
+                            }
+
                             entry<Screen.SettingPreferences> {
                                 SettingPreferencesPage()
                             }
@@ -534,8 +630,12 @@ class RouteActivity : ComponentActivity() {
                                 SettingProviderDetailPage(id = id)
                             }
 
-                            entry<Screen.SettingModels> {
-                                SettingModelPage()
+                            entry<Screen.SettingRelaySiteDetail> { key ->
+                                SettingRelaySiteDetailPage(siteId = key.siteId)
+                            }
+
+                            entry<Screen.SettingModels> { key ->
+                                SettingModelPage(initialPromptTab = key.promptTab)
                             }
 
                             entry<Screen.SettingAbout> {
@@ -598,6 +698,8 @@ class RouteActivity : ComponentActivity() {
                             entry<Screen.Extensions> {
                                 ExtensionsPage()
                             }
+                            entry<Screen.MiniApps> { MiniAppsPage() }
+                            entry<Screen.MiniApp> { MiniAppPage(it.id) }
 
                             entry<Screen.QuickMessages> {
                                 QuickMessagesPage()
@@ -645,21 +747,6 @@ class RouteActivity : ComponentActivity() {
 
                             entry<Screen.Stats> {
                                 StatsPage()
-                            }
-
-                            entry<Screen.ChatRoomSettings> { key ->
-                                ChatRoomSettingsPage(assistantId = key.assistantId)
-                            }
-
-                            entry<Screen.CompressionArchive> { key ->
-                                CompressionArchivePage(conversationId = key.conversationId)
-                            }
-
-                            entry<Screen.CompressionArchiveDetail> { key ->
-                                CompressionArchiveDetailPage(
-                                    conversationId = key.conversationId,
-                                    checkpointNodeId = key.checkpointNodeId,
-                                )
                             }
                         }
                     )
@@ -718,13 +805,78 @@ class RouteActivity : ComponentActivity() {
 const val IM_MODE_PREFERENCE = "im_mode"
 
 sealed interface Screen : NavKey {
-    /** 小猫屋：桌面，打开 App 的第一页，也是所有页面的栈底；在桌面再返回才退出 App */
+    /** IM 模式的首页（会话 / 助手 tab），只在 IM 模式下作为栈底出现 */
+    @Serializable
+    data object Home : Screen
+
+    /** 测试版小屋桌面：启动默认页 */
     @Serializable
     data object Desktop : Screen
 
-    /** IM 模式的首页（会话 / 助手 tab），只在 IM 模式下出现，紧挨在桌面上面 */
+    /** 桌面占位入口（日记/朋友圈/小屋房间等还没做的） */
     @Serializable
-    data object Home : Screen
+    data class DesktopPlaceholder(val id: String, val label: String) : Screen
+
+    /** 装扮 / 主屏美化（照 PWA）：tab 指定一进来打开哪一块 */
+    @Serializable
+    data class DesktopLook(val tab: String = "") : Screen
+
+    /** 我的账号（照 PWA 设置 · 我的账号） */
+    @Serializable
+    data object MyAccount : Screen
+
+    /** 日记房间 */
+    @Serializable
+    data object Diary : Screen
+
+    /** 朋友圈房间 */
+    @Serializable
+    data object Moments : Screen
+
+    /** 纪念日房间 */
+    @Serializable
+    data object Anniversary : Screen
+
+    /** 小屋入口架 + 拆出的独立小应用房间 */
+    @Serializable
+    data object Cottage : Screen
+
+    @Serializable
+    data object Letters : Screen
+
+    @Serializable
+    data object Music : Screen
+
+    @Serializable
+    data object Album : Screen
+
+    @Serializable
+    data object CoRead : Screen
+
+    @Serializable
+    data object Study : Screen
+
+    @Serializable
+    data object Mood : Screen
+
+    @Serializable
+    data object Guard : Screen
+
+    /** 无尽夏：他的存档页（不替换日记），摘要+原文按日期铺满屏幕翻；三点里叫「他的存档」 */
+    @Serializable
+    data object EndlessSummer : Screen
+
+    /** 电影房间：一起看本地视频/片单/他评论 */
+    @Serializable
+    data object Movie : Screen
+
+    /** 来电邀请：他打来邀请语音，接听/拒绝 */
+    @Serializable
+    data object CallInvite : Screen
+
+    /** 天气房间：定位/手动城市，Open-Meteo 免密钥 */
+    @Serializable
+    data object Weather : Screen
 
     /** IM 模式下的个人页：资料、更新/备份提醒和原来抽屉里的各个入口 */
     @Serializable
@@ -736,8 +888,10 @@ sealed interface Screen : NavKey {
         val text: String? = null,
         val files: List<String> = emptyList(),
         val nodeId: String? = null,
-        // 会话还不存在时用哪个助手新建；为空则用当前助手，会话已存在时忽略
+        // 会话还不存在时用哪个助手新建；为空则用现在陪你的是，会话已存在时忽略
         val assistantId: String? = null,
+        // 来电接听进来时为 true：聊天页就绪后自动启动语音模式
+        val autoVoice: Boolean = false,
     ) : Screen
 
     @Serializable
@@ -808,6 +962,15 @@ sealed interface Screen : NavKey {
     data object SettingTheme : Screen
 
     @Serializable
+    data class SettingBubble(val section: String = "avatar") : Screen
+
+    @Serializable
+    data object SettingEnv : Screen
+
+    @Serializable
+    data object SettingFont : Screen
+
+    @Serializable
     data object SettingPreferences : Screen
 
     @Serializable
@@ -832,7 +995,11 @@ sealed interface Screen : NavKey {
     data class SettingProviderDetail(val providerId: String) : Screen
 
     @Serializable
-    data object SettingModels : Screen
+    data class SettingRelaySiteDetail(val siteId: String) : Screen
+
+    @Serializable
+    // promptTab=true 时直接打开「提示词」页签（系统设置「压缩提示词自定义」直达）
+    data class SettingModels(val promptTab: Boolean = false) : Screen
 
     @Serializable
     data object SettingAbout : Screen
@@ -878,6 +1045,8 @@ sealed interface Screen : NavKey {
 
     @Serializable
     data object Extensions : Screen
+    data object MiniApps : Screen
+    data class MiniApp(val id: String) : Screen
 
     @Serializable
     data object QuickMessages : Screen
@@ -912,16 +1081,4 @@ sealed interface Screen : NavKey {
 
     @Serializable
     data object Stats : Screen
-
-    /** 小猫屋：对话设置（聊天室美化 + 备注），[assistantId] 是当前对话的助手 */
-    @Serializable
-    data class ChatRoomSettings(val assistantId: String) : Screen
-
-    /** 小猫屋：压缩存档，列出这个对话的每一次压缩 */
-    @Serializable
-    data class CompressionArchive(val conversationId: String) : Screen
-
-    /** 小猫屋：某一次压缩的摘要（可改）+ 它覆盖的原文（只读），[checkpointNodeId] 是检查点的节点编号 */
-    @Serializable
-    data class CompressionArchiveDetail(val conversationId: String, val checkpointNodeId: String) : Screen
 }

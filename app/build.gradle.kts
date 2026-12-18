@@ -26,9 +26,9 @@ android {
         applicationId = "me.rerere.rikkahub"
         minSdk = 26
         targetSdk = 37
-        // 上游 3.4.0 用 202，和我们已经发过的 3.3.4-202 撞号，从 203 起往前挪
-        versionCode = 204
-        versionName = "3.4.0"
+        // 测试版（Virgo 复刻）新序列：与小猫屋 3.4.0/204、Virgo mod62 都不混
+        versionCode = 1
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -78,7 +78,7 @@ android {
         release {
             signingConfig = signingConfigs.getByName("release")
             // 本地并存包：与官方 me.rerere.rikkahub、debug 的 .debug 都区分开
-            applicationIdSuffix = ".maomao"
+            applicationIdSuffix = ".testbeta" // 测试版独立包名，可与小猫屋(.maomao)、Virgo(.mod)共存
             optimization {
                 enable = true
                 keepRules {
@@ -387,3 +387,25 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
 }
+
+// 测试版包名 me.rerere.rikkahub.testbeta 不在 CI 生成的 google-services.json 里，
+// google-services 插件会因找不到匹配 client 让构建失败。打包前自动补一条 dummy client。
+// 配置缓存开着：doLast 里不能引用脚本对象（file()），先在配置期取好 File
+val googleServicesJsonFile: File = layout.projectDirectory.file("google-services.json").asFile
+val fixGoogleServicesForTestbeta = tasks.register("fixGoogleServicesForTestbeta") {
+    val jsonFile = googleServicesJsonFile
+    doLast {
+        if (jsonFile.exists()) {
+            val text = jsonFile.readText()
+            if (!text.contains("me.rerere.rikkahub.testbeta")) {
+                val client = """{"client_info":{"mobilesdk_app_id":"1:123456789012:android:dddddddddddddddddddddd","android_client_info":{"package_name":"me.rerere.rikkahub.testbeta"}},"oauth_client":[],"api_key":[{"current_key":"AIzaSyDummyKeyForLocalBuildOnly0000000"}],"services":{"appinvite_service":{"other_platform_oauth_client":[]}}}"""
+                val marker = "],\"configuration_version\""
+                if (text.contains(marker)) {
+                    jsonFile.writeText(text.replace(marker, ",$client$marker"))
+                }
+            }
+        }
+    }
+}
+tasks.matching { it.name.startsWith("process") && it.name.endsWith("GoogleServices") }
+    .configureEach { dependsOn(fixGoogleServicesForTestbeta) }

@@ -1,6 +1,12 @@
 package me.rerere.rikkahub.ui.components.ai
 
-import androidx.compose.foundation.clickable
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialCardElevation
+import me.rerere.rikkahub.ui.theme.materialChipColors
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialSheetShape
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -134,7 +140,7 @@ private fun AssistantPickerSheet(
         }
     }
 
-    ModalBottomSheet(
+    ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), 
         onDismissRequest = onDismiss,
         sheetState = sheetState,
     ) {
@@ -158,7 +164,7 @@ private fun AssistantPickerSheet(
                     contentPadding = PaddingValues(bottom = 8.dp)
                 ) {
                     items(settings.assistantTags, key = { tag -> tag.id }) { tag ->
-                        FilterChip(
+                        FilterChip(colors = materialChipColors(), border = materialBorder(), 
                             onClick = {
                                 selectedTagIds = if (tag.id in selectedTagIds) {
                                     selectedTagIds - tag.id
@@ -183,7 +189,7 @@ private fun AssistantPickerSheet(
             ) {
                 items(filteredAssistants, key = { it.id }) { assistant ->
                     val checked = assistant.id == currentAssistant.id
-                    Card(
+                    Card(border = materialBorder(), elevation = materialCardElevation(), 
                         onClick = { onAssistantSelected(assistant) },
                         modifier = Modifier.animateItem(),
                         shape = MaterialTheme.shapes.large,
@@ -232,7 +238,7 @@ private fun AssistantItem(
             )
         },
         trailingContent = {
-            IconButton(
+            IconButton(colors = materialIconButtonColors(), 
                 onClick = {
                     onEdit()
                 }
@@ -245,63 +251,4 @@ private fun AssistantItem(
         },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     )
-}
-
-/**
- * 小猫屋：侧边栏顶部的助手卡片，样式照抄原来的用户头像区。
- * 点名字换助手，点头像进助手设置。
- */
-@Composable
-fun AssistantHeader(
-    settings: Settings,
-    onSelectAssistant: (Assistant) -> Unit,
-    onClickSetting: () -> Unit,
-    modifier: Modifier = Modifier,
-    subtitle: @Composable () -> Unit = {},
-) {
-    val state = rememberAssistantState(settings, onSelectAssistant)
-    val defaultAssistantName = stringResource(R.string.assistant_page_default_assistant)
-    var showPicker by remember { mutableStateOf(false) }
-    val name = state.currentAssistant.name.ifEmpty { defaultAssistantName }
-
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        UIAvatar(
-            name = name,
-            value = state.currentAssistant.avatar,
-            onClick = onClickSetting,
-            modifier = Modifier.size(50.dp),
-        )
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .clickable { showPicker = true },
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Text(
-                text = name,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            subtitle()
-        }
-    }
-
-    if (showPicker) {
-        AssistantPickerSheet(
-            settings = settings,
-            currentAssistant = state.currentAssistant,
-            onAssistantSelected = { assistant ->
-                showPicker = false
-                state.setSelectAssistant(assistant)
-            },
-            onDismiss = { showPicker = false }
-        )
-    }
 }

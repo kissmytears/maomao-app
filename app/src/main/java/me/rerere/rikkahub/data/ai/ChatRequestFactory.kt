@@ -40,7 +40,6 @@ import me.rerere.rikkahub.data.ai.transformers.OutputMessageTransformer
 import me.rerere.rikkahub.data.ai.transformers.PlaceholderTransformer
 import me.rerere.rikkahub.data.ai.transformers.PromptInjectionTransformer
 import me.rerere.rikkahub.data.ai.transformers.RegexOutputTransformer
-import me.rerere.rikkahub.data.ai.transformers.ReasoningFilterTransformer
 import me.rerere.rikkahub.data.ai.transformers.TemplateTransformer
 import me.rerere.rikkahub.data.ai.transformers.ThinkTagTransformer
 import me.rerere.rikkahub.data.ai.transformers.TimeReminderTransformer
@@ -54,7 +53,6 @@ import me.rerere.rikkahub.data.datastore.findProvider
 import me.rerere.rikkahub.data.model.Assistant
 import me.rerere.rikkahub.data.model.Conversation
 import me.rerere.rikkahub.data.model.MemoryFile
-import me.rerere.rikkahub.data.model.compressedBlockNameOf
 import me.rerere.rikkahub.data.model.getAssistantOf
 import me.rerere.rikkahub.data.model.getChatModelOf
 import me.rerere.rikkahub.data.repository.MemoryRepository
@@ -109,7 +107,6 @@ class ChatRequestFactory(
         OcrTransformer,
         templateTransformer,
         WorkspaceReminderTransformer(workspaceRepository),
-        ReasoningFilterTransformer,
     )
 
     private val outputTransformers: List<OutputMessageTransformer> = listOf(
@@ -373,6 +370,71 @@ class ChatRequestFactory(
                         }
                     )
                 }
+                // IB 常驻块思路重写：宝宝的简介（她允许时）+ 临近纪念日，自然提起不硬塞
+                // 我的账号（照 PWA aiText）：名字、想被叫作、关于我、希望你怎么对她；签名/生日等只显示不发
+                run {
+                    val p = turn.settings.myProfile
+                    val notes = p.notes.trim().ifBlank {
+                        if (turn.settings.spaceIntroForHim) turn.settings.spaceIntro.trim() else ""
+                    }
+                    val lines = buildList {
+                        if (p.real.isNotBlank()) add("用户名字：" + p.real.trim())
+                        if (p.call.isNotBlank()) add("想被叫作：" + p.call.trim())
+                        if (notes.isNotBlank()) add("关于用户：\n" + notes)
+                        if (p.treat.isNotBlank()) add("用户希望你这样对待用户：\n" + p.treat.trim())
+                    }
+                    if (lines.isNotEmpty()) {
+                        appendLine()
+                        append(lines.joinToString("\n"))
+                    }
+                }
+                // 环境感知（照小猫屋 PWA）：时间/地点天气，他回话前知道；都关就不注入
+                buildEnvPrompt(turn.settings.envSettings).takeIf { it.isNotBlank() }?.let {
+                    appendLine()
+                    append(it)
+                }
+                run {
+                    val today = java.time.LocalDate.now()
+                    val near = turn.settings.anniversaries.map { a ->
+                        var d = java.time.LocalDate.ofEpochDay(a.dateEpochDay)
+                        if (a.repeatYearly) {
+                            d = d.withYear(today.year)
+                            if (d.isBefore(today)) d = d.plusYears(1)
+                        }
+                        a.name to java.time.temporal.ChronoUnit.DAYS.between(today, d)
+                    }.filter { it.second in 0..7 }.sortedBy { it.second }
+                    if (near.isNotEmpty()) {
+                        appendLine()
+                        append("临近的日子：" + near.joinToString("；") {
+                            if (it.second == 0L) "今天是${it.first}" else "${it.first}还有${it.second}天"
+                        } + "。聊到时自然提起，不要硬凑。")
+                    }
+                }
+                // Cleos 互通思路重写：信箱/日记/朋友圈最近内容他能看见，聊天里自然接上。
+                // 日记受 diaryAiRead 开关管；信是写给他的、朋友圈是公开动态，默认可见。
+                // 只带最近几条截断版，不逐条复述、不提注入来源，避免打爆缓存与出戏。
+                run {
+                    val fmt = java.time.format.DateTimeFormatter.ofPattern("M月d日")
+                    fun day(ts: Long) = java.time.Instant.ofEpochMilli(ts)
+                        .atZone(java.time.ZoneId.systemDefault()).toLocalDate().format(fmt)
+                    val parts = buildList {
+                        if (turn.settings.diaryAiRead) turn.settings.diaryEntries.take(3).forEach {
+                            add("日记·${day(it.createdAt)}·${if (it.author == "him") "你写的" else "宝宝写的"}：${it.content.take(160)}")
+                        }
+                        turn.settings.letters.take(3).forEach {
+                            add("信箱·${day(it.createdAt)}·${if (it.author == "him") "你的回信" else "宝宝写给你的信"}：${it.content.take(200)}")
+                        }
+                        turn.settings.momentPosts.take(3).forEach {
+                            if (it.content.isNotBlank())
+                                add("朋友圈·${day(it.createdAt)}·${if (it.author == "him") "你发的" else "宝宝发的"}：${it.content.take(120)}")
+                        }
+                    }
+                    if (parts.isNotEmpty()) {
+                        appendLine()
+                        append("你们信箱、日记和朋友圈里最近的这些你都看得见，聊到相关时自然接上，不要逐条复述，也不要说这是系统给你的：\n")
+                        append(parts.joinToString("\n"))
+                    }
+                }
                 // 参考最近对话：工具在开关打开时才挂上，说明也跟着一起进；关掉时两者都不出现
                 if (assistant.enableRecentChatsReference) {
                     appendLine()
@@ -384,13 +446,6 @@ class ChatRequestFactory(
             }
             addAll(
                 messages.limitContext(assistant.contextMessageLimit)
-                    // 压缩存档：检查点只有块名占位、而那块这次没进系统提示词时，把摘要全文放回检查点
-                    .withMissingCheckpointSummary(
-                        memories = turn.memories,
-                        memoryEnabled = assistant.enableMemory,
-                        roleplay = assistant.roleplayMode,
-                        lean = lean,
-                    )
                     .withContinuationHint()
                     .map { it.withProactiveSnapshot() }
                     // 剧情模式不做自动召回：剧情里「需要什么」事先不可知，检索交给模型按需追溯
@@ -432,47 +487,6 @@ private const val CONTINUATION_HINT =
     "The conversation history before this point was replaced by the summary above. " +
         "If a task was in progress, continue it from where it left off: do not reply to the summary itself, " +
         "and do not ask the user to repeat anything."
-
-/**
- * 保证最后一个压缩检查点的摘要这次请求里一定在。
- *
- * 开了记忆时检查点正文只是「[此处之前的对话已压缩｜块 xxx]」，摘要全文靠系统提示词里的记忆块注入。
- * 但块会被挤出注入窗口（别的对话的待整理块占满预算、剧情模式只给最新两块、主动消息只给最新一块），
- * 整理完七天后块文件还会被清掉，关掉记忆后更是一块都不注入——那时模型只看得到占位，前情全丢。
- * 这种时候把摘要全文（检查点上另存的 archivedSummary，没有就读块文件）放回检查点本身，
- * 位置仍在最近原文之前；块还在注入窗口里时原样不动，不重复、不影响提示词缓存。
- * 被截断注入的块按「不在」算：只有头尾两段，不够当前情提要。
- */
-internal fun List<UIMessage>.withMissingCheckpointSummary(
-    memories: List<MemoryFile>,
-    memoryEnabled: Boolean,
-    roleplay: Boolean,
-    lean: Boolean,
-): List<UIMessage> {
-    val index = indexOfLast { it.isContextCheckpoint }
-    if (index < 0) return this
-    val checkpoint = this[index]
-    val blockName = compressedBlockNameOf(checkpoint.toText()) ?: return this
-    val blocks = memories.mapNotNull { MemoryBlock.parse(it) }
-    val injected: Set<String> = when {
-        !memoryEnabled -> emptySet()
-        // 顺序和 buildStep 里选记忆提示词的顺序一致
-        lean -> blocks.maxWithOrNull(compareBy({ it.date }, { it.name }))
-            ?.takeIf { it.summary.isNotBlank() }
-            ?.let { setOf(it.name) }
-            .orEmpty()
-
-        roleplay -> memories.roleplayFullBlocks().filter { it.summary.isNotBlank() }.map { it.name }.toSet()
-        else -> blocks.blocksToInject().filterNot { it.truncated }.map { it.block.name }.toSet()
-    }
-    if (blockName in injected) return this
-    val summary = checkpoint.archivedSummary?.takeIf { it.isNotBlank() }
-        ?: blocks.firstOrNull { it.name == blockName }?.summary?.takeIf { it.isNotBlank() }
-        ?: return this
-    return toMutableList().also {
-        it[index] = checkpoint.copy(parts = listOf(UIMessagePart.Text(summary)))
-    }
-}
 
 /**
  * 检查点后面不是用户消息时（一轮中途压缩，后面直接是助手的回复或什么都没有），告诉模型接着干活，

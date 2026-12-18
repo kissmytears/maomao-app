@@ -1,5 +1,10 @@
 package me.rerere.rikkahub.ui.components.ai
 
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialSheetShape
+import me.rerere.rikkahub.ui.theme.materialTonalButtonColors
+
 import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -91,7 +96,7 @@ fun BackgroundTasksSheet(
     }
     val selected = tasks.find { it.id == selectedId }
 
-    ModalBottomSheet(
+    ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), 
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
@@ -185,7 +190,7 @@ private fun ColumnScope.TaskDetail(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        IconButton(onClick = onBack) {
+        IconButton(colors = materialIconButtonColors(), onClick = onBack) {
             Icon(HugeIcons.ArrowLeft01, contentDescription = stringResource(R.string.back))
         }
         Column(modifier = Modifier.weight(1f)) {
@@ -197,7 +202,7 @@ private fun ColumnScope.TaskDetail(
             )
         }
         if (task.status == BackgroundShellStatus.RUNNING) {
-            FilledTonalButton(onClick = onStop, enabled = !stopping) {
+            FilledTonalButton(colors = materialTonalButtonColors(), onClick = onStop, enabled = !stopping) {
                 Text(stringResource(if (stopping) R.string.background_tasks_stopping else R.string.stop))
             }
         }
@@ -253,7 +258,7 @@ private fun TaskStatusIcon(task: BackgroundShellTask) {
 
 @Composable
 private fun StopButton(stopping: Boolean, onClick: () -> Unit) {
-    IconButton(onClick = onClick, enabled = !stopping) {
+    IconButton(colors = materialIconButtonColors(), onClick = onClick, enabled = !stopping) {
         if (stopping) {
             CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
         } else {

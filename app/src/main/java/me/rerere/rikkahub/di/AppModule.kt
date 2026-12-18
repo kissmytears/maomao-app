@@ -126,7 +126,6 @@ val appModule = module {
             backgroundShellManager = get(),
             scheduledMessageStore = get(),
             scheduledMessageScheduler = get(),
-            settingsStore = get(),
         )
     }
 

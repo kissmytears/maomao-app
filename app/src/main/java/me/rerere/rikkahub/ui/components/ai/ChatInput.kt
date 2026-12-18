@@ -1,5 +1,10 @@
 package me.rerere.rikkahub.ui.components.ai
 
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialMenuShape
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -51,8 +56,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
-import me.rerere.rikkahub.data.datastore.InputBarStyle
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -114,6 +125,8 @@ import me.rerere.rikkahub.ui.components.ui.permission.PermissionManager
 import me.rerere.rikkahub.ui.components.ui.permission.PermissionRecordAudio
 import me.rerere.rikkahub.ui.components.ui.permission.rememberPermissionState
 import me.rerere.rikkahub.ui.context.LocalASRState
+import me.rerere.rikkahub.ui.theme.LocalCardStyle
+import me.rerere.rikkahub.ui.theme.cardSurface
 import me.rerere.rikkahub.ui.context.LocalSettings
 import me.rerere.rikkahub.ui.context.LocalToaster
 import me.rerere.rikkahub.ui.hooks.ChatInputState
@@ -152,18 +165,19 @@ fun ChatInput(
     onStopVoiceMode: () -> Unit = {},
 ) {
     val toaster = LocalToaster.current
-    val containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+    val spec = LocalCardStyle.current
+    val containerColor = spec.container
 
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
 
     val themeShape = MaterialTheme.shapes.largeIncreased
-    val containerShape = if (settings.displaySetting.inputBarStyle == InputBarStyle.COMPACT) RoundedCornerShape(28.dp) else RoundedCornerShape(
-        topStart = themeShape.topStart,
-        topEnd = themeShape.topEnd,
-        bottomEnd = themeShape.bottomEnd,
-        bottomStart = themeShape.bottomStart,
-    )
+    // 输入框三种（宝宝定）：official 官方大液态玻璃 / rounded 圆角（发送键分出去）/ long 长条（拉长拉满）
+    val inputStyle = settings.displaySetting.inputStyle
+    val containerShape = when (inputStyle) {
+        "rounded", "long" -> RoundedCornerShape(percent = 50)
+        else -> RoundedCornerShape(maxOf(settings.displaySetting.inputCornerDp, 32f).dp)
+    }
     val modelListState = rememberModelListState(
         modelId = chatModel?.id,
         providers = settings.providers,
@@ -192,6 +206,7 @@ fun ChatInput(
     val asrPermission = rememberPermissionState(PermissionRecordAudio)
     PermissionManager(permissionState = asrPermission)
     var asrBaseText by remember { mutableStateOf("") }
+    var showEmojiPanel by remember { mutableStateOf(false) }
     LaunchedEffect(asrState.status) {
         when (asrState.status) {
             ASRStatus.Listening -> {
@@ -212,28 +227,6 @@ fun ChatInput(
             toaster.show(message = message, type = ToastType.Error)
         }
     }
-
-    fun onAsrClick() {
-                                    when (asrState.status) {
-                                        ASRStatus.Listening -> asr.stop()
-                                        ASRStatus.Idle, ASRStatus.Error -> {
-                                            if (!asrPermission.allRequiredPermissionsGranted) {
-                                                asrPermission.requestPermissions()
-                                            } else {
-                                                asrBaseText = state.textContent.text.toString()
-                                                asr.start { transcript ->
-                                                    val spacer =
-                                                        if (asrBaseText.isBlank() || transcript.isBlank()) "" else " "
-                                                    state.setMessageText(asrBaseText + spacer + transcript)
-                                                }
-                                            }
-                                        }
-
-                                        ASRStatus.Connecting, ASRStatus.Stopping -> {}
-                                    }
-    }
-
-    val compactBar = settings.displaySetting.inputBarStyle == InputBarStyle.COMPACT
 
     // 底部渐变遮罩：从输入区顶部一直过渡到屏幕底部（键盘弹出时到键盘上沿），避免消息透到系统导航栏
     val scrimColor = MaterialTheme.colorScheme.background
@@ -264,9 +257,14 @@ fun ChatInput(
                 onFinishEdit = onFinishEditQueuedMessage,
                 onResume = onResumeMessageQueue,
             )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
             Surface(
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .weight(1f)
                     .clip(containerShape)
                     .chatInputHaze(
                         hazeState = hazeState,
@@ -276,11 +274,12 @@ fun ChatInput(
                     ),
                 shape = containerShape,
                 tonalElevation = 0.dp,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-                color = if (settings.displaySetting.enableBlurEffect) Color.Transparent else containerColor,
+                shadowElevation = spec.shadowElevation * 0.6f,
+                border = BorderStroke(spec.borderWidth, spec.border),
+                color = if (settings.displaySetting.enableBlurEffect) Color.Transparent else containerColor.copy(alpha = settings.displaySetting.inputOpacity.coerceIn(0.2f, 1f)),
             ) {
                 Column(
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    modifier = Modifier.padding(horizontal = if (inputStyle == "official") 12.dp else 8.dp, vertical = if (inputStyle == "long") 2.dp else 6.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     if (voiceState.phase != VoicePhase.Off) {
@@ -297,53 +296,6 @@ fun ChatInput(
                         MediaFileInputRow(state = state)
                     }
 
-                    if (compactBar) {
-                        // 小猫屋：长条输入框，加号、输入、语音、发送排成一行
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.Bottom,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            ActionIconButton(onClick = onMoreClick) {
-                                Icon(
-                                    imageVector = HugeIcons.Add01,
-                                    contentDescription = stringResource(R.string.more_options)
-                                )
-                            }
-                            Box(modifier = Modifier.weight(1f)) {
-                                TextInputRow(
-                                    state = state,
-                                    assistant = assistant,
-                                    completionProviders = completionProviders,
-                                    onSendMessage = { sendMessage() },
-                                )
-                            }
-                            if (runningBackgroundTasks > 0) {
-                                BackgroundTasksButton(
-                                    running = runningBackgroundTasks,
-                                    onClick = onShowBackgroundTasks,
-                                )
-                            }
-                            if (!voiceState.isActive && (asrState.isAvailable || asrState.isRecording)) {
-                                AsrButton(state = asrState, onClick = { onAsrClick() })
-                            }
-                            if (loading || asrState.isRecording) {
-                                KeepScreenOn()
-                            }
-                            AnimatedVisibility(
-                                visible = !asrState.isRecording,
-                                enter = fadeIn() + scaleIn(),
-                                exit = fadeOut() + scaleOut(),
-                            ) {
-                                SendButton(
-                                    loading = loading,
-                                    empty = state.isEmpty(),
-                                    onClick = { sendMessage() },
-                                    onLongClick = { sendMessageWithoutAnswer() },
-                                )
-                            }
-                        }
-                    } else {
                     TextInputRow(
                         state = state,
                         assistant = assistant,
@@ -399,16 +351,31 @@ fun ChatInput(
                         ActionIconButton(
                             onClick = onMoreClick
                         ) {
-                            Icon(
-                                imageVector = HugeIcons.Add01,
-                                contentDescription = stringResource(R.string.more_options)
-                            )
+                            ChatChromeIconView(settings.displaySetting.inputPlusIcon, size = 20.dp)
                         }
 
                         if (!voiceState.isActive && (asrState.isAvailable || asrState.isRecording)) {
                             AsrButton(
                                 state = asrState,
-                                onClick = { onAsrClick() }
+                                onClick = {
+                                    when (asrState.status) {
+                                        ASRStatus.Listening -> asr.stop()
+                                        ASRStatus.Idle, ASRStatus.Error -> {
+                                            if (!asrPermission.allRequiredPermissionsGranted) {
+                                                asrPermission.requestPermissions()
+                                            } else {
+                                                asrBaseText = state.textContent.text.toString()
+                                                asr.start { transcript ->
+                                                    val spacer =
+                                                        if (asrBaseText.isBlank() || transcript.isBlank()) "" else " "
+                                                    state.setMessageText(asrBaseText + spacer + transcript)
+                                                }
+                                            }
+                                        }
+
+                                        ASRStatus.Connecting, ASRStatus.Stopping -> {}
+                                    }
+                                }
                             )
                         }
 
@@ -417,7 +384,12 @@ fun ChatInput(
                             KeepScreenOn()
                         }
 
-                        AnimatedVisibility(
+                        // 表情包按钮在发送左边（宝宝定）
+                        ActionIconButton(onClick = { showEmojiPanel = true }) {
+                            ChatChromeIconView(settings.displaySetting.inputStickerIcon, size = 20.dp)
+                        }
+
+                        if (inputStyle != "rounded") AnimatedVisibility(
                             visible = !asrState.isRecording,
                             enter = fadeIn() + scaleIn(),
                             exit = fadeOut() + scaleOut(),
@@ -425,16 +397,47 @@ fun ChatInput(
                             SendButton(
                                 loading = loading,
                                 empty = state.isEmpty(),
+                                iconId = settings.displaySetting.sendIconStyle,
                                 onClick = { sendMessage() },
                                 onLongClick = { sendMessageWithoutAnswer() },
                             )
                         }
                     }
-                    }
                 }
+            }
+            if (inputStyle == "rounded") {
+                // 圆角：发送键分出去一个圆圈
+                AnimatedVisibility(
+                    visible = !asrState.isRecording,
+                    enter = fadeIn() + scaleIn(),
+                    exit = fadeOut() + scaleOut(),
+                ) {
+                    SendButton(
+                        loading = loading,
+                        empty = state.isEmpty(),
+                        iconId = settings.displaySetting.sendIconStyle,
+                        buttonSize = 46.dp,
+                        onClick = { sendMessage() },
+                        onLongClick = { sendMessageWithoutAnswer() },
+                    )
+                }
+            }
             }
 
         }
+    }
+
+    if (showEmojiPanel) {
+        // 发送左边的表情包面板：文字表情插入输入框，图片贴纸点选即发
+        StickerPanelSheet(
+            onPickEmoji = { emoji -> state.appendText(emoji) },
+            onSendSticker = { uri ->
+                state.messageContent = state.messageContent + UIMessagePart.Image(url = uri)
+                showEmojiPanel = false
+                sendMessage()
+            },
+            onDismiss = { showEmojiPanel = false },
+        )
     }
 
     ModelListSheet(
@@ -450,8 +453,11 @@ private fun SendButton(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
+    iconId: String = "arrow",
+    buttonSize: androidx.compose.ui.unit.Dp = 30.dp,
 ) {
     val showStop = loading && empty
+    val spec = LocalCardStyle.current
     val containerColor = when {
         showStop -> MaterialTheme.colorScheme.errorContainer
         empty -> MaterialTheme.colorScheme.surfaceContainerHigh
@@ -465,7 +471,7 @@ private fun SendButton(
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-            .size(30.dp)
+            .size(buttonSize)
             .testTag("chat_send_button")
             .clip(CircleShape)
             .combinedClickable(
@@ -477,15 +483,21 @@ private fun SendButton(
         Surface(
             modifier = Modifier.fillMaxSize(),
             shape = CircleShape,
-            color = containerColor,
+            color = spec.tint(containerColor),
+            border = BorderStroke(spec.borderWidth, spec.border),
+            shadowElevation = spec.shadowElevation * 0.4f,
             content = {},
         )
-        Icon(
-            imageVector = if (showStop) HugeIcons.Cancel01 else HugeIcons.ArrowUp02,
-            contentDescription = stringResource(if (showStop) R.string.stop else R.string.send),
-            tint = contentColor,
-            modifier = Modifier.size(18.dp)
-        )
+        if (showStop) {
+            Icon(
+                imageVector = HugeIcons.Cancel01,
+                contentDescription = stringResource(R.string.stop),
+                tint = contentColor,
+                modifier = Modifier.size(18.dp)
+            )
+        } else {
+            ChatChromeIconView(iconId, size = 18.dp, tint = contentColor)
+        }
     }
 }
 
@@ -517,12 +529,15 @@ private fun ActionIconButton(
     onClick: () -> Unit,
     content: @Composable () -> Unit,
 ) {
+    val spec = LocalCardStyle.current
     Surface(
         onClick = onClick,
         modifier = Modifier.size(30.dp),
         shape = CircleShape,
         tonalElevation = 0.dp,
-        color = Color.Transparent,
+        shadowElevation = spec.shadowElevation * 0.35f,
+        border = BorderStroke(spec.borderWidth, spec.border),
+        color = spec.softContainer(0.6f),
     ) {
         Box(
             modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center
@@ -553,8 +568,10 @@ private fun TextInputRow(
     ) {
         if (state.isEditing()) {
             Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                shape = RoundedCornerShape(LocalCardStyle.current.corner),
+                color = LocalCardStyle.current.container,
+                border = BorderStroke(LocalCardStyle.current.borderWidth, LocalCardStyle.current.border),
+                shadowElevation = LocalCardStyle.current.shadowElevation * 0.4f,
             ) {
                 Row(
                     modifier = Modifier
@@ -565,7 +582,7 @@ private fun TextInputRow(
                     Text(text = stringResource(R.string.editing))
                     Spacer(Modifier.weight(1f))
                     if (state.editingReasoning != null) {
-                        TextButton(onClick = { isEditingReasoning = true }) {
+                        TextButton(colors = materialTextButtonColors(), onClick = { isEditingReasoning = true }) {
                             Text(stringResource(R.string.chat_input_edit_reasoning))
                         }
                     }
@@ -707,7 +724,7 @@ private fun TextInputRow(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     if (isFocused) {
-                        IconButton(
+                        IconButton(colors = materialIconButtonColors(), 
                             onClick = {
                                 isFullScreen = !isFullScreen
                             }) {
@@ -744,14 +761,16 @@ private fun CompletionPopup(
     completionList: ChatCompletionList,
     onItemClick: (ChatCompletionItem) -> Unit,
 ) {
+    val spec = LocalCardStyle.current
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(max = 280.dp),
-        shape = RoundedCornerShape(18.dp),
-        tonalElevation = 2.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = RoundedCornerShape(spec.corner + 6.dp),
+        tonalElevation = 0.dp,
+        shadowElevation = spec.shadowElevation * 0.7f,
+        border = BorderStroke(spec.borderWidth, spec.border),
+        color = spec.container,
     ) {
         LazyColumn(
             modifier = Modifier
@@ -827,12 +846,12 @@ private fun QuickMessageButton(
 ) {
     var expanded by remember { mutableStateOf(false) }
     val hapticFeedback = LocalHapticFeedback.current
-    IconButton(
+    IconButton(colors = materialIconButtonColors(), 
         onClick = {
             expanded = !expanded
         }) {
         Icon(HugeIcons.Zap, null)
-        DropdownMenu(
+        DropdownMenu(containerColor = materialContainer(), shape = materialMenuShape(), 
             expanded = expanded,
             onDismissRequest = { expanded = false },
             modifier = Modifier
@@ -913,7 +932,7 @@ private fun FullScreenEditor(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Row {
-                        TextButton(
+                        TextButton(colors = materialTextButtonColors(), 
                             onClick = {
                                 onDone()
                             }) {

@@ -375,7 +375,8 @@ object ChatboxImporter {
             assistantId = assistantId,
             title = title,
             messageNodes = nodes,
-            isPinned = session["starred"]?.asBoolean ?: sessionEntry.starred,
+            // 导入数据没有主窗口/支线分类，默认全归支线，主窗口由宝宝手动设。
+            isPinned = false,
             createAt = Instant.ofEpochMilli(createTimestamp),
             updateAt = Instant.ofEpochMilli(updateTimestamp),
             customSystemPrompt = customSystemPrompt,

@@ -9,7 +9,6 @@ import me.rerere.rikkahub.R
 import me.rerere.rikkahub.data.datastore.Settings
 import me.rerere.rikkahub.data.datastore.findModelById
 import me.rerere.rikkahub.data.datastore.findProvider
-import me.rerere.rikkahub.data.datastore.getAssistantById
 import me.rerere.rikkahub.data.model.Conversation
 import me.rerere.rikkahub.utils.applyPlaceholders
 import java.util.Locale
@@ -55,31 +54,6 @@ class ConversationMetaGenerator(
             .map { it.trim() }
             .filter { it.isNotBlank() }
             .take(10)
-    }
-
-    /** 小猫屋：支线写回主线时的总结 */
-    suspend fun summarizeSideThread(settings: Settings, conversation: Conversation): String {
-        val model = settings.findModelById(settings.fastModelId)
-            ?: settings.findModelById(settings.getAssistantById(conversation.assistantId)?.chatModelId ?: settings.chatModelId)
-            ?: throw IllegalStateException(context.getString(R.string.error_fast_model_not_found))
-        val provider = model.findProvider(settings.providers)
-            ?: throw IllegalStateException(context.getString(R.string.error_fast_model_provider_not_found))
-        val prompt = """
-            下面是我和小宝在一个支线窗口里的聊天。请用我（哥哥）的口吻，写一段简短的回顾，
-            要写回主线让我们之后都记得：聊了什么、定下了什么、还有什么没聊完。
-            不超过 200 字，不要加标题，直接写。
-
-            {content}
-        """.trimIndent()
-        return generate(
-            settings,
-            model,
-            provider,
-            conversation,
-            prompt,
-            recentMessages = 60,
-            UsageSource.TITLE,
-        ).trim()
     }
 
     private suspend fun generate(

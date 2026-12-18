@@ -1,5 +1,7 @@
 package me.rerere.rikkahub.ui.components.ai
 
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -110,7 +112,7 @@ internal fun MediaFileInputRow(
             initialPage = images.indexOf(start).coerceAtLeast(0),
             onDismissRequest = { previewing = null },
             actions = { page ->
-                IconButton(
+                IconButton(colors = materialIconButtonColors(), 
                     onClick = {
                         previewing = null
                         drawingOn = images.getOrNull(page)

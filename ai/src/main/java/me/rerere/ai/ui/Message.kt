@@ -68,14 +68,6 @@ data class UIMessage(
      * 和 [recallSnapshot] 一样只给界面看，不参与请求组装，也不在 [parts] 里。
      */
     val recallTrace: String? = null,
-    /**
-     * 压缩存档：只在压缩检查点上有值，是这次压缩生成的摘要全文。
-     *
-     * 开了记忆时检查点正文只是一行块名占位，摘要全文在记忆块文件里，而块整理完七天后会被清理，
-     * 到时候「压缩存档」页就拿不到当时的摘要了。这里另存一份，只给存档页看：
-     * 不在 [parts] 里，不参与请求组装，界面也不渲染。
-     */
-    val archivedSummary: String? = null,
     // 请求期间生成的内部消息；该标记仅在内存中使用
     @Transient
     val isSynthetic: Boolean = false,

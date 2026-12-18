@@ -157,6 +157,15 @@ class ConversationRepository(
         limit: Int = 10,
     ): ActiveConversation? {
         if (assistantIds.isEmpty()) return null
+        // 主窗口就是固定的驻守对话：设了主窗口，主动消息/定时纸条/提醒都落它，
+        // 不再跟随最近活跃的窗口；没设主窗口才退回最近活跃（跟随最近的对话）。
+        conversationDAO.getPinnedOfAssistants(assistantIds.map { it.toString() })?.let { pinned ->
+            return ActiveConversation(
+                id = Uuid.parse(pinned.id),
+                assistantId = Uuid.parse(pinned.assistantId),
+                lastUserMessageAt = pinned.lastUserMessageAt.takeIf { it > 0 },
+            )
+        }
         val entities = conversationDAO.getRecentConversationsOfAssistants(
             assistantIds = assistantIds.map { it.toString() },
             limit = limit,
@@ -611,6 +620,8 @@ class ConversationRepository(
     }
 
     suspend fun updatePinStatus(conversationId: Uuid, isPinned: Boolean) {
+        // 主窗口只一个：手动设为主窗口时，原主窗口自动降为支线。
+        if (isPinned) conversationDAO.clearOtherPinned(conversationId.toString())
         conversationDAO.updatePinStatus(
             id = conversationId.toString(),
             isPinned = isPinned,
