@@ -14,6 +14,11 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -44,26 +49,43 @@ fun SkinSlider(
             valueRange = valueRange, steps = steps, colors = materialSliderColors())
         return
     }
-    Slider(
-        value = value, onValueChange = onValueChange, modifier = modifier,
-        valueRange = valueRange, steps = steps, colors = materialSliderColors(),
-        thumb = {
-            Box(
-                Modifier.size(18.dp)
-                    .skinShadow(spec, CircleShape, 1f)
-                    .background(androidx.compose.ui.graphics.Color.White, CircleShape)
-            )
-        },
-        track = { state ->
-            val span = (state.valueRange.endInclusive - state.valueRange.start).takeIf { it != 0f } ?: 1f
-            val frac = ((state.value - state.valueRange.start) / span).coerceIn(0f, 1f)
-            Canvas(Modifier.fillMaxWidth().height(4.dp)) {
-                val r = CornerRadius(size.height / 2, size.height / 2)
-                drawRoundRect(spec.switchOff, cornerRadius = r)
-                drawRoundRect(spec.switchOn, topLeft = Offset.Zero, size = Size(size.width * frac, size.height), cornerRadius = r)
+    // 自己画：细轨 + 白圆钮，点按或横拖改值
+    val span = (valueRange.endInclusive - valueRange.start).takeIf { it != 0f } ?: 1f
+    val frac = ((value - valueRange.start) / span).coerceIn(0f, 1f)
+    val latest = androidx.compose.runtime.rememberUpdatedState(onValueChange)
+    fun snap(f: Float): Float {
+        var v = valueRange.start + f.coerceIn(0f, 1f) * span
+        if (steps > 0) {
+            val stepSize = span / (steps + 1)
+            v = valueRange.start + kotlin.math.round((v - valueRange.start) / stepSize) * stepSize
+        }
+        return v.coerceIn(valueRange.start, valueRange.endInclusive)
+    }
+    androidx.compose.foundation.layout.BoxWithConstraints(
+        modifier.height(36.dp)
+            .pointerInput(valueRange, steps) {
+                detectTapGestures { o -> latest.value(snap((o.x - 9.dp.toPx()) / (size.width - 18.dp.toPx()))) }
             }
-        },
-    )
+            .pointerInput(valueRange, steps) {
+                detectHorizontalDragGestures { change, _ ->
+                    change.consume()
+                    latest.value(snap((change.position.x - 9.dp.toPx()) / (size.width - 18.dp.toPx())))
+                }
+            },
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        val trackW = maxWidth - 18.dp
+        Canvas(Modifier.padding(horizontal = 9.dp).fillMaxWidth().height(4.dp)) {
+            val r = CornerRadius(size.height / 2, size.height / 2)
+            drawRoundRect(spec.switchOff, cornerRadius = r)
+            drawRoundRect(spec.switchOn, topLeft = Offset.Zero, size = Size(size.width * frac, size.height), cornerRadius = r)
+        }
+        Box(
+            Modifier.offset(x = trackW * frac).size(18.dp)
+                .skinShadow(spec, CircleShape, 1f)
+                .background(androidx.compose.ui.graphics.Color.White, CircleShape)
+        )
+    }
 }
 
 /** 黑底 ON 胶囊（PWA 环境感知的开关胶囊），选中项右侧用。 */
