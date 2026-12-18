@@ -444,6 +444,10 @@ class RouteActivity : ComponentActivity() {
                                 DesktopPlaceholderPage(key.label)
                             }
 
+                            entry<Screen.DesktopLook> { key ->
+                                me.rerere.rikkahub.ui.pages.desktop.DesktopLookPage(key.tab)
+                            }
+
                             entry<Screen.Diary> {
                                 DiaryPage()
                             }
@@ -808,6 +812,10 @@ sealed interface Screen : NavKey {
     /** 桌面占位入口（日记/朋友圈/小屋房间等还没做的） */
     @Serializable
     data class DesktopPlaceholder(val id: String, val label: String) : Screen
+
+    /** 装扮 / 主屏美化（照 PWA）：tab 指定一进来打开哪一块 */
+    @Serializable
+    data class DesktopLook(val tab: String = "") : Screen
 
     /** 日记房间 */
     @Serializable

@@ -553,6 +553,40 @@ data class DesktopStyle(
     // 桌面网格密度：列数 3-6；行数 0=不限（占满），>0 时网格只占这么多行高、内滚
     val gridColumns: Int = 4,
     val gridRows: Int = 0,
+    // ---- 装扮 v2（照 PWA 主屏美化）----
+    // 2 = 已迁到新桌面（组件按格子排、Dock 默认 聊天/记忆/日记/设置）
+    val lookVersion: Int = 0,
+    // 壁纸效果：模糊 0-30、变暗 0-70；壁纸库存上传过的图（复制进 app 的本地 uri）
+    val wallpaperBlur: Int = 0,
+    val wallpaperDim: Int = 0,
+    val wallpaperLibrary: List<String> = emptyList(),
+    // 图标方案：skin 跟皮肤 / tint 主题色底 / bare 无底线描 / ink 深色块；customIcons=入口 id → 自己换的图
+    val iconPack: String = "skin",
+    val customIcons: Map<String, String> = emptyMap(),
+    // 桌面组件（按格子排：size 写「列x行」如 4x2）
+    val deskWidgets: List<DeskWidget> = emptyList(),
+    // 文字：上传字体（filesDir 相对路径）/ 字号缩放 / 图标名字显示
+    val fontPath: String = "",
+    val fontName: String = "",
+    val fontScale: Float = 1f,
+    val showLabels: Boolean = true,
+    // Dock：背景图 + 透明度
+    val dockBg: String = "",
+    val dockOpacity: Float = 1f,
+    // 微调：图标边长 dp、圆角占边长百分比；followSkin=颜色跟皮肤走（关了才用上面那些自定色）
+    val iconSize: Int = 56,
+    val iconCorner: Int = 28,
+    val followSkin: Boolean = true,
+)
+
+/** 桌面上的一个组件：type 见 DeskWidgetCatalog，size「列x行」，uri/text 给相框、便笺用。 */
+@Serializable
+data class DeskWidget(
+    val id: String,
+    val type: String,
+    val size: String = "2x2",
+    val uri: String = "",
+    val text: String = "",
 )
 
 /** 一套桌面美化方案：名字 + 桌面美化（壁纸/图标/组件/效果）+ 主题色 + 卡片质感 + 材质 + 桌面布局，整套存整套换。 */

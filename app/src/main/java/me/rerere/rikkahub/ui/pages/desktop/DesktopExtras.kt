@@ -232,15 +232,15 @@ fun DesktopPhotoSection(
 fun GridDensityRow(style: DesktopStyle, update: (DesktopStyle) -> Unit) {
     Column {
         DensityStepper(
-            label = "桌面列数", value = style.gridColumns.coerceIn(3, 6),
+            label = "每页列数", value = style.gridColumns.coerceIn(3, 6),
             range = 3..6, suffix = "列",
         ) { update(style.copy(gridColumns = it)) }
         DensityStepper(
-            label = "桌面行数", value = style.gridRows.coerceIn(0, 8),
-            range = 0..8, suffix = "行", zeroLabel = "不限",
+            label = "每页行数", value = (if (style.gridRows <= 0) 6 else style.gridRows).coerceIn(3, 8),
+            range = 3..8, suffix = "行",
         ) { update(style.copy(gridRows = it)) }
         Text(
-            "列越多图标越密；行数定了网格只占这么高，多的在里面滑。",
+            "列越多图标越密；一页放不下自动翻到下一页（照 PWA 4 列 × 6 行）。",
             fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

@@ -135,7 +135,7 @@ fun SettingThemePage(vm: SettingVM = koinViewModel()) {
         topBar = {
             // 桌面美化主题页（宝宝定：主题色/质感/材质在桌面美化里，系统设置不放）
             TopAppBar(
-                title = { Text("桌面美化") },
+                title = { Text("主题色 · 自订主题") },
                 navigationIcon = { BackButton() },
                 colors = CustomColors.topBarColors
             )
