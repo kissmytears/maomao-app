@@ -1,5 +1,12 @@
 package me.rerere.rikkahub.ui.pages.extensions.skills
 
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialDialogShape
+import me.rerere.rikkahub.ui.theme.materialFabContainer
+import me.rerere.rikkahub.ui.theme.materialFabShape
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
@@ -110,7 +117,7 @@ fun SkillDetailPage(skillName: String) {
                 enter = fadeIn() + scaleIn(),
                 exit = fadeOut() + scaleOut(),
             ) {
-                FloatingActionButton(onClick = { showAddDialog = true }) {
+                FloatingActionButton(containerColor = materialFabContainer(), shape = materialFabShape(), onClick = { showAddDialog = true }) {
                     Icon(HugeIcons.Add01, contentDescription = null)
                 }
             }
@@ -347,11 +354,11 @@ private fun EditFileDialog(
 ) {
     var content by remember(skillFile.relativePath) { mutableStateOf(initialContent) }
 
-    AlertDialog(
+    AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
         onDismissRequest = onDismiss,
         title = { Text(skillFile.relativePath, fontFamily = FontFamily.Monospace) },
         text = {
-            OutlinedTextField(
+            OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                 value = content,
                 onValueChange = { content = it },
                 readOnly = readOnly,
@@ -364,14 +371,14 @@ private fun EditFileDialog(
         },
         confirmButton = {
             if (readOnly) {
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.skill_detail_page_close)) }
+                TextButton(colors = materialTextButtonColors(), onClick = onDismiss) { Text(stringResource(R.string.skill_detail_page_close)) }
             } else {
-                TextButton(onClick = { onConfirm(content) }) { Text(stringResource(R.string.skill_detail_page_save)) }
+                TextButton(colors = materialTextButtonColors(), onClick = { onConfirm(content) }) { Text(stringResource(R.string.skill_detail_page_save)) }
             }
         },
         dismissButton = {
             if (!readOnly) {
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+                TextButton(colors = materialTextButtonColors(), onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
             }
         },
     )
@@ -386,12 +393,12 @@ private fun AddFileDialog(
     var content by rememberSaveable { mutableStateOf("") }
     val fileNameError = fileName.isNotBlank() && (fileName.contains('\\'))
 
-    AlertDialog(
+    AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.skill_detail_page_new_file)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = fileName,
                     onValueChange = { fileName = it },
                     label = { Text(stringResource(R.string.skill_detail_page_file_name)) },
@@ -408,7 +415,7 @@ private fun AddFileDialog(
                     textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = content,
                     onValueChange = { content = it },
                     label = { Text(stringResource(R.string.skill_detail_page_content)) },
@@ -420,7 +427,7 @@ private fun AddFileDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            TextButton(colors = materialTextButtonColors(), 
                 onClick = { onConfirm(fileName.trim(), content) },
                 enabled = fileName.isNotBlank() && !fileNameError,
             ) {
@@ -428,7 +435,7 @@ private fun AddFileDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+            TextButton(colors = materialTextButtonColors(), onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         },
     )
 }

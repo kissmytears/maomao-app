@@ -1,5 +1,8 @@
 package me.rerere.rikkahub.ui.pages.home
 
+import me.rerere.rikkahub.ui.theme.materialToggleButtonColors
+import me.rerere.rikkahub.ui.theme.materialTonalIconButtonColors
+
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -137,7 +140,7 @@ internal fun AssistantTagFilter(
     ) {
         items(settings.assistantTags, key = { it.id }) { tag ->
             val id = tag.id.toString()
-            ToggleButton(
+            ToggleButton(colors = materialToggleButtonColors(), 
                 checked = id in selectedTagIds,
                 onCheckedChange = { checked ->
                     onChange(if (checked) selectedTagIds + id else selectedTagIds - id)
@@ -212,7 +215,7 @@ private fun AssistantCard(
                 }
             }
 
-            FilledTonalIconButton(
+            FilledTonalIconButton(colors = materialTonalIconButtonColors(), 
                 onClick = onEdit,
                 shapes = IconButtonDefaults.shapes(),
                 modifier = Modifier

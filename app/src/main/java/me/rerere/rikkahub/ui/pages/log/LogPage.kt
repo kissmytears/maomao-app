@@ -1,5 +1,12 @@
 package me.rerere.rikkahub.ui.pages.log
 
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialCardElevation
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialSheetShape
+import me.rerere.rikkahub.ui.theme.materialSwitchColors
+
 import android.content.ClipData
 import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
@@ -108,10 +115,10 @@ fun LogPage() {
                 title = { Text("Logs") },
                 navigationIcon = { BackButton() },
                 actions = {
-                    IconButton(onClick = { exportAll() }) {
+                    IconButton(colors = materialIconButtonColors(), onClick = { exportAll() }) {
                         Icon(HugeIcons.File01, stringResource(R.string.log_page_export_all))
                     }
-                    IconButton(
+                    IconButton(colors = materialIconButtonColors(), 
                         onClick = {
                             Logging.clear()
                             logs = Logging.getRecentLogs()
@@ -181,7 +188,7 @@ private fun UnifiedLogList(
     }
 
     selectedLog?.let { log ->
-        ModalBottomSheet(
+        ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), 
             onDismissRequest = { selectedLog = null },
             sheetState = sheetState
         ) {
@@ -195,7 +202,7 @@ private fun RequestLoggingSwitchCard(
     enabled: Boolean,
     onEnabledChange: (Boolean) -> Unit
 ) {
-    Card(
+    Card(border = materialBorder(), elevation = materialCardElevation(), 
         modifier = Modifier.fillMaxWidth(),
         colors = CustomColors.cardColorsOnSurfaceContainer,
     ) {
@@ -217,7 +224,7 @@ private fun RequestLoggingSwitchCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Switch(
+            Switch(colors = materialSwitchColors(), 
                 checked = enabled,
                 onCheckedChange = onEnabledChange
             )
@@ -229,7 +236,7 @@ private fun RequestLoggingSwitchCard(
 private fun RequestLogCard(log: LogEntry.RequestLog, onClick: () -> Unit) {
     val dateFormat = remember { SimpleDateFormat("HH:mm:ss", Locale.getDefault()) }
 
-    Card(
+    Card(border = materialBorder(), elevation = materialCardElevation(), 
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
@@ -387,7 +394,7 @@ private fun RequestLogDetail(log: LogEntry.RequestLog) {
                                 .padding(top = 8.dp)
                                 .weight(1f)
                         )
-                        IconButton(
+                        IconButton(colors = materialIconButtonColors(), 
                             onClick = {
                                 scope.launch {
                                     try {
@@ -410,7 +417,7 @@ private fun RequestLogDetail(log: LogEntry.RequestLog) {
                                 contentDescription = stringResource(R.string.copy)
                             )
                         }
-                        IconButton(
+                        IconButton(colors = materialIconButtonColors(), 
                             onClick = {
                                 scope.launch {
                                     runCatching {
@@ -514,7 +521,7 @@ private fun HeaderItem(key: String, value: String) {
 private fun TextLogCard(log: LogEntry.TextLog) {
     val dateFormat = remember { SimpleDateFormat("HH:mm:ss", Locale.getDefault()) }
 
-    Card(
+    Card(border = materialBorder(), elevation = materialCardElevation(), 
         modifier = Modifier.fillMaxWidth(),
         colors = CustomColors.cardColorsOnSurfaceContainer,
     ) {

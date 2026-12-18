@@ -1,5 +1,13 @@
 package me.rerere.rikkahub.ui.pages.chat
 
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialButtonColors
+import me.rerere.rikkahub.ui.theme.materialCardColors
+import me.rerere.rikkahub.ui.theme.materialCardElevation
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialSheetShape
+import me.rerere.rikkahub.ui.theme.materialTonalButtonColors
+
 import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
@@ -234,7 +242,7 @@ fun ChatExportSheet(
     }
 
     if (visible) {
-        ModalBottomSheet(
+        ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), 
             onDismissRequest = onDismissRequest,
             sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)),
         ) {
@@ -346,7 +354,7 @@ private fun ChatExportButton(
     val buttonModifier = modifier.heightIn(min = height)
     val contentPadding = ButtonDefaults.contentPaddingFor(height)
     if (tonal) {
-        FilledTonalButton(
+        FilledTonalButton(colors = materialTonalButtonColors(), 
             onClick = onClick,
             enabled = enabled,
             shapes = ButtonDefaults.shapes(),
@@ -355,7 +363,7 @@ private fun ChatExportButton(
             content = content,
         )
     } else {
-        Button(
+        Button(colors = materialButtonColors(), 
             onClick = onClick,
             enabled = enabled,
             shapes = ButtonDefaults.shapes(),
@@ -694,7 +702,7 @@ private fun ExportedChatMessage(
                                 if (part.text.isNotBlank()) {
                                     ProvideTextStyle(MaterialTheme.typography.bodyMedium) {
                                         if (message.role == MessageRole.USER) {
-                                            Card(
+                                            Card(colors = materialCardColors(), border = materialBorder(), elevation = materialCardElevation(), 
                                                 shape = MaterialTheme.shapes.medium,
                                             ) {
                                                 MarkdownBlock(
@@ -704,7 +712,7 @@ private fun ExportedChatMessage(
                                             }
                                         } else {
                                             if (settings.displaySetting.showAssistantBubble) {
-                                                Card(
+                                                Card(border = materialBorder(), elevation = materialCardElevation(), 
                                                     shape = MaterialTheme.shapes.medium,
                                                     colors = CardDefaults.cardColors(
                                                         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,

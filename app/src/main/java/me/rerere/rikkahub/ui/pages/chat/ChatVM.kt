@@ -210,11 +210,11 @@ class ChatVM(
     private fun flushDraft() {
         if (!draftRestored.isCompleted) return
         val draft = inputState.toDraft()
-        // 没落库的新会话只有经桌面上的「聊天」（打开上次的会话）才回得去；IM 模式进会话列表，列表里没有它
-        // 小猫屋：从聊天页返回桌面再点「聊天」会接着这个会话，所以不再要求关掉「启动时新建会话」
+        // 没落库的新会话只有“启动时打开上次的会话”才回得去；IM 模式启动进首页，列表里也没有它
         val reachable = chatService.isConversationPersisted(_conversationId) ||
             (
                 !context.readBooleanPreference(IM_MODE_PREFERENCE, false) &&
+                    !context.readBooleanPreference("create_new_conversation_on_start", true) &&
                     context.readStringPreference("lastConversationId") == _conversationId.toString()
                 )
         appScope.launch {
@@ -436,32 +436,16 @@ class ChatVM(
             chatService.deleteConversation(conversation.id)
         }
 
-    // ---- 小猫屋：主线 / 支线 ----
-    val isSideThread: Boolean
-        get() = me.rerere.rikkahub.data.thread.ThreadLinks.isSide(context, _conversationId)
-
-    /** 从当前窗口（或它的主线）开一条支线，返回支线 id；主线会被置顶 */
-    fun createSideThread(): Uuid {
-        val current = conversation.value
-        val mainId = me.rerere.rikkahub.data.thread.ThreadLinks.mainOf(context, current.id) ?: current.id
-        val sideId = Uuid.random()
-        me.rerere.rikkahub.data.thread.ThreadLinks.link(context, sideId, mainId)
-        viewModelScope.launch {
-            val main = chatService.getConversation(mainId)
-            if (main != null && !main.isPinned) chatService.toggleConversationPinned(mainId)
-        }
-        return sideId
-    }
-
-    fun writeBackToMain(onDone: (Result<Unit>) -> Unit) {
-        viewModelScope.launch {
-            onDone(chatService.writeBackToMain(_conversationId))
-        }
-    }
-
     fun updatePinnedStatus(conversation: Conversation) {
         viewModelScope.launch {
             chatService.toggleConversationPinned(conversation.id)
+        }
+    }
+
+    /** 侧边栏手动设为主窗口（主窗口只一个，原主窗口归支线）/ 取消主窗口。 */
+    fun setMainConversation(conversation: Conversation, isMain: Boolean) {
+        viewModelScope.launch {
+            chatService.setConversationMain(conversation.id, isMain)
         }
     }
 

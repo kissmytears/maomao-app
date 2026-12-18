@@ -1,5 +1,18 @@
 package me.rerere.rikkahub.ui.pages.extensions
 
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialButtonColors
+import me.rerere.rikkahub.ui.theme.materialCardElevation
+import me.rerere.rikkahub.ui.theme.materialChipColors
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialDialogShape
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+import me.rerere.rikkahub.ui.theme.materialSheetShape
+import me.rerere.rikkahub.ui.theme.materialSwitchColors
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+import me.rerere.rikkahub.ui.theme.materialTonalIconButtonColors
+
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
@@ -258,12 +271,12 @@ private fun ModeInjectionTab(
                 .align(Alignment.BottomCenter)
                 .offset(y = -ScreenOffset),
             leadingContent = {
-                IconButton(onClick = { importer.importFromFile() }) {
+                IconButton(colors = materialIconButtonColors(), onClick = { importer.importFromFile() }) {
                     Icon(HugeIcons.FileImport, null)
                 }
             },
         ) {
-            Button(onClick = { editState.open(PromptInjection.ModeInjection()) }) {
+            Button(colors = materialButtonColors(), onClick = { editState.open(PromptInjection.ModeInjection()) }) {
                 Row(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
@@ -303,7 +316,7 @@ private fun ModeInjectionCard(
     var showDeleteDialog by remember { mutableStateOf(false) }
     val exporter = rememberExporter(injection, ModeInjectionSerializer)
 
-    Card(
+    Card(border = materialBorder(), elevation = materialCardElevation(), 
         onClick = onEdit,
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
@@ -408,12 +421,12 @@ private fun ModeInjectionEditSheet(
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
     val scope = rememberCoroutineScope()
 
-    ModalBottomSheet(
+    ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), 
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         sheetGesturesEnabled = false,
         dragHandle = {
-            IconButton(onClick = {
+            IconButton(colors = materialIconButtonColors(), onClick = {
                 scope.launch {
                     sheetState.hide()
                     onDismiss()
@@ -442,7 +455,7 @@ private fun ModeInjectionEditSheet(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = injection.name,
                     onValueChange = { onEdit(injection.copy(name = it)) },
                     label = { Text(stringResource(R.string.prompt_page_name)) },
@@ -452,14 +465,14 @@ private fun ModeInjectionEditSheet(
                 FormItem(
                     label = { Text(stringResource(R.string.prompt_page_enabled)) },
                     tail = {
-                        Switch(
+                        Switch(colors = materialSwitchColors(), 
                             checked = injection.enabled,
                             onCheckedChange = { onEdit(injection.copy(enabled = it)) }
                         )
                     }
                 )
 
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = injection.priority.toString(),
                     onValueChange = {
                         it.toIntOrNull()?.let { p -> onEdit(injection.copy(priority = p)) }
@@ -479,7 +492,7 @@ private fun ModeInjectionEditSheet(
                 )
 
                 AnimatedVisibility(visible = injection.position == InjectionPosition.AT_DEPTH) {
-                    OutlinedTextField(
+                    OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                         value = injection.injectDepth.toString(),
                         onValueChange = {
                             it.toIntOrNull()?.let { d -> onEdit(injection.copy(injectDepth = d)) }
@@ -503,7 +516,7 @@ private fun ModeInjectionEditSheet(
                     }
                 }
 
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = injection.content,
                     onValueChange = { onEdit(injection.copy(content = it)) },
                     label = { Text(stringResource(R.string.prompt_page_injection_content)) },
@@ -518,10 +531,10 @@ private fun ModeInjectionEditSheet(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
             ) {
-                TextButton(onClick = onDismiss) {
+                TextButton(colors = materialTextButtonColors(), onClick = onDismiss) {
                     Text(stringResource(R.string.prompt_page_cancel))
                 }
-                Button(onClick = onConfirm) {
+                Button(colors = materialButtonColors(), onClick = onConfirm) {
                     Text(stringResource(R.string.prompt_page_confirm))
                 }
             }
@@ -663,12 +676,12 @@ private fun LorebookTab(
                 .align(Alignment.BottomCenter)
                 .offset(y = -ScreenOffset),
             leadingContent = {
-                IconButton(onClick = { importer.importFromFile() }) {
+                IconButton(colors = materialIconButtonColors(), onClick = { importer.importFromFile() }) {
                     Icon(HugeIcons.FileImport, null)
                 }
             },
         ) {
-            Button(onClick = { editState.open(Lorebook()) }) {
+            Button(colors = materialButtonColors(), onClick = { editState.open(Lorebook()) }) {
                 Row(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
@@ -708,7 +721,7 @@ private fun LorebookCard(
     var showDeleteDialog by remember { mutableStateOf(false) }
     val exporter = rememberExporter(book, LorebookSerializer)
 
-    Card(
+    Card(border = materialBorder(), elevation = materialCardElevation(), 
         onClick = onEdit,
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
@@ -832,12 +845,12 @@ private fun LorebookEditSheet(
         }
     }
 
-    ModalBottomSheet(
+    ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), 
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         sheetGesturesEnabled = false,
         dragHandle = {
-            IconButton(onClick = {
+            IconButton(colors = materialIconButtonColors(), onClick = {
                 scope.launch {
                     sheetState.hide()
                     onDismiss()
@@ -866,14 +879,14 @@ private fun LorebookEditSheet(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = book.name,
                     onValueChange = { onEdit(book.copy(name = it)) },
                     label = { Text(stringResource(R.string.prompt_page_name)) },
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = book.description,
                     onValueChange = { onEdit(book.copy(description = it)) },
                     label = { Text(stringResource(R.string.prompt_page_description)) },
@@ -883,7 +896,7 @@ private fun LorebookEditSheet(
                 FormItem(
                     label = { Text(stringResource(R.string.prompt_page_enabled)) },
                     tail = {
-                        Switch(
+                        Switch(colors = materialSwitchColors(), 
                             checked = book.enabled,
                             onCheckedChange = { onEdit(book.copy(enabled = it)) }
                         )
@@ -900,7 +913,7 @@ private fun LorebookEditSheet(
                         stringResource(R.string.prompt_page_entries_format, book.entries.size),
                         style = MaterialTheme.typography.titleSmall
                     )
-                    FilledTonalIconButton(onClick = {
+                    FilledTonalIconButton(colors = materialTonalIconButtonColors(), onClick = {
                         entryEditState.open(PromptInjection.RegexInjection())
                     }) {
                         Icon(HugeIcons.Add01, stringResource(R.string.prompt_page_add_entry))
@@ -940,10 +953,10 @@ private fun LorebookEditSheet(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
             ) {
-                TextButton(onClick = onDismiss) {
+                TextButton(colors = materialTextButtonColors(), onClick = onDismiss) {
                     Text(stringResource(R.string.prompt_page_cancel))
                 }
-                Button(onClick = onConfirm) {
+                Button(colors = materialButtonColors(), onClick = onConfirm) {
                     Text(stringResource(R.string.prompt_page_confirm))
                 }
             }
@@ -1032,7 +1045,7 @@ private fun RegexInjectionEditDialog(
 ) {
     var newKeyword by remember { mutableStateOf("") }
 
-    AlertDialog(
+    AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.prompt_page_edit_entry)) },
         text = {
@@ -1043,7 +1056,7 @@ private fun RegexInjectionEditDialog(
                     .imePadding(),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = entry.name,
                     onValueChange = { onEdit(entry.copy(name = it)) },
                     label = { Text(stringResource(R.string.prompt_page_name)) },
@@ -1053,14 +1066,14 @@ private fun RegexInjectionEditDialog(
                 FormItem(
                     label = { Text(stringResource(R.string.prompt_page_enabled)) },
                     tail = {
-                        Switch(
+                        Switch(colors = materialSwitchColors(), 
                             checked = entry.enabled,
                             onCheckedChange = { onEdit(entry.copy(enabled = it)) }
                         )
                     }
                 )
 
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = entry.priority.toString(),
                     onValueChange = {
                         it.toIntOrNull()?.let { p -> onEdit(entry.copy(priority = p)) }
@@ -1080,7 +1093,7 @@ private fun RegexInjectionEditDialog(
                 )
 
                 AnimatedVisibility(visible = entry.position == InjectionPosition.AT_DEPTH) {
-                    OutlinedTextField(
+                    OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                         value = entry.injectDepth.toString(),
                         onValueChange = {
                             it.toIntOrNull()?.let { d -> onEdit(entry.copy(injectDepth = d)) }
@@ -1098,12 +1111,12 @@ private fun RegexInjectionEditDialog(
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     entry.keywords.forEach { keyword ->
-                        InputChip(
+                        InputChip(colors = materialChipColors(), border = materialBorder(), 
                             selected = false,
                             onClick = {},
                             label = { Text(keyword) },
                             trailingIcon = {
-                                IconButton(
+                                IconButton(colors = materialIconButtonColors(), 
                                     onClick = {
                                         onEdit(entry.copy(keywords = entry.keywords - keyword))
                                     },
@@ -1120,14 +1133,14 @@ private fun RegexInjectionEditDialog(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    OutlinedTextField(
+                    OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                         value = newKeyword,
                         onValueChange = { newKeyword = it },
                         label = { Text(stringResource(R.string.prompt_page_new_keyword)) },
                         modifier = Modifier.weight(1f),
                         singleLine = true
                     )
-                    IconButton(
+                    IconButton(colors = materialIconButtonColors(), 
                         onClick = {
                             if (newKeyword.isNotBlank()) {
                                 onEdit(entry.copy(keywords = entry.keywords + newKeyword.trim()))
@@ -1142,7 +1155,7 @@ private fun RegexInjectionEditDialog(
                 FormItem(
                     label = { Text(stringResource(R.string.prompt_page_use_regex)) },
                     tail = {
-                        Switch(
+                        Switch(colors = materialSwitchColors(), 
                             checked = entry.useRegex,
                             onCheckedChange = { onEdit(entry.copy(useRegex = it)) }
                         )
@@ -1152,7 +1165,7 @@ private fun RegexInjectionEditDialog(
                 FormItem(
                     label = { Text(stringResource(R.string.prompt_page_case_sensitive)) },
                     tail = {
-                        Switch(
+                        Switch(colors = materialSwitchColors(), 
                             checked = entry.caseSensitive,
                             onCheckedChange = { onEdit(entry.copy(caseSensitive = it)) }
                         )
@@ -1163,14 +1176,14 @@ private fun RegexInjectionEditDialog(
                     label = { Text(stringResource(R.string.prompt_page_constant_active)) },
                     description = { Text(stringResource(R.string.prompt_page_constant_active_desc)) },
                     tail = {
-                        Switch(
+                        Switch(colors = materialSwitchColors(), 
                             checked = entry.constantActive,
                             onCheckedChange = { onEdit(entry.copy(constantActive = it)) }
                         )
                     }
                 )
 
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = entry.scanDepth.toString(),
                     onValueChange = {
                         it.toIntOrNull()?.let { d -> onEdit(entry.copy(scanDepth = d)) }
@@ -1195,7 +1208,7 @@ private fun RegexInjectionEditDialog(
                     }
                 }
 
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = entry.content,
                     onValueChange = { onEdit(entry.copy(content = it)) },
                     label = { Text(stringResource(R.string.prompt_page_injection_content)) },
@@ -1208,7 +1221,7 @@ private fun RegexInjectionEditDialog(
         },
         confirmButton = {
             val canSave = entry.keywords.isNotEmpty() || entry.constantActive
-            TextButton(
+            TextButton(colors = materialTextButtonColors(), 
                 onClick = onConfirm,
                 enabled = canSave
             ) {
@@ -1216,7 +1229,7 @@ private fun RegexInjectionEditDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(colors = materialTextButtonColors(), onClick = onDismiss) {
                 Text(stringResource(R.string.prompt_page_cancel))
             }
         }

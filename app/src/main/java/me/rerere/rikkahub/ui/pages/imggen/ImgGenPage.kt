@@ -1,5 +1,20 @@
 package me.rerere.rikkahub.ui.pages.imggen
 
+import me.rerere.rikkahub.ui.theme.materialBarElevation
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialCardColors
+import me.rerere.rikkahub.ui.theme.materialCardElevation
+import me.rerere.rikkahub.ui.theme.materialCheckboxColors
+import me.rerere.rikkahub.ui.theme.materialChipColors
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialDialogShape
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialNavItemColors
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+import me.rerere.rikkahub.ui.theme.materialSheetShape
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+import me.rerere.rikkahub.ui.theme.materialTopBarColors
+
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -143,7 +158,7 @@ fun ImageGenPage(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            TopAppBar(colors = materialTopBarColors(), 
                 title = {
                     Text(stringResource(R.string.imggen_page_title))
                 },
@@ -151,7 +166,7 @@ fun ImageGenPage(
                     BackButton()
                 },
                 actions = {
-                    IconButton(onClick = vm::startNewSession) {
+                    IconButton(colors = materialIconButtonColors(), onClick = vm::startNewSession) {
                         Icon(
                             imageVector = HugeIcons.Add01,
                             contentDescription = stringResource(R.string.media_creation_page_new_session)
@@ -202,17 +217,17 @@ private fun CancelDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit
 ) {
-    AlertDialog(
+    AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.imggen_page_cancel_generation_title)) },
         text = { Text(stringResource(R.string.imggen_page_cancel_generation_message)) },
         confirmButton = {
-            TextButton(onClick = onConfirm) {
+            TextButton(colors = materialTextButtonColors(), onClick = onConfirm) {
                 Text(stringResource(R.string.imggen_page_confirm))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(colors = materialTextButtonColors(), onClick = onDismiss) {
                 Text(stringResource(R.string.imggen_page_cancel))
             }
         }
@@ -224,8 +239,8 @@ private fun BottomBar(
     pagerState: PagerState,
     scope: CoroutineScope
 ) {
-    NavigationBar {
-        NavigationBarItem(
+    NavigationBar(containerColor = materialContainer()) {
+        NavigationBarItem(colors = materialNavItemColors(), 
             selected = 0 == pagerState.currentPage,
             label = {
                 Text(stringResource(R.string.imggen_page_title))
@@ -240,7 +255,7 @@ private fun BottomBar(
             }
         )
 
-        NavigationBarItem(
+        NavigationBarItem(colors = materialNavItemColors(), 
             selected = 1 == pagerState.currentPage,
             label = {
                 Text(stringResource(R.string.imggen_page_gallery))
@@ -396,7 +411,7 @@ private fun InputBar(
             )
         }
 
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = prompt,
             onValueChange = vm::updatePrompt,
             placeholder = { Text(stringResource(R.string.imggen_page_prompt_placeholder)) },
@@ -428,13 +443,13 @@ private fun InputBar(
                 }
             )
 
-            IconButton(
+            IconButton(colors = materialIconButtonColors(), 
                 onClick = onShowSettings
             ) {
                 Icon(HugeIcons.Tools, null)
             }
 
-            IconButton(
+            IconButton(colors = materialIconButtonColors(), 
                 onClick = { imagePickerLauncher.launch("image/*") }
             ) {
                 Icon(
@@ -578,12 +593,12 @@ private fun ImageGalleryScreen(
     }
 
     if (showDeleteDialog) {
-        AlertDialog(
+        AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
             onDismissRequest = { showDeleteDialog = false },
             title = { Text(stringResource(R.string.imggen_page_delete_images_title)) },
             text = { Text(stringResource(R.string.imggen_page_delete_images_message, selectedImages.size)) },
             confirmButton = {
-                TextButton(onClick = {
+                TextButton(colors = materialTextButtonColors(), onClick = {
                     showDeleteDialog = false
                     isDeleting = true
                     val images = selectedImages.values.toList()
@@ -608,7 +623,7 @@ private fun ImageGalleryScreen(
                 }) { Text(stringResource(R.string.imggen_page_delete)) }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteDialog = false }) { Text(stringResource(R.string.imggen_page_cancel)) }
+                TextButton(colors = materialTextButtonColors(), onClick = { showDeleteDialog = false }) { Text(stringResource(R.string.imggen_page_cancel)) }
             }
         )
     }
@@ -620,14 +635,14 @@ private fun ImageGalleryScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                TextButton(onClick = { clearSelection() }, enabled = !isDeleting) {
+                TextButton(colors = materialTextButtonColors(), onClick = { clearSelection() }, enabled = !isDeleting) {
                     Text(stringResource(R.string.imggen_page_cancel))
                 }
                 Text(
                     if (isDeleting) stringResource(R.string.imggen_page_deleting)
                     else stringResource(R.string.imggen_page_selected_count, selectedImages.size)
                 )
-                TextButton(
+                TextButton(colors = materialTextButtonColors(), 
                     onClick = { showDeleteDialog = true },
                     enabled = selectedImages.isNotEmpty() && !isDeleting
                 ) { Text(stringResource(R.string.imggen_page_delete)) }
@@ -679,7 +694,7 @@ private fun ImageGalleryScreen(
                         image?.let {
                             var showPreview by remember { mutableStateOf(false) }
 
-                            Card(
+                            Card(colors = materialCardColors(), elevation = materialCardElevation(), 
                                 modifier = Modifier.fillMaxWidth().combinedClickable(
                                     onClick = {
                                         if (selectionMode) toggleSelection(it) else showPreview = true
@@ -707,7 +722,7 @@ private fun ImageGalleryScreen(
                                             contentScale = ContentScale.Crop
                                         )
                                         if (selectionMode) {
-                                            Checkbox(
+                                            Checkbox(colors = materialCheckboxColors(), 
                                                 checked = it.id in selectedImages,
                                                 onCheckedChange = { _ -> toggleSelection(it) },
                                                 enabled = !isDeleting,
@@ -737,7 +752,7 @@ private fun ImageGalleryScreen(
                                         }
 
                                         if (!selectionMode) Row {
-                                            IconButton(
+                                            IconButton(colors = materialIconButtonColors(), 
                                                 onClick = {
                                                     clipboardManager.setText(AnnotatedString(it.prompt))
                                                     toaster.show(
@@ -754,7 +769,7 @@ private fun ImageGalleryScreen(
                                                 )
                                             }
 
-                                            IconButton(
+                                            IconButton(colors = materialIconButtonColors(), 
                                                 onClick = {
                                                     scope.launch {
                                                         try {
@@ -783,7 +798,7 @@ private fun ImageGalleryScreen(
                                                 )
                                             }
 
-                                            IconButton(
+                                            IconButton(colors = materialIconButtonColors(), 
                                                 onClick = { vm.deleteImage(it) },
                                                 modifier = Modifier.size(32.dp)
                                             ) {
@@ -823,7 +838,7 @@ private fun SettingsBottomSheet(
     sheetState: SheetState,
     onDismiss: () -> Unit
 ) {
-    ModalBottomSheet(
+    ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), 
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         dragHandle = { BottomSheetDefaults.DragHandle() }
@@ -860,7 +875,7 @@ private fun SettingsBottomSheet(
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     ImageGenSize.entries.forEach { sizeOption ->
-                        FilterChip(
+                        FilterChip(colors = materialChipColors(), border = materialBorder(), 
                             selected = size == sizeOption.value,
                             onClick = { vm.updateSize(sizeOption.value) },
                             label = { Text(sizeOption.value) }
@@ -870,7 +885,7 @@ private fun SettingsBottomSheet(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = size,
                     onValueChange = vm::updateSize,
                     label = { Text("Custom size") },

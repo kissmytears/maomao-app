@@ -1,647 +1,633 @@
 package me.rerere.rikkahub.ui.pages.desktop
 
 import android.content.Context
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
-import androidx.core.view.WindowCompat
-import kotlinx.coroutines.delay
-import me.rerere.rikkahub.IM_MODE_PREFERENCE
+import coil3.compose.AsyncImage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import me.rerere.ai.provider.ProviderManager
+import me.rerere.rikkahub.AppScope
 import me.rerere.rikkahub.Screen
+import me.rerere.rikkahub.data.datastore.DeskWidget
+import me.rerere.rikkahub.data.datastore.DesktopStyle
+import me.rerere.rikkahub.data.datastore.Settings
+import me.rerere.rikkahub.data.datastore.SettingsStore
 import me.rerere.rikkahub.data.datastore.getCurrentAssistant
-import me.rerere.rikkahub.ui.components.ui.UIAvatar
+import me.rerere.rikkahub.data.files.FilesManager
+import me.rerere.rikkahub.data.model.Conversation
+import me.rerere.rikkahub.data.repository.ConversationRepository
 import me.rerere.rikkahub.ui.context.LocalNavController
 import me.rerere.rikkahub.ui.context.LocalSettings
-import me.rerere.rikkahub.ui.context.Navigator
-import me.rerere.rikkahub.ui.hooks.readBooleanPreference
-import me.rerere.rikkahub.ui.hooks.readStringPreference
-import me.rerere.rikkahub.ui.pages.chat.AssistantBackground
-import me.rerere.rikkahub.utils.getActivity
-import me.rerere.rikkahub.utils.navigateToChatPage
-import java.util.Calendar
-import kotlin.math.sqrt
+import me.rerere.rikkahub.ui.pages.rooms.refreshHimGreeting
+import me.rerere.rikkahub.ui.theme.CardStyleSpec
+import me.rerere.rikkahub.ui.theme.LocalCardStyle
+import me.rerere.rikkahub.ui.theme.LocalDarkMode
+import me.rerere.rikkahub.ui.theme.ThemeColorSwatches
+import me.rerere.rikkahub.ui.theme.cardSurface
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+import org.koin.compose.koinInject
+import java.io.File
 import kotlin.uuid.Uuid
 
-// ---------- 配色：照网页版小猫屋桌面（kissmytears/maomao-desktop index.html 的 :root 和装扮默认值） ----------
-private val Lace = Color(0xFFFDF7F8) // --lace 蕾丝白底
-private val Pink = Color(0xFFE8A7B8) // --pink
-private val Rose2 = Color(0xFFF4CBD6) // --rose2
-private val IconMain = Color(0xFF6B7280) // 装扮默认「图标主色」
-private val LabelColor = Color(0xFF4B4F57) // 装扮默认「标题字色」
-private val WidgetSub = Color(0xFFA97C8C) // .lkw .dt 日期色
-private val BubbleBg = Color(0xFFFBE7EE) // 猫猫说气泡底
-private val BubbleLine = Color(0xFFE8B9C7) // 猫猫说气泡描边
-private val BubbleText = Color(0xFF7A5563)
-private val TileDot = Color(0x47787C84) // rgba(120,124,132,.28) 贴纸底上的小圆点
-private val WidgetDot = Color(0x3D787C84) // rgba(120,124,132,.24)
-private val TileShadow = Color(0x293C4048) // rgba(60,64,72,.16)
-private val DockShadow = Color(0x42BA788E) // rgba(186,120,142,.26)
+// ---------------------------------------------------------------------------
+// 共用：主题色、字体、壁纸、图标块（桌面和装扮页预览都用）
+// ---------------------------------------------------------------------------
 
-/** 本次进程里是否已经从桌面进过聊天：「启动时新建会话」只在第一次进聊天时生效 */
-private var openedChatThisProcess = false
+/** 主题色的淡色（色卡那一格）：用来铺壁纸柔光、主题色底图标。 */
+@Composable
+fun themeTint(settings: Settings): Color {
+    if (settings.themeId == "custom_accent" && settings.customThemeColorArgb != 0L)
+        return Color(settings.customThemeColorArgb.toInt())
+    return ThemeColorSwatches.firstOrNull { it.themeId == settings.themeId }?.color
+        ?: MaterialTheme.colorScheme.primaryContainer
+}
 
-/**
- * 小猫屋：桌面。打开 App 的第一页，所有页面的栈底。
- *
- * 照网页版：蕾丝白底 + 两团柔粉光晕 + 粉色小圆点壁纸，白底圆点「贴纸」图标 4 列，
- * 上面一条「哥哥说」和时间、日历两个小组件，底部一条圆角 Dock。
- * 当前助手设了聊天背景（图片或动态渐变）时，桌面直接用它当壁纸。
- */
+/** 主题色的深色（字、小点、强调）：主题色太浅就退回皮肤强调色。 */
+@Composable
+fun themeAccent(spec: CardStyleSpec): Color {
+    val p = MaterialTheme.colorScheme.primary
+    return if (p.luminance() > 0.72f) spec.accent else p
+}
+
+fun loadDeskFont(context: Context, path: String): FontFamily? {
+    if (path.isBlank()) return null
+    val f = File(context.filesDir, path)
+    if (!f.isFile) return null
+    return runCatching {
+        android.graphics.Typeface.createFromFile(f)
+        FontFamily(Font(f))
+    }.getOrNull()
+}
+
+@Composable
+fun deskColors(style: DesktopStyle, spec: CardStyleSpec, font: FontFamily?): DeskColors {
+    val accent = themeAccent(spec)
+    val scale = style.fontScale.coerceIn(0.75f, 1.5f)
+    return if (style.followSkin) DeskColors(spec.ink, spec.inkSub, accent, spec.field, font, scale)
+    else DeskColors(
+        hexColor(style.widgetTextColor, style.widgetTextAlpha),
+        hexColor(style.widgetSubColor, style.widgetSubAlpha),
+        hexColor(style.widgetAccentColor, style.widgetAccentAlpha),
+        hexColor(style.widgetAuxColor, style.widgetAuxAlpha),
+        font, scale,
+    )
+}
+
+/** 壁纸：跟皮肤（皮肤页底 + 主题色两团柔光）/ 预设渐变 / 自己的图（可模糊、变暗）。 */
+@Composable
+fun DeskWallpaper(style: DesktopStyle, spec: CardStyleSpec, tint: Color, modifier: Modifier = Modifier) {
+    val dark = LocalDarkMode.current
+    Box(modifier) {
+        val w = style.wallpaper
+        when {
+            isImageWallpaper(w) -> AsyncImage(
+                w, "壁纸",
+                Modifier.fillMaxSize().then(
+                    if (style.wallpaperBlur > 0) Modifier.blur(style.wallpaperBlur.dp) else Modifier),
+                contentScale = ContentScale.Crop,
+            )
+            w == "skin" || w.isBlank() -> Box(
+                Modifier.fillMaxSize().background(spec.pageBackground.copy(alpha = 1f))
+                    .background(Brush.radialGradient(
+                        listOf(tint.copy(alpha = if (dark) 0.16f else 0.34f), Color.Transparent),
+                        center = androidx.compose.ui.geometry.Offset(160f, 260f), radius = 900f))
+                    .background(Brush.radialGradient(
+                        listOf(tint.copy(alpha = if (dark) 0.12f else 0.26f), Color.Transparent),
+                        center = androidx.compose.ui.geometry.Offset(1000f, 1900f), radius = 1000f))
+            )
+            else -> Box(Modifier.fillMaxSize().background(wallpaperBrush(w, dark)))
+        }
+        if (style.wallpaperDim > 0) {
+            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = style.wallpaperDim / 100f)))
+        }
+    }
+}
+
+/** 一个应用图标块：按图标方案画底，换过图就显示自己的图。 */
+@Composable
+fun AppTile(
+    entry: DesktopEntry,
+    size: Dp,
+    style: DesktopStyle,
+    spec: CardStyleSpec,
+    tint: Color,
+    accent: Color,
+    shadowScale: Float = 0.45f,
+    modifier: Modifier = Modifier,
+) {
+    val shape = RoundedCornerShape(size * (style.iconCorner.coerceIn(8, 50) / 100f))
+    val custom = style.customIcons[entry.id]
+    val pack = style.iconPack
+    val (container, glyph) = when {
+        !style.followSkin -> hexColor(style.iconBaseColor, style.iconBaseAlpha * spec.container.alpha) to
+            hexColor(style.iconMainColor, style.iconMainAlpha)
+        pack == "tint" -> lerp(spec.container, tint, 0.55f).copy(alpha = spec.container.alpha) to accent
+        pack == "ink" -> spec.ink.copy(alpha = maxOf(0.85f, spec.container.alpha)) to
+            spec.container.copy(alpha = 1f)
+        pack == "bare" -> Color.Transparent to spec.ink
+        else -> spec.container to spec.accent
+    }
+    val iconSpec = spec.copy(
+        container = container,
+        border = if (!style.followSkin && style.strokeEnabled) hexColor(style.strokeColor, style.strokeAlpha)
+            else if (pack == "bare") Color.Transparent else spec.border,
+        borderWidth = if (!style.followSkin) style.outlineWidth.dp else spec.borderWidth,
+    )
+    val surface = if (pack == "bare" && custom == null && style.followSkin) Modifier
+        else Modifier.cardSurface(iconSpec, shape, shadowScale * (style.shadow / 50f).coerceIn(0f, 2f))
+    Box(modifier.size(size).then(surface), contentAlignment = Alignment.Center) {
+        if (custom != null) {
+            AsyncImage(custom, entry.label, Modifier.fillMaxSize().clip(shape), contentScale = ContentScale.Crop)
+        } else {
+            Icon(entry.icon, entry.label,
+                Modifier.size(size * if (pack == "bare") 0.62f else 0.46f), tint = glyph)
+        }
+    }
+}
+
+/** 先于子控件看长按：长按进整理（组件里有自己的点击也能长按）。 */
+fun Modifier.longPressFirst(enabled: Boolean, timeout: Long, onLongPress: () -> Unit): Modifier =
+    if (!enabled) this else pointerInput(Unit) {
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            val up = withTimeoutOrNull(timeout) { waitForUpOrCancellation(PointerEventPass.Initial) }
+            if (up == null) {
+                onLongPress()
+                // 吃掉这一下剩下的事件，免得松手又算点击
+                while (true) {
+                    val ev = awaitPointerEvent(PointerEventPass.Initial)
+                    ev.changes.forEach { it.consume() }
+                    if (ev.changes.all { !it.pressed }) break
+                }
+            }
+        }
+    }
+
+// ---------------------------------------------------------------------------
+// 桌面（照 PWA 小猫屋：没有标题，组件和图标一格一格排在 4 列网格里，左右翻页，页点，Dock）
+// ---------------------------------------------------------------------------
+
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun DesktopPage() {
-    val navController = LocalNavController.current
+    val nav = LocalNavController.current
     val settings = LocalSettings.current
+    val store = koinInject<SettingsStore>()
+    val repo = koinInject<ConversationRepository>()
+    val providerManager = koinInject<ProviderManager>()
+    val filesManager = koinInject<FilesManager>()
+    val appScope = koinInject<AppScope>()
+    val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val spec = LocalCardStyle.current
     val assistant = settings.getCurrentAssistant()
+    val style = settings.desktopStyle
 
-    LightSystemBars()
-
-    BoxWithConstraints(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Lace)
-    ) {
-        // 图标尺寸跟着屏幕走：clamp(48px, min(14.8vw, 8.6vh), 58px)
-        val icon: Dp = minOf(maxWidth * 0.148f, maxHeight * 0.086f).coerceIn(48.dp, 58.dp)
-        val dockHeight = icon * 1.24f + 12.dp
-        val dockGap = icon * 0.18f
-
-        LaceWallpaper(dotSpacing = icon * 0.4f, modifier = Modifier.fillMaxSize())
-        // 复用 App 已有的背景设置：当前助手的聊天背景（没设就什么都不画，露出蕾丝白壁纸）
-        AssistantBackground(setting = settings, modifier = Modifier.fillMaxSize())
-
-        Column(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .widthIn(max = 640.dp)
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = dockHeight + dockGap + 24.dp),
-            verticalArrangement = Arrangement.spacedBy(icon * 0.3f),
-        ) {
-            HeSaysWidget(
-                icon = icon,
-                assistantName = assistant.name,
-                avatar = { size ->
-                    UIAvatar(
-                        name = assistant.name.ifBlank { "哥哥" },
-                        value = assistant.avatar,
-                        shape = CircleShape,
-                        modifier = Modifier.size(size),
-                    )
-                },
-                nickname = settings.displaySetting.userNickname,
-                onClick = { openChatFromDesktop(context, navController) },
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(icon * 0.24f),
-            ) {
-                ClockWidget(icon = icon, modifier = Modifier.weight(1f))
-                CalendarWidget(icon = icon, modifier = Modifier.weight(1f))
-            }
-
-            // 图标网格：4 列，散着排；常用的在下面 Dock 里，不在桌面重复放
-            Row(modifier = Modifier.fillMaxWidth()) {
-                DesktopApp(
-                    label = "MCP",
-                    imageVector = DesktopIcons.Plug,
-                    icon = icon,
-                    modifier = Modifier.weight(1f),
-                    onClick = { navController.navigate(Screen.SettingMcp) { launchSingleTop = true } },
-                )
-                Spacer(Modifier.weight(3f))
-            }
-        }
-
-        Dock(
-            icon = icon,
-            height = dockHeight,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .navigationBarsPadding()
-                .padding(bottom = dockGap, start = 14.dp, end = 14.dp)
-                .widthIn(max = 640.dp)
-                .fillMaxWidth(),
-        ) {
-            DesktopApp(
-                label = "聊天",
-                imageVector = DesktopIcons.Chat,
-                icon = icon,
-                inDock = true,
-                modifier = Modifier.weight(1f),
-                onClick = { openChatFromDesktop(context, navController) },
-            )
-            DesktopApp(
-                label = "收藏",
-                imageVector = DesktopIcons.Star,
-                icon = icon,
-                inDock = true,
-                modifier = Modifier.weight(1f),
-                onClick = { navController.navigate(Screen.Favorite) { launchSingleTop = true } },
-            )
-            DesktopApp(
-                label = "统计",
-                imageVector = DesktopIcons.Chart,
-                icon = icon,
-                inDock = true,
-                modifier = Modifier.weight(1f),
-                onClick = { navController.navigate(Screen.Stats) { launchSingleTop = true } },
-            )
-            DesktopApp(
-                label = "设置",
-                imageVector = DesktopIcons.Gear,
-                icon = icon,
-                inDock = true,
-                modifier = Modifier.weight(1f),
-                onClick = { navController.navigate(Screen.Setting) { launchSingleTop = true } },
-            )
-        }
-    }
-}
-
-/**
- * 桌面上的「聊天」：进当前/最近的对话。
- * 经典模式：本次打开 App 第一次进聊天且开着「启动时新建会话」就开新的，否则接着上次那个；
- * IM 模式：有上次的会话就压在会话列表上打开，没有就只进会话列表。
- */
-private fun openChatFromDesktop(context: Context, navController: Navigator) {
-    val last = context.readStringPreference("lastConversationId")
-        ?.let { runCatching { Uuid.parse(it) }.getOrNull() }
-    if (context.readBooleanPreference(IM_MODE_PREFERENCE, false)) {
-        if (last != null) navigateToChatPage(navController, chatId = last) else navController.navigateToImHome()
-        openedChatThisProcess = true
-        return
-    }
-    val newOnStart = context.readBooleanPreference("create_new_conversation_on_start", true)
-    val id = if (last == null || (newOnStart && !openedChatThisProcess)) Uuid.random() else last
-    openedChatThisProcess = true
-    navigateToChatPage(navController, chatId = id)
-}
-
-/** 桌面底色是浅的：深色模式下也把状态栏/导航栏图标换成深色，离开桌面时还原 */
-@Composable
-private fun LightSystemBars() {
-    val view = LocalView.current
-    val activity = view.context.getActivity() ?: return
-    DisposableEffect(view, activity) {
-        val controller = WindowCompat.getInsetsController(activity.window, view)
-        val previousStatus = controller.isAppearanceLightStatusBars
-        val previousNavigation = controller.isAppearanceLightNavigationBars
-        controller.isAppearanceLightStatusBars = true
-        controller.isAppearanceLightNavigationBars = true
-        onDispose {
-            controller.isAppearanceLightStatusBars = previousStatus
-            controller.isAppearanceLightNavigationBars = previousNavigation
-        }
-    }
-}
-
-// ---------- 壁纸 ----------
-
-/** 蕾丝白上两团柔粉光晕（18% 12%、86% 78%），再铺一层粉色小圆点 */
-@Composable
-private fun LaceWallpaper(dotSpacing: Dp, modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier.drawBehind {
-            drawGlow(center = Offset(size.width * 0.18f, size.height * 0.12f), stop = 0.34f, alpha = 0.22f)
-            drawGlow(center = Offset(size.width * 0.86f, size.height * 0.78f), stop = 0.36f, alpha = 0.18f)
-            // radial-gradient(circle, rgba(232,167,184,.22) 1.2px, transparent 1.7px)，整层 opacity .5
-            drawDots(spacing = dotSpacing.toPx(), radius = 1.45.dp.toPx(), color = Pink.copy(alpha = 0.11f))
-        }
-    )
-}
-
-/** CSS 的 radial-gradient(circle at x y, color, transparent stop%)：半径按到最远角的距离算 */
-private fun DrawScope.drawGlow(center: Offset, stop: Float, alpha: Float) {
-    val dx = maxOf(center.x, size.width - center.x)
-    val dy = maxOf(center.y, size.height - center.y)
-    val radius = sqrt(dx * dx + dy * dy) * stop
-    if (radius <= 0f) return
-    drawCircle(
-        brush = Brush.radialGradient(
-            colors = listOf(Pink.copy(alpha = alpha), Pink.copy(alpha = 0f)),
-            center = center,
-            radius = radius,
-        ),
-        radius = radius,
-        center = center,
-    )
-}
-
-/** 格点小圆点：贴纸图标、小组件底和壁纸都用 */
-private fun DrawScope.drawDots(spacing: Float, radius: Float, color: Color) {
-    if (spacing <= 1f) return
-    var y = spacing / 2f
-    while (y < size.height) {
-        var x = spacing / 2f
-        while (x < size.width) {
-            drawCircle(color = color, radius = radius, center = Offset(x, y))
-            x += spacing
-        }
-        y += spacing
-    }
-}
-
-// ---------- 图标 ----------
-
-/**
- * 白底圆点的「贴纸」图标（.app .tile）：圆角 = 图标 × 0.3，阴影 0 7 16 rgba(60,64,72,.16)，1px 白边；
- * Dock 里小一圈（× 0.86，圆角 × 0.26，阴影更淡）。按下缩到 0.9。
- */
-@Composable
-private fun DesktopApp(
-    label: String,
-    imageVector: ImageVector,
-    icon: Dp,
-    modifier: Modifier = Modifier,
-    inDock: Boolean = false,
-    onClick: () -> Unit,
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(targetValue = if (pressed) 0.9f else 1f, label = "desktop_app_press")
-    val tileSize = if (inDock) icon * 0.86f else icon
-    val shape = RoundedCornerShape(if (inDock) icon * 0.26f else icon * 0.3f)
-    Column(
-        modifier = modifier
-            .heightIn(min = 44.dp)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = onClick,
-            ),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(if (inDock) icon * 0.05f else icon * 0.1f),
-    ) {
-        Box(
-            modifier = Modifier
-                .graphicsLayer {
-                    scaleX = scale
-                    scaleY = scale
-                }
-                .shadow(
-                    elevation = if (inDock) 4.dp else 7.dp,
-                    shape = shape,
-                    ambientColor = if (inDock) Pink.copy(alpha = 0.16f) else TileShadow,
-                    spotColor = if (inDock) Pink.copy(alpha = 0.16f) else TileShadow,
-                )
-                .size(tileSize)
-                .clip(shape)
-                .background(Color.White.copy(alpha = 0.92f))
-                .drawBehind {
-                    drawDots(spacing = (icon * 0.17f).toPx(), radius = 1.1.dp.toPx(), color = TileDot)
-                }
-                .border(1.dp, Color.White.copy(alpha = 0.95f), shape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = imageVector,
-                contentDescription = label,
-                tint = IconMain,
-                modifier = Modifier.size(tileSize * 0.5f),
-            )
-        }
-        Text(
-            text = label,
-            style = TextStyle(
-                fontSize = if (inDock) 10.sp else 11.sp,
-                lineHeight = if (inDock) 12.sp else 13.sp,
-                letterSpacing = if (inDock) 0.06.em else 0.02.em,
-                fontWeight = FontWeight.Medium,
-                color = LabelColor,
-                shadow = Shadow(color = Color.White.copy(alpha = 0.7f), offset = Offset(0f, 1f), blurRadius = 0f),
-            ),
-            maxLines = 1,
-        )
-    }
-}
-
-/** 底部 Dock：一条宽白圆角条，四格均分（圆角 = 图标 × 0.4，粉色阴影 0 14 32，边上一圈白光） */
-@Composable
-private fun Dock(
-    icon: Dp,
-    height: Dp,
-    modifier: Modifier = Modifier,
-    content: @Composable RowScope.() -> Unit,
-) {
-    val shape = RoundedCornerShape(icon * 0.4f)
-    Row(
-        modifier = modifier
-            .height(height)
-            .shadow(elevation = 14.dp, shape = shape, ambientColor = DockShadow, spotColor = DockShadow)
-            .clip(shape)
-            // 网页版是液态玻璃折射；不支持时退回 rgba(255,245,248,.82) 磨砂底，这里用退回的样子
-            .background(Color(0xD1FFF5F8))
-            .border(0.5.dp, Color.White.copy(alpha = 0.85f), shape)
-            .padding(horizontal = icon * 0.14f, vertical = icon * 0.09f),
-        verticalAlignment = Alignment.CenterVertically,
-        content = content,
-    )
-}
-
-// ---------- 小组件 ----------
-
-/** 小组件的底（.wg）：白底圆点，圆角 = 图标 × 0.36，阴影 0 8 20 rgba(60,64,72,.14) */
-@Composable
-private fun WidgetCard(
-    icon: Dp,
-    modifier: Modifier = Modifier,
-    onClick: (() -> Unit)? = null,
-    content: @Composable () -> Unit,
-) {
-    val shape = RoundedCornerShape(icon * 0.36f)
-    Box(
-        modifier = modifier
-            .shadow(elevation = 8.dp, shape = shape, ambientColor = TileShadow, spotColor = TileShadow)
-            .clip(shape)
-            .background(Color.White.copy(alpha = 0.92f))
-            .drawBehind {
-                drawDots(spacing = (icon * 0.17f).toPx(), radius = 1.1.dp.toPx(), color = WidgetDot)
-            }
-            .border(1.dp, Color.White, shape)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
-    ) {
-        content()
-    }
-}
-
-/** 「哥哥说」：照网页版「猫猫说」，左边圆头像，右边粉色气泡，按时间说一句；点一下进聊天 */
-@Composable
-private fun HeSaysWidget(
-    icon: Dp,
-    assistantName: String,
-    avatar: @Composable (Dp) -> Unit,
-    nickname: String,
-    onClick: () -> Unit,
-) {
-    val now by rememberMinuteTicker()
-    val hour = Calendar.getInstance().apply { timeInMillis = now }.get(Calendar.HOUR_OF_DAY)
-    val name = nickname.ifBlank { "宝宝" }
-    val line = when (hour) {
-        in 5..10 -> "早上好呀$name，早饭要好好吃。"
-        in 11..13 -> "$name，中午了，先去吃饭，我等你。"
-        in 14..17 -> "下午好，$name，累了就歇一会儿。"
-        in 18..22 -> "晚上好，$name，今天辛苦啦。"
-        else -> "这么晚还没睡呀，$name，我陪着你。"
-    }
-    WidgetCard(
-        icon = icon,
-        onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = icon * 1.6f),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(icon * 0.25f),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(icon * 0.2f),
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(icon * 0.95f)
-                    .clip(CircleShape)
-                    .background(Color.White)
-                    .border(2.dp, Rose2, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                avatar(icon * 0.95f - 4.dp)
-            }
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(BubbleBg)
-                    .border(1.5.dp, BubbleLine, RoundedCornerShape(18.dp))
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-            ) {
-                Text(
-                    text = if (assistantName.isBlank()) "哥哥说" else "${assistantName}说",
-                    fontSize = 10.sp,
-                    letterSpacing = 0.1.em,
-                    color = Color(0xFFC98A9C),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = line,
-                    fontSize = 13.sp,
-                    lineHeight = 19.sp,
-                    color = BubbleText,
-                )
+    // 旧桌面迁过来：组件转格子组件、Dock 换 PWA 默认（聊天/记忆/日记/设置）
+    LaunchedEffect(style.lookVersion) {
+        if (style.lookVersion < 2) {
+            store.update { s ->
+                val (ns, lay) = migrateLook(s)
+                s.copy(desktopStyle = ns, desktopLayout = lay)
             }
         }
     }
-}
+    // 每次打开桌面自动让他换一句问候；生成中显示上一句，失败保留旧句。
+    LaunchedEffect(Unit) { appScope.launch { refreshHimGreeting(settings, store, providerManager) } }
 
-/** 时间小组件（.lkw）：大号时间 + 日期 */
-@Composable
-private fun ClockWidget(icon: Dp, modifier: Modifier = Modifier) {
-    val now by rememberMinuteTicker()
-    val cal = Calendar.getInstance().apply { timeInMillis = now }
-    val time = "%02d:%02d".format(cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE))
-    val date = "${cal.get(Calendar.MONTH) + 1}月${cal.get(Calendar.DAY_OF_MONTH)}日 · ${weekdayName(cal)}"
-    WidgetCard(icon = icon, modifier = modifier.aspectRatio(1f)) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(icon * 0.22f),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(icon * 0.07f, Alignment.CenterVertically),
-        ) {
-            Text(
-                text = time,
-                fontSize = (icon.value * 0.62f).sp,
-                lineHeight = (icon.value * 0.66f).sp,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF4A3A42),
-                maxLines = 1,
-            )
-            Text(
-                text = date,
-                fontSize = 11.sp,
-                letterSpacing = 0.14.em,
-                color = WidgetSub,
-                maxLines = 1,
-                textAlign = TextAlign.Center,
-            )
+    var recent by remember { mutableStateOf<List<Conversation>>(emptyList()) }
+    LaunchedEffect(assistant.id) {
+        recent = runCatching { repo.getRecentConversations(assistant.id, 3) }.getOrDefault(emptyList())
+    }
+
+    val (desk, dock) = remember(settings.desktopLayout) { parseLayout(settings.desktopLayout) }
+    var editing by remember { mutableStateOf(false) }
+    var selected by remember { mutableStateOf<String?>(null) }
+    var splashDone by rememberSaveable { mutableStateOf(false) }
+    var noteEditing by remember { mutableStateOf<DeskWidget?>(null) }
+    var photoTarget by remember { mutableStateOf<String?>(null) }
+
+    fun updateStyle(f: (DesktopStyle) -> DesktopStyle) {
+        scope.launch { store.update { it.copy(desktopStyle = f(it.desktopStyle)) } }
+    }
+    fun saveLayout(d: List<String>, k: List<String>) {
+        scope.launch { store.update { it.copy(desktopLayout = layoutString(d, k)) } }
+    }
+
+    /** 整理：点一个再点另一个就换位置（桌面↔桌面、桌面↔Dock、组件↔组件）。 */
+    fun tapInEdit(key: String) {
+        val first = selected
+        if (first == null || first == key) { selected = if (first == key) null else key; return }
+        val aIsApp = !first.startsWith("w:"); val bIsApp = !key.startsWith("w:")
+        if (aIsApp && bIsApp) {
+            val d = desk.toMutableList(); val k = dock.toMutableList()
+            val a = first.substringAfter(":"); val b = key.substringAfter(":")
+            fun setAt(id: String, value: String) {
+                val i = d.indexOf(id); if (i >= 0) { d[i] = value; return }
+                val j = k.indexOf(id); if (j >= 0) k[j] = value
+            }
+            setAt(a, "\u0000"); setAt(b, a); setAt("\u0000", b)
+            saveLayout(d, k)
+            selected = null
+        } else if (!aIsApp && !bIsApp) {
+            val a = first.removePrefix("w:"); val b = key.removePrefix("w:")
+            updateStyle { s ->
+                val l = s.deskWidgets.toMutableList()
+                val i = l.indexOfFirst { it.id == a }; val j = l.indexOfFirst { it.id == b }
+                if (i >= 0 && j >= 0) { val t = l[i]; l[i] = l[j]; l[j] = t }
+                s.copy(deskWidgets = l)
+            }
+            selected = null
+        } else selected = key
+    }
+
+    fun open(id: String) {
+        when (id) {
+            "chat" -> nav.navigate(Screen.Chat(Uuid.random().toString()))
+            "assistant" -> nav.navigate(Screen.Assistant)
+            "memory" -> nav.navigate(Screen.AssistantMemory(assistant.id.toString()))
+            "favorite" -> nav.navigate(Screen.Favorite)
+            "history" -> nav.navigate(Screen.History)
+            "api" -> nav.navigate(Screen.SettingProvider)
+            "appearance" -> nav.navigate(Screen.DesktopLook())
+            "settings" -> nav.navigate(Screen.Setting)
+            "diary" -> nav.navigate(Screen.Diary)
+            "endless" -> nav.navigate(Screen.EndlessSummer)
+            "moments" -> nav.navigate(Screen.Moments)
+            "calendar" -> nav.navigate(Screen.Anniversary)
+            "cottage" -> nav.navigate(Screen.Cottage)
+            "letters" -> nav.navigate(Screen.Letters)
+            "music" -> nav.navigate(Screen.Music)
+            "album" -> nav.navigate(Screen.Album)
+            "coread" -> nav.navigate(Screen.CoRead)
+            "study" -> nav.navigate(Screen.Study)
+            "mood" -> nav.navigate(Screen.Mood)
+            "guard" -> nav.navigate(Screen.Guard)
+            "movie" -> nav.navigate(Screen.Movie)
+            "call" -> nav.navigate(Screen.CallInvite)
+            "weather" -> nav.navigate(Screen.Weather)
+            "miniapps" -> nav.navigate(Screen.MiniApps)
+            else -> desktopEntry(id)?.let { nav.navigate(Screen.DesktopPlaceholder(it.id, it.label)) }
         }
     }
-}
 
-/** 日历小组件（.lkw-cal）：月份 + 周几 + 这个月的日子，今天是粉色圆点 */
-@Composable
-private fun CalendarWidget(icon: Dp, modifier: Modifier = Modifier) {
-    val now by rememberMinuteTicker()
-    val today = Calendar.getInstance().apply { timeInMillis = now }
-    val year = today.get(Calendar.YEAR)
-    val month = today.get(Calendar.MONTH)
-    val day = today.get(Calendar.DAY_OF_MONTH)
-    val first = Calendar.getInstance().apply {
-        clear()
-        set(year, month, 1)
-    }
-    // 周日开头：周日 = 0
-    val leading = first.get(Calendar.DAY_OF_WEEK) - Calendar.SUNDAY
-    val daysInMonth = first.getActualMaximum(Calendar.DAY_OF_MONTH)
-    val cells: List<Int?> = List(leading) { null } + (1..daysInMonth).toList()
-    val rows = cells.chunked(7)
-
-    WidgetCard(icon = icon, modifier = modifier.aspectRatio(1f)) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(icon * 0.2f),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Row(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    text = "${month + 1}月",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFFC98A9C),
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    text = "$year",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFFC98A9C),
-                )
+    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        val target = photoTarget; photoTarget = null
+        if (uri == null || target == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val copied = withContext(Dispatchers.IO) {
+                runCatching { filesManager.createChatFilesByContents(listOf(uri)) }.getOrDefault(emptyList())
             }
-            Row(modifier = Modifier.fillMaxWidth()) {
-                listOf("日", "一", "二", "三", "四", "五", "六").forEach {
+            copied.firstOrNull()?.let { u ->
+                updateStyle { s -> s.copy(deskWidgets = s.deskWidgets.map { if (it.id == target) it.copy(uri = u.toString()) else it }) }
+            }
+        }
+    }
+
+    val font = remember(style.fontPath) { loadDeskFont(context, style.fontPath) }
+    val colors = deskColors(style, spec, font)
+    val tint = themeTint(settings)
+    val accent = themeAccent(spec)
+    val labelColor = if (style.followSkin) {
+        if (isImageWallpaper(style.wallpaper) && style.wallpaperDim >= 25) Color.White.copy(alpha = 0.92f) else spec.ink.copy(alpha = 0.78f)
+    } else hexColor(style.iconTitleColor, style.iconTitleAlpha)
+    val widgetSpec = if (style.followSkin) spec
+        else spec.copy(container = hexColor(style.widgetBaseColor, style.widgetBaseAlpha * spec.container.alpha))
+    val longPress = LocalViewConfiguration.current.longPressTimeoutMillis
+    val wiggle = rememberInfiniteTransition(label = "wiggle")
+    val angle by wiggle.animateFloat(-1.4f, 1.4f,
+        infiniteRepeatable(tween(150), RepeatMode.Reverse), label = "angle")
+
+    Box(Modifier.fillMaxSize()) {
+        DeskWallpaper(style, spec, tint, Modifier.fillMaxSize())
+        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+            if (editing) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Text(
-                        text = it,
-                        fontSize = 9.sp,
-                        color = Color(0xFFB7A3AB),
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.weight(1f),
+                        if (selected == null) "点一个，再点另一个就换位置" else "再点一个和它换位置",
+                        fontSize = 11.sp, color = labelColor, modifier = Modifier.weight(1f),
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
+                    EditPill("添加", spec) { nav.navigate(Screen.DesktopLook("widgets")) }
+                    Spacer(Modifier.width(6.dp))
+                    EditPill("主题", spec) { nav.navigate(Screen.DesktopLook()) }
+                    Spacer(Modifier.width(6.dp))
+                    EditPill("完成", spec, strong = true) { editing = false; selected = null }
                 }
+            } else Spacer(Modifier.height(18.dp))
+
+            val cols = style.gridColumns.coerceIn(3, 6)
+            val rows = (if (style.gridRows <= 0) 6 else style.gridRows).coerceIn(3, 8)
+            val placed = remember(style.deskWidgets, desk, cols, rows) {
+                packDesktop(style.deskWidgets, desk, cols, rows)
             }
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                verticalArrangement = Arrangement.SpaceAround,
-            ) {
-                rows.forEach { week ->
-                    Row(modifier = Modifier.fillMaxWidth()) {
-                        for (i in 0 until 7) {
-                            val d = week.getOrNull(i)
+            val pageCount = maxOf(1, (placed.maxOfOrNull { it.page } ?: 0) + 1)
+            val pager = rememberPagerState { pageCount }
+
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 14.dp)) {
+                val cellW = maxWidth / cols
+                val cellH = maxHeight / rows
+                val labelH = if (style.showLabels) (16f * style.fontScale.coerceIn(0.75f, 1.5f)).dp else 0.dp
+                val iconSize = min(min(style.iconSize.coerceIn(40, 72).dp, cellW * 0.8f), cellH - labelH - 8.dp)
+                HorizontalPager(pager, Modifier.fillMaxSize(), key = { it }) { p ->
+                    Box(
+                        Modifier.fillMaxSize().pointerInput(Unit) {
+                            detectTapGestures(onLongPress = { editing = true }, onTap = { selected = null })
+                        }
+                    ) {
+                        placed.filter { it.page == p }.forEach { pl ->
                             Box(
-                                modifier = Modifier.weight(1f),
+                                Modifier.offset(x = cellW * pl.col, y = cellH * pl.row)
+                                    .size(cellW * pl.w, cellH * pl.h),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                if (d != null) {
-                                    val isToday = d == day
+                                val wg = if (pl.key.startsWith("w:")) style.deskWidgets.firstOrNull { "w:" + it.id == pl.key } else null
+                                val appEntry = if (pl.key.startsWith("a:")) desktopEntry(pl.key.removePrefix("a:")) else null
+                                if (wg != null) {
+                                    val isSel = selected == pl.key
                                     Box(
-                                        modifier = Modifier
-                                            .size(16.dp)
-                                            .clip(CircleShape)
-                                            .background(if (isToday) Pink else Color.Transparent),
-                                        contentAlignment = Alignment.Center,
+                                        Modifier.fillMaxSize().padding(6.dp)
+                                            .graphicsLayer { rotationZ = if (editing) angle * 0.35f else 0f }
+                                            .longPressFirst(!editing, longPress) { editing = true }
+                                            .cardSurface(widgetSpec, RoundedCornerShape(spec.corner), 0.8f)
+                                            .then(if (isSel) Modifier.border(2.dp, accent, RoundedCornerShape(spec.corner)) else Modifier)
                                     ) {
-                                        Text(
-                                            text = "$d",
-                                            fontSize = 9.sp,
-                                            lineHeight = 10.sp,
-                                            fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
-                                            color = if (isToday) Color.White else Color(0xFF6A5760),
-                                            maxLines = 1,
+                                        DeskWidgetContent(
+                                            wg, pl.w, pl.h, colors, settings,
+                                            assistant.name.ifBlank { "哥哥" }, recent,
+                                            onOpenChat = { conv ->
+                                                nav.navigate(Screen.Chat((conv?.id ?: Uuid.random()).toString()))
+                                            },
+                                            onOpenAnniversary = { nav.navigate(Screen.Anniversary) },
+                                            onOpenWeather = { nav.navigate(Screen.Weather) },
+                                            onPickPhoto = {
+                                                photoTarget = wg.id
+                                                photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                                            },
+                                            onEditNote = { noteEditing = wg },
+                                            onSetMet = {
+                                                scope.launch { store.update { it.copy(metEpochDay = java.time.LocalDate.now().toEpochDay()) } }
+                                            },
                                         )
+                                        if (editing) {
+                                            // 整理时盖一层：点=选中/换位，组件里的按钮不响应
+                                            Box(Modifier.fillMaxSize().clickable { tapInEdit(pl.key) })
+                                            RemoveBadge(Modifier.align(Alignment.TopStart)) {
+                                                updateStyle { s -> s.copy(deskWidgets = s.deskWidgets.filter { it.id != wg.id }) }
+                                                selected = null
+                                            }
+                                        }
                                     }
+                                } else if (appEntry != null) {
+                                    val entry = appEntry
+                                    AppCell(
+                                        entry, iconSize, style, spec, tint, accent, labelColor, colors,
+                                        selected = selected == "a:" + entry.id,
+                                        rotation = if (editing) angle else 0f,
+                                        onClick = { if (editing) tapInEdit("a:" + entry.id) else open(entry.id) },
+                                        onLongClick = { editing = true },
+                                    )
                                 }
                             }
                         }
                     }
                 }
             }
+
+            // 页点
+            Row(
+                Modifier.fillMaxWidth().height(22.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (pageCount > 1) repeat(pageCount) { i ->
+                    val on = pager.currentPage == i
+                    Box(
+                        Modifier.padding(horizontal = 3.dp)
+                            .size(width = if (on) 18.dp else 7.dp, height = 7.dp)
+                            .clip(CircleShape)
+                            .background(if (on) accent else accent.copy(alpha = 0.3f))
+                    )
+                }
+            }
+
+            // Dock：一条宽圆角条，四格均分，图标下有小字（照 PWA）
+            val dockIcon = minOf(style.iconSize.coerceIn(40, 72), 60).dp * 0.86f
+            val dockSpec = spec.copy(container = spec.container.copy(alpha = spec.container.alpha * style.dockOpacity.coerceIn(0.1f, 1f)))
+            val dockShape = RoundedCornerShape(spec.corner + 8.dp)
+            Box(
+                Modifier.fillMaxWidth().padding(horizontal = 14.dp)
+                    .padding(bottom = 12.dp)
+                    .cardSurface(if (style.dockBg.isNotBlank()) spec else dockSpec, dockShape, 0.8f)
+            ) {
+                if (style.dockBg.isNotBlank()) {
+                    AsyncImage(style.dockBg, "Dock 背景", Modifier.matchParentSize()
+                        .alpha(style.dockOpacity.coerceIn(0.1f, 1f)), contentScale = ContentScale.Crop)
+                }
+                Row(
+                    Modifier.fillMaxWidth().padding(vertical = 10.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                ) {
+                    dock.mapNotNull { desktopEntry(it) }.forEach { entry ->
+                        AppCell(
+                            entry, dockIcon, style, spec, tint, accent, spec.ink.copy(alpha = 0.78f), colors,
+                            selected = selected == "d:" + entry.id,
+                            rotation = if (editing) angle else 0f,
+                            shadowScale = 0.3f,
+                            onClick = { if (editing) tapInEdit("d:" + entry.id) else open(entry.id) },
+                            onLongClick = { editing = true },
+                        )
+                    }
+                }
+            }
         }
+
+        if (settings.splashEnabled && !splashDone) {
+            SplashOverlay(
+                enabled = settings.splashEnabled,
+                onToggleEnabled = { v -> scope.launch { store.update { it.copy(splashEnabled = v) } } },
+                onEnter = { splashDone = true },
+            )
+        }
+    }
+
+    noteEditing?.let { wg ->
+        var text by remember(wg.id) { mutableStateOf(wg.text.ifBlank { settings.deskNote }) }
+        AlertDialog(
+            onDismissRequest = { noteEditing = null },
+            title = { Text("便笺") },
+            text = {
+                OutlinedTextField(text, { text = it }, placeholder = { Text("写一句放在桌面上") },
+                    modifier = Modifier.fillMaxWidth(), colors = materialOutlinedTextFieldColors())
+            },
+            confirmButton = {
+                TextButton(colors = materialTextButtonColors(), onClick = {
+                    val v = text.trim()
+                    updateStyle { s -> s.copy(deskWidgets = s.deskWidgets.map { if (it.id == wg.id) it.copy(text = v) else it }) }
+                    noteEditing = null
+                }) { Text("存下") }
+            },
+            dismissButton = {
+                TextButton(colors = materialTextButtonColors(), onClick = { noteEditing = null }) { Text("算了") }
+            },
+        )
     }
 }
 
-private fun weekdayName(cal: Calendar): String = when (cal.get(Calendar.DAY_OF_WEEK)) {
-    Calendar.MONDAY -> "周一"
-    Calendar.TUESDAY -> "周二"
-    Calendar.WEDNESDAY -> "周三"
-    Calendar.THURSDAY -> "周四"
-    Calendar.FRIDAY -> "周五"
-    Calendar.SATURDAY -> "周六"
-    else -> "周日"
-}
-
-/** 每到整分钟更新一次的当前时间（毫秒） */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun rememberMinuteTicker(): State<Long> {
-    val state = remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            val now = System.currentTimeMillis()
-            delay(60_000L - now % 60_000L + 50L)
-            state.longValue = System.currentTimeMillis()
+private fun AppCell(
+    entry: DesktopEntry,
+    iconSize: Dp,
+    style: DesktopStyle,
+    spec: CardStyleSpec,
+    tint: Color,
+    accent: Color,
+    labelColor: Color,
+    colors: DeskColors,
+    selected: Boolean,
+    rotation: Float,
+    shadowScale: Float = 0.45f,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .graphicsLayer { rotationZ = rotation }
+            .combinedClickable(
+                interactionSource = remember { MutableInteractionSource() }, indication = null,
+                onClick = onClick, onLongClick = onLongClick,
+            ),
+    ) {
+        AppTile(
+            entry, iconSize, style, spec, tint, accent, shadowScale,
+            modifier = if (selected) Modifier.border(2.dp, accent,
+                RoundedCornerShape(iconSize * (style.iconCorner.coerceIn(8, 50) / 100f))) else Modifier,
+        )
+        if (style.showLabels) {
+            Spacer(Modifier.height(4.dp))
+            Text(
+                entry.label, fontSize = 10.5.sp * colors.scale, color = labelColor,
+                fontFamily = colors.font, fontWeight = FontWeight.Medium,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
         }
     }
-    return state
+}
+
+@Composable
+private fun EditPill(label: String, spec: CardStyleSpec, strong: Boolean = false, onClick: () -> Unit) {
+    Text(
+        label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+        color = if (strong) spec.container.copy(alpha = 1f) else spec.ink,
+        modifier = Modifier.clip(RoundedCornerShape(50))
+            .background(if (strong) spec.ink else spec.container.copy(alpha = maxOf(0.8f, spec.container.alpha)))
+            .clickable { onClick() }
+            .padding(horizontal = 14.dp, vertical = 6.dp),
+    )
+}
+
+@Composable
+private fun RemoveBadge(modifier: Modifier, onClick: () -> Unit) {
+    Box(
+        modifier.padding(4.dp).size(22.dp).clip(CircleShape)
+            .background(Color(0xCC3A3A3C)).clickable { onClick() },
+        contentAlignment = Alignment.Center,
+    ) { Text("−", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
+}
+
+@Composable
+fun DesktopPlaceholderPage(label: String) {
+    val nav = LocalNavController.current
+    Column(
+        Modifier.fillMaxSize().statusBarsPadding().padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(label, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(10.dp))
+        Text("这一间还没做，哥哥之后一批一批装进来。", fontSize = 13.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(18.dp))
+        TextButton(colors = materialTextButtonColors(), onClick = { nav.popBackStack() }) { Text("回桌面") }
+    }
 }

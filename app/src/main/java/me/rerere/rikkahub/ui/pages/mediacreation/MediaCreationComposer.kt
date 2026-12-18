@@ -1,5 +1,16 @@
 package me.rerere.rikkahub.ui.pages.mediacreation
 
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialFilledIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialMenuShape
+import me.rerere.rikkahub.ui.theme.materialOutlinedButtonColors
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+import me.rerere.rikkahub.ui.theme.materialSheetShape
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+import me.rerere.rikkahub.ui.theme.materialTonalButtonColors
+
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -256,7 +267,7 @@ internal fun MediaCreationComposer(
                 ),
                 leadingIcon = if (showAddButton) {
                     {
-                        IconButton(onClick = { pickingRole = ImageRole.REFERENCE }) {
+                        IconButton(colors = materialIconButtonColors(), onClick = { pickingRole = ImageRole.REFERENCE }) {
                             Icon(
                                 imageVector = HugeIcons.Add01,
                                 contentDescription = stringResource(
@@ -292,7 +303,7 @@ internal fun MediaCreationComposer(
                     }
                 }
                 if (hasContent) {
-                    IconButton(onClick = vm::clearDraft) {
+                    IconButton(colors = materialIconButtonColors(), onClick = vm::clearDraft) {
                         Icon(
                             imageVector = HugeIcons.Eraser,
                             contentDescription = stringResource(R.string.media_creation_page_clear_input),
@@ -439,7 +450,7 @@ private val MediaGenerationModel.name: String
 private fun ModelButton(model: MediaGenerationModel?, onClick: () -> Unit) {
     val selectModel = stringResource(R.string.media_creation_page_select_model)
     Tooltip(tooltip = { Text(model?.name ?: selectModel) }) {
-        IconButton(onClick = onClick) {
+        IconButton(colors = materialIconButtonColors(), onClick = onClick) {
             if (model != null) {
                 AutoAIIcon(
                     name = model.modelId,
@@ -464,7 +475,7 @@ private fun ComposerChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    FilledTonalButton(
+    FilledTonalButton(colors = materialTonalButtonColors(), 
         onClick = onClick,
         // 按下时圆角收紧
         shapes = ButtonDefaults.shapes(),
@@ -486,7 +497,7 @@ private fun ComposerChip(
 @Composable
 private fun GenerateButton(enabled: Boolean, onClick: () -> Unit) {
     // 页面上最主要的操作：比旁边的按钮宽一截，按下时圆角收紧
-    FilledIconButton(
+    FilledIconButton(colors = materialFilledIconButtonColors(), 
         onClick = onClick,
         shapes = IconButtonDefaults.shapes(),
         modifier = Modifier.size(
@@ -610,7 +621,7 @@ private fun AssetTile(
                 modifier = Modifier.size(12.dp),
             )
         }
-        DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+        DropdownMenu(containerColor = materialContainer(), shape = materialMenuShape(), expanded = showMenu, onDismissRequest = { showMenu = false }) {
             roleOptions.forEach { role ->
                 DropdownMenuItem(
                     text = {
@@ -696,19 +707,19 @@ private fun AssetPickerSheet(
             verticalArrangement = Arrangement.spacedBy(4.dp),
             maxItemsInEachRow = 2,
         ) {
-            OutlinedButton(onClick = onPickImages, modifier = Modifier.weight(1f)) {
+            OutlinedButton(colors = materialOutlinedButtonColors(), border = materialBorder(), onClick = onPickImages, modifier = Modifier.weight(1f)) {
                 Icon(HugeIcons.Image02, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.size(8.dp))
                 Text(stringResource(R.string.media_creation_page_gallery_image))
             }
             if (acceptsVideo) {
-                OutlinedButton(onClick = onPickVideo, modifier = Modifier.weight(1f)) {
+                OutlinedButton(colors = materialOutlinedButtonColors(), border = materialBorder(), onClick = onPickVideo, modifier = Modifier.weight(1f)) {
                     Icon(HugeIcons.Video01, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.size(8.dp))
                     Text(stringResource(R.string.media_creation_page_gallery_video))
                 }
             }
-            OutlinedButton(onClick = onSketch, modifier = Modifier.weight(1f)) {
+            OutlinedButton(colors = materialOutlinedButtonColors(), border = materialBorder(), onClick = onSketch, modifier = Modifier.weight(1f)) {
                 Icon(HugeIcons.PaintBoard, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.size(8.dp))
                 Text(stringResource(R.string.sketch))
@@ -810,7 +821,7 @@ private fun ModelSheet(
             }
         }
 
-        TextButton(onClick = onManage, modifier = Modifier.align(Alignment.End)) {
+        TextButton(colors = materialTextButtonColors(), onClick = onManage, modifier = Modifier.align(Alignment.End)) {
             Text(stringResource(R.string.media_creation_page_manage_providers))
         }
     }
@@ -890,7 +901,7 @@ private fun ParamsSheet(
             modifier = Modifier.padding(start = 8.dp, bottom = 8.dp),
         ) {
             // 这里不放形状，参数多的时候要把高度留给下面的列表
-            TextButton(
+            TextButton(colors = materialTextButtonColors(), 
                 onClick = { update(MediaCreationParams()) },
                 enabled = changed.isNotEmpty(),
             ) {
@@ -1100,7 +1111,7 @@ private fun TextParam(
             onValueChange = onValueChange,
             icon = presetIcon,
         )
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = value.orEmpty(),
             onValueChange = { text -> onValueChange(text.trim().ifEmpty { null }) },
             modifier = Modifier.fillMaxWidth(),
@@ -1135,7 +1146,7 @@ private fun NumberParam(
                 label = { preset -> special?.takeIf { it.first == preset }?.second ?: preset.toString() },
             )
         }
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = value?.toString().orEmpty(),
             onValueChange = { text ->
                 val input = text.trim()
@@ -1208,7 +1219,7 @@ private fun ComposerSheet(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
     )
-    ModalBottomSheet(
+    ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), 
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         dragHandle = { BottomSheetDefaults.DragHandle() },

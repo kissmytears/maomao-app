@@ -1,5 +1,11 @@
 package me.rerere.rikkahub.ui.pages.mediacreation
 
+import me.rerere.rikkahub.ui.theme.materialButtonColors
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+import me.rerere.rikkahub.ui.theme.materialTonalButtonColors
+import me.rerere.rikkahub.ui.theme.materialTopBarColors
+
 import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.EnterExitState
@@ -137,7 +143,7 @@ fun MediaCreationPage(id: String) {
     Scaffold(
         modifier = Modifier.heroContainer(mediaCreationHeroKey(id), RoundedCornerShape(heroCorner)),
         topBar = {
-            TopAppBar(
+            TopAppBar(colors = materialTopBarColors(), 
                 title = {
                     val selected = selectedNodes
                     val current = session
@@ -175,7 +181,7 @@ fun MediaCreationPage(id: String) {
                     if (selectedNodes == null && nodes.itemCount > 0) {
                         val label = stringResource(R.string.media_creation_page_select)
                         Tooltip(tooltip = { Text(label) }) {
-                            IconButton(onClick = { vm.startSelection() }) {
+                            IconButton(colors = materialIconButtonColors(), onClick = { vm.startSelection() }) {
                                 Icon(HugeIcons.CheckList, contentDescription = label)
                             }
                         }
@@ -395,7 +401,7 @@ private fun TimelineEmpty(
                 style = MaterialTheme.typography.titleMediumEmphasized,
                 textAlign = TextAlign.Center,
             )
-            Button(
+            Button(colors = materialButtonColors(), 
                 onClick = onOpenMediaSettings,
                 shapes = ButtonDefaults.shapes(),
             ) {
@@ -436,11 +442,11 @@ private fun MediaCreationSelectionBar(
         ) {
             val exitLabel = stringResource(R.string.media_creation_page_exit_selection)
             Tooltip(tooltip = { Text(exitLabel) }) {
-                IconButton(onClick = { vm.endSelection() }) {
+                IconButton(colors = materialIconButtonColors(), onClick = { vm.endSelection() }) {
                     Icon(HugeIcons.Cancel01, contentDescription = exitLabel)
                 }
             }
-            TextButton(
+            TextButton(colors = materialTextButtonColors(), 
                 onClick = { if (allSelected) vm.clearSelection() else vm.selectAll() },
                 shapes = ButtonDefaults.shapes(),
             ) {
@@ -451,7 +457,7 @@ private fun MediaCreationSelectionBar(
                 )
             }
             Spacer(Modifier.weight(1f))
-            FilledTonalButton(
+            FilledTonalButton(colors = materialTonalButtonColors(), 
                 onClick = {
                     scope.launch {
                         saving = true

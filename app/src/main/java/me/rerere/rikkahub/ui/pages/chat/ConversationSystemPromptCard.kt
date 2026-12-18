@@ -1,5 +1,8 @@
 package me.rerere.rikkahub.ui.pages.chat
 
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -42,7 +45,7 @@ fun ConversationSystemPromptButton(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        TextButton(
+        TextButton(colors = materialTextButtonColors(), 
             onClick = { expanded = !expanded },
         ) {
             Icon(
@@ -68,7 +71,7 @@ fun ConversationSystemPromptButton(
                     .padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = editText,
                     onValueChange = { editText = it },
                     modifier = Modifier.fillMaxWidth(),
@@ -81,7 +84,7 @@ fun ConversationSystemPromptButton(
                     modifier = Modifier.align(Alignment.End),
                 ) {
                     if (!customSystemPrompt.isNullOrBlank()) {
-                        TextButton(
+                        TextButton(colors = materialTextButtonColors(), 
                             onClick = {
                                 editText = ""
                                 onSystemPromptChange(null)
@@ -90,7 +93,7 @@ fun ConversationSystemPromptButton(
                             Text(stringResource(R.string.chat_page_conversation_system_prompt_clear))
                         }
                     }
-                    TextButton(
+                    TextButton(colors = materialTextButtonColors(), 
                         onClick = {
                             onSystemPromptChange(editText.ifBlank { null })
                             expanded = false

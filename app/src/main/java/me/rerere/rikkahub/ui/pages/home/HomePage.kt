@@ -1,5 +1,7 @@
 package me.rerere.rikkahub.ui.pages.home
 
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -59,7 +61,6 @@ import me.rerere.rikkahub.data.datastore.Settings
 import me.rerere.rikkahub.ui.components.ui.UIAvatar
 import me.rerere.rikkahub.ui.context.LocalNavController
 import me.rerere.rikkahub.ui.context.LocalSettings
-import me.rerere.rikkahub.ui.pages.desktop.DesktopIcons
 import me.rerere.rikkahub.utils.navigateToChatPage
 import me.rerere.rikkahub.utils.plus
 import org.koin.androidx.compose.koinViewModel
@@ -98,13 +99,9 @@ fun HomePage(vm: HomeVM = koinViewModel()) {
                 SectionHeader(
                     title = stringResource(tab.labelRes),
                     actions = {
-                        // 小猫屋：IM 模式也能回桌面
-                        IconButton(onClick = { navController.navigateToDesktop() }) {
-                            Icon(DesktopIcons.House, contentDescription = "回桌面")
-                        }
                         // 新建、排序、删除助手都在原来的助手管理页
                         if (tab == HomeTab.Assistants) {
-                            IconButton(onClick = { navController.navigate(Screen.Assistant) }) {
+                            IconButton(colors = materialIconButtonColors(), onClick = { navController.navigate(Screen.Assistant) }) {
                                 Icon(HugeIcons.UserSettings01, stringResource(R.string.assistant_page_title))
                             }
                         }

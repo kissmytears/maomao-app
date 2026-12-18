@@ -1,5 +1,12 @@
 package me.rerere.rikkahub.ui.pages.memory
 
+import me.rerere.rikkahub.ui.theme.skinShadow
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialChipColors
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -49,6 +56,35 @@ import me.rerere.hugeicons.stroke.Add01
 import me.rerere.hugeicons.stroke.Cancel01
 import me.rerere.hugeicons.stroke.Delete01
 import me.rerere.hugeicons.stroke.PencilEdit01
+import me.rerere.hugeicons.stroke.Clock01
+import me.rerere.hugeicons.stroke.File01
+import me.rerere.hugeicons.stroke.Tag01
+import me.rerere.hugeicons.stroke.Text
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import me.rerere.rikkahub.ui.theme.LocalCardStyle
+import me.rerere.rikkahub.ui.theme.cardSurface
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.data.ai.MemoryRecall
 import me.rerere.rikkahub.data.ai.RECALL_PATH
@@ -179,7 +215,7 @@ fun MemoryFilePage(memoryId: String, path: String?) {
                 },
                 actions = {
                     if (editing) {
-                        TextButton(
+                        TextButton(colors = materialTextButtonColors(), 
                             enabled = canSave,
                             onClick = {
                                 if (isNew) {
@@ -192,7 +228,7 @@ fun MemoryFilePage(memoryId: String, path: String?) {
                             Text(stringResource(R.string.assistant_page_save))
                         }
                     } else if (file != null) {
-                        IconButton(
+                        IconButton(colors = materialIconButtonColors(), 
                             onClick = {
                                 draftTitle = file.title
                                 draftDescription = file.description
@@ -288,55 +324,156 @@ fun MemoryFilePage(memoryId: String, path: String?) {
     )
 }
 
+/**
+ * 记忆详情竖纸卡导航（照 Virgo 待做美化复刻）：
+ * 左侧一条竖白纸导航，4 个小圆图标（更新/摘要/别名/详情），
+ * 选中的鼓出来（放大+右移+纸影）滑动切换；右侧纸卡叠放，
+ * 切栏时上下滑入。编辑/删除还在顶栏，没动。
+ */
+private enum class MemoryDetailSection(val icon: ImageVector, val label: String) {
+    UPDATED(HugeIcons.Clock01, "更新"),
+    SUMMARY(HugeIcons.Text, "摘要"),
+    ALIASES(HugeIcons.Tag01, "别名"),
+    DETAILS(HugeIcons.File01, "详情"),
+}
+
 @Composable
 private fun MemoryFileDetail(
     innerPadding: PaddingValues,
     file: MemoryFile,
     reverseEntries: Boolean = false,
 ) {
-    Column(
+    val spec = LocalCardStyle.current
+    var section by rememberSaveable { mutableStateOf(MemoryDetailSection.DETAILS) }
+    Row(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
             .padding(innerPadding)
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = 12.dp)
             .padding(bottom = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        CardGroup {
-            item(
-                overlineContent = { Text(stringResource(R.string.memory_file_page_last_updated)) },
-                headlineContent = { Text(Instant.ofEpochMilli(file.updatedAt).toLocalDateTime()) },
-            )
-            if (file.description.isNotEmpty()) {
-                item(
-                    overlineContent = { Text(stringResource(R.string.memory_file_page_summary)) },
-                    headlineContent = { Text(file.description) },
-                )
-            }
-            if (file.aliases.isNotEmpty()) {
-                item(
-                    overlineContent = { Text(stringResource(R.string.memory_file_page_aliases)) },
-                    headlineContent = { Text(file.aliases.joinToString(", ")) },
-                )
-            }
-            if (file.body.isNotBlank()) {
-                formItem {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        // 和上面几项的 overline 保持一致
-                        Text(
-                            text = stringResource(R.string.memory_file_page_details),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        SelectableContent {
-                            MarkdownBlock(
-                                content = if (reverseEntries) {
-                                    MemoryRecall.displayOrder(file.displayBody)
-                                } else {
-                                    file.displayBody
-                                },
-                                modifier = Modifier.fillMaxWidth(),
+        // 左侧竖白纸导航条
+        Column(
+            Modifier.width(56.dp)
+                .cardSurface(spec, RoundedCornerShape(spec.corner))
+                .padding(vertical = 14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            MemoryDetailSection.entries.forEach { item ->
+                val selected = item == section
+                val scale by animateFloatAsState(
+                    if (selected) 1.18f else 1f, label = "memoryNavScale")
+                val shift by animateDpAsState(
+                    if (selected) 7.dp else 0.dp, label = "memoryNavShift")
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.offset(x = shift).scale(scale)
+                        .clickable { section = item },
+                ) {
+                    Box(
+                        Modifier.size(38.dp)
+                            .skinShadow(LocalCardStyle.current, CircleShape, 0.5f)
+                            .background(
+                                if (selected) spec.container else Color.White,
+                                CircleShape,
                             )
+                            .padding(9.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(item.icon, contentDescription = item.label,
+                            tint = if (selected) spec.accent
+                                else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp))
+                    }
+                    Spacer(Modifier.height(3.dp))
+                    Text(item.label, fontSize = 10.sp,
+                        fontWeight = if (selected) FontWeight.SemiBold
+                            else FontWeight.Normal,
+                        color = if (selected) spec.accent
+                            else MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        // 右侧纸卡叠放：下面露出一张稍窄的纸，切栏上下滑
+        Box(Modifier.weight(1f).fillMaxSize()) {
+            Box(
+                Modifier.fillMaxSize()
+                    .padding(horizontal = 8.dp)
+                    .offset(y = 10.dp)
+                    .cardSurface(spec, RoundedCornerShape(spec.corner),
+                        shadowScale = 0.55f)
+            )
+            AnimatedContent(
+                targetState = section,
+                transitionSpec = {
+                    val direction = if (targetState.ordinal > initialState.ordinal) 1 else -1
+                    (slideInVertically { height -> direction * height / 3 } + fadeIn())
+                        .togetherWith(
+                            slideOutVertically { height -> -direction * height / 3 } + fadeOut())
+                },
+                label = "memoryDetailSection",
+            ) { current ->
+                Column(
+                    Modifier.fillMaxSize()
+                        .cardSurface(spec, RoundedCornerShape(spec.corner))
+                        .verticalScroll(rememberScrollState())
+                        .padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(current.label, fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold, color = spec.accent,
+                        fontFamily = spec.titleFont)
+                    when (current) {
+                        MemoryDetailSection.UPDATED -> {
+                            Text("他上次想起这件事，是这个时候：", fontSize = 12.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(Instant.ofEpochMilli(file.updatedAt).toLocalDateTime(),
+                                style = MaterialTheme.typography.bodyLarge)
+                            Text(file.path, fontSize = 11.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        MemoryDetailSection.SUMMARY -> Text(
+                            file.description.ifBlank { "这条记忆还没写摘要，他记的是正文里的事。" },
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                        MemoryDetailSection.ALIASES -> {
+                            if (file.aliases.isEmpty()) {
+                                Text("还没给这条记忆起别名，叫到相关的词时他靠正文想起来。",
+                                    fontSize = 13.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            } else {
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    file.aliases.forEach { alias ->
+                                        Text(alias, fontSize = 13.sp,
+                                            modifier = Modifier
+                                                .cardSurface(spec, RoundedCornerShape(50),
+                                                    shadowScale = 0.4f)
+                                                .padding(horizontal = 12.dp, vertical = 6.dp))
+                                    }
+                                }
+                            }
+                        }
+                        MemoryDetailSection.DETAILS -> {
+                            if (file.body.isBlank()) {
+                                Text("正文是空的。", fontSize = 13.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            } else {
+                                SelectableContent {
+                                    MarkdownBlock(
+                                        content = if (reverseEntries) {
+                                            MemoryRecall.displayOrder(file.displayBody)
+                                        } else {
+                                            file.displayBody
+                                        },
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -406,7 +543,7 @@ private fun MemoryFileEditor(
                 formItem(
                     headlineContent = { Text(stringResource(R.string.memory_file_page_path)) },
                 ) {
-                    OutlinedTextField(
+                    OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                         value = path,
                         onValueChange = onPathChange,
                         placeholder = { Text("/topics/food.md") },
@@ -419,7 +556,7 @@ private fun MemoryFileEditor(
             formItem(
                 headlineContent = { Text(stringResource(R.string.memory_file_page_title)) },
             ) {
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = title,
                     onValueChange = onTitleChange,
                     placeholder = { Text(titlePlaceholder) },
@@ -430,7 +567,7 @@ private fun MemoryFileEditor(
             formItem(
                 headlineContent = { Text(stringResource(R.string.memory_file_page_summary)) },
             ) {
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = description,
                     onValueChange = onDescriptionChange,
                     modifier = Modifier.fillMaxWidth(),
@@ -446,7 +583,7 @@ private fun MemoryFileEditor(
                 if (aliases.isNotEmpty()) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         aliases.forEach { alias ->
-                            InputChip(
+                            InputChip(colors = materialChipColors(), border = materialBorder(), 
                                 selected = false,
                                 onClick = { onAliasesChange(aliases - alias) },
                                 label = { Text(text = alias, maxLines = 1, overflow = TextOverflow.Ellipsis) },
@@ -461,14 +598,14 @@ private fun MemoryFileEditor(
                         }
                     }
                 }
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = aliasInput,
                     onValueChange = onAliasInputChange,
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { addAlias() }),
                     trailingIcon = {
-                        IconButton(onClick = addAlias, enabled = aliasInput.isNotBlank()) {
+                        IconButton(colors = materialIconButtonColors(), onClick = addAlias, enabled = aliasInput.isNotBlank()) {
                             Icon(
                                 imageVector = HugeIcons.Add01,
                                 contentDescription = stringResource(R.string.add),
@@ -483,7 +620,7 @@ private fun MemoryFileEditor(
             formItem(
                 headlineContent = { Text(stringResource(R.string.memory_file_page_details)) },
             ) {
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = body,
                     onValueChange = onBodyChange,
                     isError = !contentValid,
