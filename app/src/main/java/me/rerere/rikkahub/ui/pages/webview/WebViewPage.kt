@@ -1,5 +1,11 @@
 package me.rerere.rikkahub.ui.pages.webview
 
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialMenuShape
+import me.rerere.rikkahub.ui.theme.materialSheetShape
+import me.rerere.rikkahub.ui.theme.materialTopBarColors
+
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.ArrowRight01
 import me.rerere.hugeicons.stroke.Bug01
@@ -85,7 +91,7 @@ fun WebViewPage(url: String, contentId: String) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            TopAppBar(colors = materialTopBarColors(), 
                 title = {
                     Text(
                         text = state.pageTitle?.takeIf { it.isNotEmpty() } ?: state.currentUrl
@@ -98,11 +104,11 @@ fun WebViewPage(url: String, contentId: String) {
                     BackButton()
                 },
                 actions = {
-                    IconButton(onClick = { state.reload() }) {
+                    IconButton(colors = materialIconButtonColors(), onClick = { state.reload() }) {
                         Icon(HugeIcons.Refresh01, contentDescription = stringResource(R.string.refresh))
                     }
 
-                    IconButton(
+                    IconButton(colors = materialIconButtonColors(), 
                         onClick = { state.goForward() },
                         enabled = state.canGoForward
                     ) {
@@ -110,12 +116,12 @@ fun WebViewPage(url: String, contentId: String) {
                     }
 
                     val urlHandler = LocalUriHandler.current
-                    IconButton(
+                    IconButton(colors = materialIconButtonColors(), 
                         onClick = { showDropdown = true }
                     ) {
                         Icon(HugeIcons.MoreVertical, contentDescription = stringResource(R.string.more_options))
 
-                        DropdownMenu(
+                        DropdownMenu(containerColor = materialContainer(), shape = materialMenuShape(), 
                             expanded = showDropdown,
                             onDismissRequest = { showDropdown = false }
                         ) {
@@ -154,7 +160,7 @@ fun WebViewPage(url: String, contentId: String) {
     }
 
     if (showConsoleSheet) {
-        ModalBottomSheet(
+        ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), 
             onDismissRequest = { showConsoleSheet = false },
             sheetState = sheetState
         ) {

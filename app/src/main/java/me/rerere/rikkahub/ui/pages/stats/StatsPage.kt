@@ -1,5 +1,8 @@
 package me.rerere.rikkahub.ui.pages.stats
 
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialCardElevation
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -172,7 +175,7 @@ fun StatsPage(vm: StatsVM = koinViewModel()) {
 
 @Composable
 private fun HeatmapCard(requestsPerDay: Map<LocalDate, Int>, modifier: Modifier = Modifier) {
-    Card(
+    Card(border = materialBorder(), elevation = materialCardElevation(), 
         modifier = modifier.fillMaxWidth(),
         colors = CustomColors.cardColorsOnSurfaceContainer,
     ) {
@@ -406,7 +409,7 @@ private fun UsageHeader(range: UsageRange, onRangeChange: (UsageRange) -> Unit, 
 
 @Composable
 private fun EmptyUsageCard(modifier: Modifier = Modifier) {
-    Card(modifier = modifier.fillMaxWidth(), colors = CustomColors.cardColorsOnSurfaceContainer) {
+    Card(border = materialBorder(), elevation = materialCardElevation(), modifier = modifier.fillMaxWidth(), colors = CustomColors.cardColorsOnSurfaceContainer) {
         Text(
             text = stringResource(R.string.stats_page_no_usage),
             style = MaterialTheme.typography.bodyMedium,
@@ -481,7 +484,7 @@ private fun UsageTrendCard(usage: UsageStats, modifier: Modifier = Modifier) {
         }
     }
 
-    Card(modifier = modifier.fillMaxWidth(), colors = CustomColors.cardColorsOnSurfaceContainer) {
+    Card(border = materialBorder(), elevation = materialCardElevation(), modifier = modifier.fillMaxWidth(), colors = CustomColors.cardColorsOnSurfaceContainer) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -647,7 +650,7 @@ private fun RankingCard(title: String, items: List<Pair<String, Long>>, modifier
     val total = rows.sumOf { it.second }
     val max = rows.maxOf { it.second }
 
-    Card(modifier = modifier.fillMaxWidth(), colors = CustomColors.cardColorsOnSurfaceContainer) {
+    Card(border = materialBorder(), elevation = materialCardElevation(), modifier = modifier.fillMaxWidth(), colors = CustomColors.cardColorsOnSurfaceContainer) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -739,7 +742,7 @@ private fun StatCard(
     label: String,
     value: String,
 ) {
-    Card(modifier = modifier, colors = CustomColors.cardColorsOnSurfaceContainer) {
+    Card(border = materialBorder(), elevation = materialCardElevation(), modifier = modifier, colors = CustomColors.cardColorsOnSurfaceContainer) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),

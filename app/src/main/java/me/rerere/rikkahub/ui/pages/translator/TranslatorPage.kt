@@ -1,5 +1,11 @@
 package me.rerere.rikkahub.ui.pages.translator
 
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialMenuShape
+import me.rerere.rikkahub.ui.theme.materialTonalIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialTopBarColors
+
 import android.content.ClipData
 import android.content.Intent
 import androidx.compose.animation.AnimatedContent
@@ -118,7 +124,7 @@ fun TranslatorPage(vm: TranslatorVM = koinViewModel()) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            TopAppBar(colors = materialTopBarColors(), 
                 title = {
                     Text(stringResource(R.string.translator_page_title))
                 },
@@ -299,11 +305,11 @@ private fun InputCard(
                     enter = fadeIn(),
                     exit = fadeOut(),
                 ) {
-                    IconButton(onClick = { onTextChange("") }) {
+                    IconButton(colors = materialIconButtonColors(), onClick = { onTextChange("") }) {
                         Icon(HugeIcons.Cancel01, contentDescription = stringResource(R.string.translator_page_clear_input))
                     }
                 }
-                FilledTonalIconButton(onClick = onPaste) {
+                FilledTonalIconButton(colors = materialTonalIconButtonColors(), onClick = onPaste) {
                     Icon(HugeIcons.ClipboardPaste, contentDescription = stringResource(R.string.translator_page_paste))
                 }
             }
@@ -371,13 +377,13 @@ private fun ResultCard(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End),
                 ) {
-                    IconButton(onClick = onUseAsInput) {
+                    IconButton(colors = materialIconButtonColors(), onClick = onUseAsInput) {
                         Icon(HugeIcons.ArrowDataTransferVertical, contentDescription = stringResource(R.string.translator_page_use_as_input))
                     }
-                    IconButton(onClick = onShare) {
+                    IconButton(colors = materialIconButtonColors(), onClick = onShare) {
                         Icon(HugeIcons.Share08, contentDescription = stringResource(R.string.share))
                     }
-                    FilledTonalIconButton(onClick = onCopy) {
+                    FilledTonalIconButton(colors = materialTonalIconButtonColors(), onClick = onCopy) {
                         Icon(HugeIcons.Copy01, contentDescription = stringResource(R.string.copy))
                     }
                 }
@@ -442,7 +448,7 @@ private fun TranslateToolbar(
                 )
             }
 
-            DropdownMenu(
+            DropdownMenu(containerColor = materialContainer(), shape = materialMenuShape(), 
                 expanded = menuExpanded,
                 onDismissRequest = { menuExpanded = false },
             ) {

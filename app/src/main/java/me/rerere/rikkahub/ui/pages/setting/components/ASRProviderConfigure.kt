@@ -1,5 +1,7 @@
 package me.rerere.rikkahub.ui.pages.setting.components
 
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -52,7 +54,7 @@ fun ASRProviderConfigure(
                 headlineContent = { Text(stringResource(R.string.setting_asr_configure_name)) },
                 supportingContent = { Text(stringResource(R.string.setting_asr_configure_name_desc)) }
             ) {
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = setting.name,
                     onValueChange = { onValueChange(setting.copyProvider(name = it)) },
                     modifier = Modifier.fillMaxWidth(),
@@ -82,7 +84,7 @@ private fun CardGroupScope.openAIRealtimeASRItems(
         headlineContent = { Text(stringResource(R.string.setting_asr_configure_api_key)) },
         supportingContent = { Text(stringResource(R.string.setting_asr_configure_openai_api_key_desc)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.apiKey,
             onValueChange = { onValueChange(setting.copy(apiKey = it)) },
             modifier = Modifier.fillMaxWidth(),
@@ -94,7 +96,7 @@ private fun CardGroupScope.openAIRealtimeASRItems(
         headlineContent = { Text(stringResource(R.string.setting_asr_configure_websocket_url)) },
         supportingContent = { Text(stringResource(R.string.setting_asr_configure_openai_websocket_desc)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.websocketUrl,
             onValueChange = { onValueChange(setting.copy(websocketUrl = it)) },
             modifier = Modifier.fillMaxWidth(),
@@ -106,7 +108,7 @@ private fun CardGroupScope.openAIRealtimeASRItems(
         headlineContent = { Text(stringResource(R.string.setting_asr_configure_model)) },
         supportingContent = { Text(stringResource(R.string.setting_asr_configure_model_desc)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.model,
             onValueChange = { onValueChange(setting.copy(model = it)) },
             modifier = Modifier.fillMaxWidth(),
@@ -118,7 +120,7 @@ private fun CardGroupScope.openAIRealtimeASRItems(
         headlineContent = { Text(stringResource(R.string.setting_asr_configure_language)) },
         supportingContent = { Text(stringResource(R.string.setting_asr_configure_language_iso_desc)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.language,
             onValueChange = { onValueChange(setting.copy(language = it)) },
             modifier = Modifier.fillMaxWidth(),
@@ -130,7 +132,7 @@ private fun CardGroupScope.openAIRealtimeASRItems(
         headlineContent = { Text(stringResource(R.string.setting_asr_configure_prompt)) },
         supportingContent = { Text(stringResource(R.string.setting_asr_configure_prompt_desc)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.prompt,
             onValueChange = { onValueChange(setting.copy(prompt = it)) },
             modifier = Modifier.fillMaxWidth(),
@@ -196,7 +198,7 @@ private fun CardGroupScope.dashScopeASRItems(
         headlineContent = { Text(stringResource(R.string.setting_asr_configure_api_key)) },
         supportingContent = { Text(stringResource(R.string.setting_asr_configure_dashscope_api_key_desc)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.apiKey,
             onValueChange = { onValueChange(setting.copy(apiKey = it)) },
             modifier = Modifier.fillMaxWidth(),
@@ -208,7 +210,7 @@ private fun CardGroupScope.dashScopeASRItems(
         headlineContent = { Text(stringResource(R.string.setting_asr_configure_websocket_url)) },
         supportingContent = { Text(stringResource(R.string.setting_asr_configure_dashscope_websocket_desc)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.websocketUrl,
             onValueChange = { onValueChange(setting.copy(websocketUrl = it)) },
             modifier = Modifier.fillMaxWidth(),
@@ -220,7 +222,7 @@ private fun CardGroupScope.dashScopeASRItems(
         headlineContent = { Text(stringResource(R.string.setting_asr_configure_model)) },
         supportingContent = { Text(stringResource(R.string.setting_asr_configure_model_desc)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.model,
             onValueChange = { onValueChange(setting.copy(model = it)) },
             modifier = Modifier.fillMaxWidth(),
@@ -232,7 +234,7 @@ private fun CardGroupScope.dashScopeASRItems(
         headlineContent = { Text(stringResource(R.string.setting_asr_configure_language)) },
         supportingContent = { Text(stringResource(R.string.setting_asr_configure_language_iso_desc)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.language,
             onValueChange = { onValueChange(setting.copy(language = it)) },
             modifier = Modifier.fillMaxWidth(),
@@ -281,7 +283,7 @@ private fun CardGroupScope.volcengineASRItems(
         headlineContent = { Text(stringResource(R.string.setting_asr_configure_api_key)) },
         supportingContent = { Text(stringResource(R.string.setting_asr_configure_volcengine_api_key_desc)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.apiKey,
             onValueChange = { onValueChange(setting.copy(apiKey = it)) },
             modifier = Modifier.fillMaxWidth(),
@@ -293,7 +295,7 @@ private fun CardGroupScope.volcengineASRItems(
         headlineContent = { Text(stringResource(R.string.setting_asr_configure_websocket_url)) },
         supportingContent = { Text(stringResource(R.string.setting_asr_configure_volcengine_websocket_desc)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.websocketUrl,
             onValueChange = { onValueChange(setting.copy(websocketUrl = it)) },
             modifier = Modifier.fillMaxWidth(),
@@ -305,7 +307,7 @@ private fun CardGroupScope.volcengineASRItems(
         headlineContent = { Text(stringResource(R.string.setting_asr_configure_resource_id)) },
         supportingContent = { Text(stringResource(R.string.setting_asr_configure_resource_id_desc)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.resourceId,
             onValueChange = { onValueChange(setting.copy(resourceId = it)) },
             modifier = Modifier.fillMaxWidth(),
@@ -317,7 +319,7 @@ private fun CardGroupScope.volcengineASRItems(
         headlineContent = { Text(stringResource(R.string.setting_asr_configure_language)) },
         supportingContent = { Text(stringResource(R.string.setting_asr_configure_language_code_desc)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.language,
             onValueChange = { onValueChange(setting.copy(language = it)) },
             modifier = Modifier.fillMaxWidth(),
@@ -348,7 +350,7 @@ private fun CardGroupScope.miMoASRItems(
         headlineContent = { Text(stringResource(R.string.setting_asr_configure_api_key)) },
         supportingContent = { Text(stringResource(R.string.setting_asr_configure_mimo_api_key_desc)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.apiKey,
             onValueChange = { onValueChange(setting.copy(apiKey = it)) },
             modifier = Modifier.fillMaxWidth(),
@@ -360,7 +362,7 @@ private fun CardGroupScope.miMoASRItems(
         headlineContent = { Text(stringResource(R.string.setting_asr_configure_base_url)) },
         supportingContent = { Text(stringResource(R.string.setting_asr_configure_mimo_base_url_desc)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.baseUrl,
             onValueChange = { onValueChange(setting.copy(baseUrl = it)) },
             modifier = Modifier.fillMaxWidth(),
@@ -372,7 +374,7 @@ private fun CardGroupScope.miMoASRItems(
         headlineContent = { Text(stringResource(R.string.setting_asr_configure_model)) },
         supportingContent = { Text(stringResource(R.string.setting_asr_configure_mimo_model_desc)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.model,
             onValueChange = { onValueChange(setting.copy(model = it)) },
             modifier = Modifier.fillMaxWidth(),
@@ -384,7 +386,7 @@ private fun CardGroupScope.miMoASRItems(
         headlineContent = { Text(stringResource(R.string.setting_asr_configure_language)) },
         supportingContent = { Text(stringResource(R.string.setting_asr_configure_mimo_language_desc)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.language,
             onValueChange = { onValueChange(setting.copy(language = it)) },
             modifier = Modifier.fillMaxWidth(),
@@ -433,7 +435,7 @@ private fun CardGroupScope.stepASRItems(
         headlineContent = { Text(stringResource(R.string.setting_asr_configure_api_key)) },
         supportingContent = { Text(stringResource(R.string.setting_asr_configure_step_api_key_desc)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.apiKey,
             onValueChange = { onValueChange(setting.copy(apiKey = it)) },
             modifier = Modifier.fillMaxWidth(),
@@ -445,7 +447,7 @@ private fun CardGroupScope.stepASRItems(
         headlineContent = { Text(stringResource(R.string.setting_asr_configure_base_url)) },
         supportingContent = { Text(stringResource(R.string.setting_asr_configure_step_base_url_desc)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.baseUrl,
             onValueChange = { onValueChange(setting.copy(baseUrl = it)) },
             modifier = Modifier.fillMaxWidth(),
@@ -457,7 +459,7 @@ private fun CardGroupScope.stepASRItems(
         headlineContent = { Text(stringResource(R.string.setting_asr_configure_model)) },
         supportingContent = { Text(stringResource(R.string.setting_asr_configure_step_model_desc)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.model,
             onValueChange = { onValueChange(setting.copy(model = it)) },
             modifier = Modifier.fillMaxWidth(),
@@ -469,7 +471,7 @@ private fun CardGroupScope.stepASRItems(
         headlineContent = { Text(stringResource(R.string.setting_asr_configure_language)) },
         supportingContent = { Text(stringResource(R.string.setting_asr_configure_step_language_desc)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.language,
             onValueChange = { onValueChange(setting.copy(language = it)) },
             modifier = Modifier.fillMaxWidth(),
@@ -527,7 +529,7 @@ private fun CardGroupScope.stepASRItems(
         headlineContent = { Text(stringResource(R.string.setting_asr_configure_step_hotwords)) },
         supportingContent = { Text(stringResource(R.string.setting_asr_configure_step_hotwords_desc)) }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             // 用逗号分隔展示, 输入时按逗号 split 回 List
             value = setting.hotwords.joinToString(","),
             onValueChange = { text ->
@@ -550,7 +552,7 @@ private fun CardGroupScope.deepSeekASRItems(
         headlineContent = { Text(stringResource(R.string.setting_asr_configure_api_key)) },
         supportingContent = { Text("DeepSeek 开放平台的 API Key") }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.apiKey,
             onValueChange = { onValueChange(setting.copy(apiKey = it)) },
             modifier = Modifier.fillMaxWidth(),
@@ -562,7 +564,7 @@ private fun CardGroupScope.deepSeekASRItems(
         headlineContent = { Text(stringResource(R.string.setting_asr_configure_base_url)) },
         supportingContent = { Text("请求地址为 {Base URL}/v1/tools/asr") }
     ) {
-        OutlinedTextField(
+        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
             value = setting.baseUrl,
             onValueChange = { onValueChange(setting.copy(baseUrl = it)) },
             modifier = Modifier.fillMaxWidth(),

@@ -1,5 +1,9 @@
 package me.rerere.rikkahub.ui.pages.setting
 
+import me.rerere.rikkahub.ui.theme.materialFabShape
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialSwitchColors
+
 import android.content.Intent
 import android.os.Build
 
@@ -137,7 +141,7 @@ fun SettingWebPage() {
             )
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
+            ExtendedFloatingActionButton(shape = materialFabShape(), 
                 onClick = {
                     if (serverState.isLoading) return@ExtendedFloatingActionButton
                     if (!serverState.isRunning) {
@@ -234,7 +238,7 @@ fun SettingWebPage() {
                         headlineContent = { Text(stringResource(R.string.setting_page_web_server_localhost_only)) },
                         supportingContent = { Text(stringResource(R.string.setting_page_web_server_localhost_only_desc)) },
                         trailingContent = {
-                            Switch(
+                            Switch(colors = materialSwitchColors(), 
                                 checked = settings.webServerLocalhostOnly,
                                 onCheckedChange = { checked ->
                                     scope.launch {
@@ -252,7 +256,7 @@ fun SettingWebPage() {
                         headlineContent = { Text(stringResource(R.string.setting_page_web_server_jwt_enable)) },
                         supportingContent = { Text(stringResource(R.string.setting_page_web_server_jwt_enable_desc)) },
                         trailingContent = {
-                            Switch(
+                            Switch(colors = materialSwitchColors(), 
                                 checked = settings.webServerJwtEnabled,
                                 onCheckedChange = { checked ->
                                     scope.launch {
@@ -289,7 +293,7 @@ fun SettingWebPage() {
                                     PasswordVisualTransformation()
                                 },
                                 trailingIcon = {
-                                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                                    IconButton(colors = materialIconButtonColors(), onClick = { passwordVisible = !passwordVisible }) {
                                         Icon(
                                             imageVector = if (passwordVisible) HugeIcons.ViewOff else HugeIcons.View,
                                             contentDescription = null

@@ -1,5 +1,12 @@
 package me.rerere.rikkahub.ui.pages.setting
 
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialCardElevation
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialDialogShape
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.Add01
 import me.rerere.hugeicons.stroke.Delete01
@@ -83,7 +90,7 @@ fun SettingSearchPage(vm: SettingVM = koinViewModel()) {
                     BackButton()
                 },
                 actions = {
-                    IconButton(
+                    IconButton(colors = materialIconButtonColors(), 
                         onClick = { showAddDialog = true }
                     ) {
                         Icon(
@@ -200,7 +207,7 @@ private fun AddProviderDialog(
         mutableStateOf(SearchServiceOptions.TYPES.keys.first())
     }
 
-    AlertDialog(
+    AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
         onDismissRequest = onDismiss,
         title = {
             Text(stringResource(R.string.setting_page_search_add_provider))
@@ -212,7 +219,7 @@ private fun AddProviderDialog(
                 items(SearchServiceOptions.TYPES.keys.toList()) { type ->
                     val name = SearchServiceOptions.TYPES[type] ?: "Unknown"
                     val isSelected = selectedType == type
-                    Card(
+                    Card(border = materialBorder(), elevation = materialCardElevation(), 
                         onClick = { selectedType = type },
                         colors = CardDefaults.cardColors(
                             containerColor = if (isSelected) {
@@ -248,7 +255,7 @@ private fun AddProviderDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            TextButton(colors = materialTextButtonColors(), 
                 onClick = {
                     val instance = SearchServiceOptions.FACTORIES.getValue(selectedType)()
                     onConfirm(instance)
@@ -258,7 +265,7 @@ private fun AddProviderDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(colors = materialTextButtonColors(), onClick = onDismiss) {
                 Text(stringResource(R.string.cancel))
             }
         }
@@ -273,7 +280,7 @@ private fun SearchProviderCard(
     canDelete: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    Card(
+    Card(border = materialBorder(), elevation = materialCardElevation(), 
         onClick = onEdit,
         modifier = modifier,
         colors = CardDefaults.cardColors(
@@ -351,7 +358,7 @@ private fun CommonOptions(
     var commonOptions by remember(settings.searchCommonOptions) {
         mutableStateOf(settings.searchCommonOptions)
     }
-    Card(
+    Card(border = materialBorder(), elevation = materialCardElevation(), 
         colors = CardDefaults.cardColors(
             containerColor = CustomColors.listItemColors.containerColor
         )

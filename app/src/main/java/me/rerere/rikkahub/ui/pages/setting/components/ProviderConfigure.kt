@@ -1,5 +1,8 @@
 package me.rerere.rikkahub.ui.pages.setting.components
 
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
@@ -197,7 +200,7 @@ private fun resetBaseUrlButton(
 ): (@Composable () -> Unit)? {
     if (provider.isUsingDefaultBaseUrl()) return null
     return {
-        IconButton(onClick = onReset) {
+        IconButton(colors = materialIconButtonColors(), onClick = onReset) {
             Icon(
                 imageVector = HugeIcons.Refresh03,
                 contentDescription = stringResource(R.string.setting_model_page_reset_to_default),
@@ -264,7 +267,7 @@ private fun CardGroupScope.textFieldItem(
     headlineContent = { Text(stringResource(label)) },
 ) {
     var visible by remember { mutableStateOf(false) }
-    OutlinedTextField(
+    OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
         value = value,
         onValueChange = onValueChange,
         modifier = Modifier.fillMaxWidth(),
@@ -279,7 +282,7 @@ private fun CardGroupScope.textFieldItem(
         visualTransformation = if (secret && !visible) PasswordVisualTransformation() else VisualTransformation.None,
         trailingIcon = if (secret) {
             {
-                IconButton(onClick = { visible = !visible }) {
+                IconButton(colors = materialIconButtonColors(), onClick = { visible = !visible }) {
                     Icon(if (visible) HugeIcons.ViewOff else HugeIcons.View, contentDescription = null)
                 }
             }

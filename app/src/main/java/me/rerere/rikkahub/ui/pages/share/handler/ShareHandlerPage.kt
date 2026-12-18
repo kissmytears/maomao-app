@@ -1,5 +1,7 @@
 package me.rerere.rikkahub.ui.pages.share.handler
 
+import me.rerere.rikkahub.ui.theme.materialTopBarColors
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,7 +45,7 @@ fun ShareHandlerPage(text: String, image: String?) {
     val navController = LocalNavController.current
     Scaffold(
         topBar = {
-            TopAppBar(
+            TopAppBar(colors = materialTopBarColors(), 
                 title = {
                     Text(stringResource(R.string.share_handler_page_title))
                 }

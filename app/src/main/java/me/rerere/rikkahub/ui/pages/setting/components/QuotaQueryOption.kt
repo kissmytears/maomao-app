@@ -1,5 +1,12 @@
 package me.rerere.rikkahub.ui.pages.setting.components
 
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+import me.rerere.rikkahub.ui.theme.materialSegmentedColors
+import me.rerere.rikkahub.ui.theme.materialSwitchColors
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.Add01
 import me.rerere.hugeicons.stroke.ArrowDown01
@@ -62,13 +69,13 @@ fun SettingProviderQuotaQuery(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    IconButton(onClick = { expand = !expand }) {
+                    IconButton(colors = materialIconButtonColors(), onClick = { expand = !expand }) {
                         Icon(
                             imageVector = if (expand) HugeIcons.ArrowUp01 else HugeIcons.ArrowDown01,
                             contentDescription = null,
                         )
                     }
-                    Switch(
+                    Switch(colors = materialSwitchColors(), 
                         checked = query.enabled,
                         onCheckedChange = { onEdit(query.copy(enabled = it)) },
                     )
@@ -81,7 +88,7 @@ fun SettingProviderQuotaQuery(
                 ) {
                     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                         QuotaQueryMethod.entries.forEachIndexed { index, method ->
-                            SegmentedButton(
+                            SegmentedButton(colors = materialSegmentedColors(), border = materialBorder(), 
                                 selected = query.method == method,
                                 onClick = { onEdit(query.copy(method = method)) },
                                 shape = SegmentedButtonDefaults.itemShape(index, QuotaQueryMethod.entries.size),
@@ -90,7 +97,7 @@ fun SettingProviderQuotaQuery(
                             }
                         }
                     }
-                    OutlinedTextField(
+                    OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                         value = query.url,
                         onValueChange = { onEdit(query.copy(url = it)) },
                         label = { Text("URL") },
@@ -103,7 +110,7 @@ fun SettingProviderQuotaQuery(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            OutlinedTextField(
+                            OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                                 value = header.name,
                                 onValueChange = { name ->
                                     onEdit(query.copy(headers = query.headers.replaced(index, header.copy(name = name))))
@@ -113,7 +120,7 @@ fun SettingProviderQuotaQuery(
                                 modifier = Modifier.weight(2f),
                                 textStyle = codeStyle,
                             )
-                            OutlinedTextField(
+                            OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                                 value = header.value,
                                 onValueChange = { value ->
                                     onEdit(query.copy(headers = query.headers.replaced(index, header.copy(value = value))))
@@ -123,7 +130,7 @@ fun SettingProviderQuotaQuery(
                                 modifier = Modifier.weight(3f),
                                 textStyle = codeStyle,
                             )
-                            IconButton(
+                            IconButton(colors = materialIconButtonColors(), 
                                 onClick = {
                                     onEdit(query.copy(headers = query.headers.filterIndexed { i, _ -> i != index }))
                                 }
@@ -136,7 +143,7 @@ fun SettingProviderQuotaQuery(
                         }
                     }
                     if (query.method == QuotaQueryMethod.POST) {
-                        OutlinedTextField(
+                        OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                             value = query.body,
                             onValueChange = { onEdit(query.copy(body = it)) },
                             label = { Text("Body (JSON)") },
@@ -145,7 +152,7 @@ fun SettingProviderQuotaQuery(
                             textStyle = codeStyle,
                         )
                     }
-                    OutlinedTextField(
+                    OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                         value = query.resultPath,
                         onValueChange = { onEdit(query.copy(resultPath = it)) },
                         label = { Text(stringResource(R.string.setting_provider_page_balance_json_key)) },
@@ -165,13 +172,13 @@ fun SettingProviderQuotaQuery(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        TextButton(
+                        TextButton(colors = materialTextButtonColors(), 
                             onClick = { onEdit(query.copy(headers = query.headers + CustomHeader("", ""))) }
                         ) {
                             Icon(HugeIcons.Add01, contentDescription = null)
                             Text(stringResource(R.string.assistant_page_add_header))
                         }
-                        TextButton(
+                        TextButton(colors = materialTextButtonColors(), 
                             onClick = {
                                 val builtIn = DEFAULT_PROVIDERS.find { it.id == provider.id } as? ProviderSetting.ApiKey
                                 onEdit(builtIn?.quotaQuery ?: provider.defaultQuotaQuery())

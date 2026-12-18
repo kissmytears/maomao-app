@@ -2030,15 +2030,4 @@ mDNSアドレス: .localホスト名を使用し、IPを知らなくても同じ
   <string name="media_creation_page_add_reference_image">参照画像を追加</string>
   <string name="setting_provider_page_remove_provider_override">プロバイダーのオーバーライドを削除</string>
   <string name="error_card_copy_message">エラーメッセージをコピー</string>
-  <string name="reasoning_thinking_now">Thinking</string>
-  <string name="setting_display_page_compact_bubble_title">Compact bubbles</string>
-  <string name="setting_display_page_compact_bubble_desc">Bubbles shrink to fit short text</string>
-  <string name="setting_display_page_bubble_shape_title">Bubble shape</string>
-  <string name="setting_display_page_bubble_shape_rounded">Rounded</string>
-  <string name="setting_display_page_bubble_shape_wechat">WeChat</string>
-  <string name="setting_display_page_bubble_shape_qq">QQ</string>
-  <string name="setting_display_page_bubble_shape_square">Square</string>
-  <string name="setting_display_page_input_bar_style_title">Input bar</string>
-  <string name="setting_display_page_input_bar_style_official">Official</string>
-  <string name="setting_display_page_input_bar_style_compact">Long bar</string>
 </resources>
