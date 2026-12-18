@@ -806,9 +806,6 @@ sealed interface Screen : NavKey {
     @Serializable
     data class DesktopPlaceholder(val id: String, val label: String) : Screen
 
-    /** 装扮 / 主屏美化（照 PWA）：tab 指定一进来打开哪一块 */
-    @Serializable
-
     /** 我的账号（照 PWA 设置 · 我的账号） */
     @Serializable
     data object MyAccount : Screen
