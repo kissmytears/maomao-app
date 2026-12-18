@@ -39,20 +39,15 @@ data class CottageAppDef(val id: String, val label: String, val sub: String)
 
 /** 小应用库全集（增删=从小屋架子上加/收起，应用本身不删；顺序可排）。 */
 val CottageApps = listOf(
-    CottageAppDef("diary", "日记", "他写的日记 · 真"),
-    CottageAppDef("moments", "朋友圈", "他会发会评论 · 真"),
-    CottageAppDef("anniversary", "纪念日", "已经/还有几天 · 真"),
-    CottageAppDef("letters", "信箱", "他会回信 · 真"),
-    CottageAppDef("music", "音乐", "一起听 · 真"),
-    CottageAppDef("album", "相册", "落库成册 · 真"),
-    CottageAppDef("coread", "共读", "他划线标注 · 真"),
-    CottageAppDef("study", "书房", "书架与统计 · 真"),
-    CottageAppDef("mood", "经期", "他陪你记着 · 真"),
-    CottageAppDef("guard", "查岗", "权限骨架"),
-    CottageAppDef("movie", "电影", "一起看 · 真"),
-    CottageAppDef("call", "来电", "他邀请语音"),
-    CottageAppDef("weather", "天气", "免密钥 · 真"),
-    CottageAppDef("favorite", "收藏", "收藏的消息 · 真"),
+    CottageAppDef("diary", "日记", "每一天的小事"),
+    CottageAppDef("moments", "朋友圈", "发动态、评论"),
+    CottageAppDef("music", "一起听", "和他一起听"),
+    CottageAppDef("coread", "一起看书", "慢慢读"),
+    CottageAppDef("movie", "一起看电影", "选一部，坐在一起看"),
+    CottageAppDef("album", "共同相册", "一起的照片"),
+    CottageAppDef("mood", "生理期", "记录与提醒"),
+    CottageAppDef("anniversary", "纪念日", "已经/还有几天"),
+    CottageAppDef("miniapps", "小应用", "放进小屋的小应用"),
 )
 
 /** 按存的顺序排全集：存过的在前（过滤掉不认识的 id），没存过的按默认序补在后面。 */
@@ -103,7 +98,7 @@ fun CottageAppLibrarySheet(onDismiss: () -> Unit) {
                         fontFamily = spec.titleFont,
                     )
                     Text(
-                        "收起的不上小屋架子，数据都还在；顺序照这里排。",
+                        "收起的不上小屋，数据都还在；顺序照这里排。",
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

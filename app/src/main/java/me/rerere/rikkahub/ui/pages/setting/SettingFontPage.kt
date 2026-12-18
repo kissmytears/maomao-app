@@ -105,7 +105,7 @@ fun SettingFontPage(vm: SettingVM = koinViewModel()) {
                     Text("PREVIEW", style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 0.2.em)
                     Text(
-                        "今天也想和你说说话。小猫屋 Aa 0123",
+                        "今天也想和你说说话。Virgo Aa 0123",
                         fontFamily = body,
                         fontSize = MaterialTheme.typography.bodyLarge.fontSize * ds.fontSizeRatio,
                         lineHeight = MaterialTheme.typography.bodyLarge.lineHeight * ds.fontSizeRatio * ds.lineHeightRatio,
@@ -128,7 +128,7 @@ fun SettingFontPage(vm: SettingVM = koinViewModel()) {
                             ds.importedFonts.firstOrNull { it.id == ds.chatCustomFontId }?.relativePath ?: ds.chatCustomFontPath)
                         item(
                             onClick = { update(ds.copy(chatFontFamily = family)) },
-                            supportingContent = { Text("小猫屋 Aa 0123", fontFamily = ff, maxLines = 1, softWrap = false) },
+                            supportingContent = { Text("Virgo Aa 0123", fontFamily = ff, maxLines = 1, softWrap = false) },
                             trailingContent = { if (ds.chatFontFamily == family) OnPill() },
                             headlineContent = {
                                 Text(if (family == ChatFontFamily.CUSTOM && ds.chatCustomFontName.isNotBlank())

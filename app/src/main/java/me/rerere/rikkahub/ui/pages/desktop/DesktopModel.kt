@@ -5,6 +5,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.AiBrain01
+import me.rerere.hugeicons.stroke.MessageAdd01
+import me.rerere.hugeicons.stroke.Book03
+import me.rerere.hugeicons.stroke.Text
+import me.rerere.hugeicons.stroke.ChartLineData01
+import me.rerere.hugeicons.stroke.Zap
+import me.rerere.hugeicons.stroke.Notification01
+import me.rerere.hugeicons.stroke.Refresh01
+import me.rerere.hugeicons.stroke.Message01
+import me.rerere.hugeicons.stroke.PaintBoard
 import me.rerere.hugeicons.stroke.Album02
 import me.rerere.hugeicons.stroke.Archive02
 import me.rerere.hugeicons.stroke.BookOpen01
@@ -33,42 +42,40 @@ import me.rerere.rikkahub.data.datastore.DesktopStyle
 import me.rerere.rikkahub.data.datastore.Settings
 import kotlin.uuid.Uuid
 
-/** 桌面入口：每个应用一个独立图标 + 名字，全部都在桌面上（小屋只是其中一个入口）。 */
+/** 小屋桌面应用（Virgo 规格 4.1 顺序）+ 快捷项；规格没有的入口不放。 */
 data class DesktopEntry(val id: String, val label: String, val icon: ImageVector, val real: Boolean = true)
 
 val DesktopEntries = listOf(
-    DesktopEntry("chat", "聊天", HugeIcons.BubbleChat),
-    DesktopEntry("memory", "记忆", HugeIcons.AiBrain01),
     DesktopEntry("diary", "日记", HugeIcons.NotebookPen),
-    DesktopEntry("settings", "设置", HugeIcons.Settings02),
-    DesktopEntry("assistant", "助手", HugeIcons.UserCircle),
-    // 无尽夏只是他的存档页列表头装饰，不替换日记；桌面入口叫他的存档
-    DesktopEntry("endless", "他的存档", HugeIcons.Archive02),
     DesktopEntry("moments", "朋友圈", HugeIcons.Camera01),
-    DesktopEntry("letters", "信箱", HugeIcons.Mail01),
     DesktopEntry("music", "一起听", HugeIcons.MusicNote03),
-    DesktopEntry("album", "共同相册", HugeIcons.Album02),
-    DesktopEntry("calendar", "纪念日", HugeIcons.Cake),
-    DesktopEntry("favorite", "收藏", HugeIcons.Star),
-    DesktopEntry("history", "历史", HugeIcons.History),
     DesktopEntry("coread", "一起看书", HugeIcons.BookOpen01),
-    DesktopEntry("study", "书房", HugeIcons.Library),
-    DesktopEntry("mood", "生理期", HugeIcons.Droplet),
-    DesktopEntry("guard", "查岗", HugeIcons.Radar01),
     DesktopEntry("movie", "一起看电影", HugeIcons.Film02),
-    DesktopEntry("call", "来电", HugeIcons.Call),
-    DesktopEntry("weather", "天气", HugeIcons.SunCloud01),
+    DesktopEntry("album", "共同相册", HugeIcons.Album02),
+    DesktopEntry("sketch", "草图", HugeIcons.PaintBoard, real = false),
+    DesktopEntry("wechat", "微信", HugeIcons.Message01, real = false),
+    DesktopEntry("mood", "生理期", HugeIcons.Droplet),
+    DesktopEntry("review", "回顾", HugeIcons.Refresh01, real = false),
+    DesktopEntry("reminders", "提醒事项", HugeIcons.Notification01, real = false),
+    DesktopEntry("calendar", "纪念日", HugeIcons.Cake),
     DesktopEntry("miniapps", "小应用", HugeIcons.Puzzle),
+    // 快捷项（规格 4.1）：主动 / 主题 / 状态 / 最近对话 / 提示词 / 记忆 / 世界书 / 新对话 / 收藏
+    DesktopEntry("proactive", "主动", HugeIcons.Zap),
     DesktopEntry("appearance", "主题", HugeIcons.Palette),
-    DesktopEntry("api", "API", HugeIcons.Key01),
-    DesktopEntry("cottage", "小屋", HugeIcons.HouseHeart),
+    DesktopEntry("status", "状态", HugeIcons.ChartLineData01),
+    DesktopEntry("recent", "最近对话", HugeIcons.History),
+    DesktopEntry("prompt", "提示词", HugeIcons.Text),
+    DesktopEntry("memory", "记忆", HugeIcons.AiBrain01),
+    DesktopEntry("lore", "世界书", HugeIcons.Book03),
+    DesktopEntry("newchat", "新对话", HugeIcons.MessageAdd01),
+    DesktopEntry("favorite", "收藏", HugeIcons.Star),
 )
 
 fun desktopEntry(id: String): DesktopEntry? = DesktopEntries.firstOrNull { it.id == id }
 
-/** 照 PWA：Dock 四格 聊天 / 记忆 / 日记 / 设置 */
-val DefaultDock = listOf("chat", "memory", "diary", "settings")
-private val OldDefaultDock = listOf("chat", "memory", "cottage", "settings")
+/** Dock 四格：聊天 / 记忆 / 日记 / 设置 */
+val DefaultDock = listOf("newchat", "memory", "diary", "appearance")
+private val OldDefaultDock = listOf("chat", "memory", "diary", "settings")
 
 /** 布局存 Settings.desktopLayout：桌面顺序|Dock 顺序，逗号分隔 id。没列到的应用自动补到桌面末尾。 */
 fun parseLayout(raw: String): Pair<List<String>, List<String>> {
@@ -88,15 +95,10 @@ fun layoutString(desk: List<String>, dock: List<String>) =
 data class DeskWidgetDef(val type: String, val name: String, val desc: String, val sizes: List<String>)
 
 val DeskWidgetCatalog = listOf(
-    DeskWidgetDef("clock", "时钟 + 日期", "大号时间 + 日期星期", listOf("4x2", "2x2")),
-    DeskWidgetDef("calendar", "月历", "这个月，纪念日标出来", listOf("4x3", "2x2")),
-    DeskWidgetDef("photo", "相框", "放一张照片", listOf("2x2", "4x2", "4x4")),
-    DeskWidgetDef("recent", "最近对话", "他的名字 + 最近聊过的", listOf("4x2")),
-    DeskWidgetDef("say", "他的一句话", "他换的问候", listOf("4x1")),
-    DeskWidgetDef("day", "纪念日倒数", "下一个纪念日还有几天", listOf("2x2")),
-    DeskWidgetDef("met", "相遇天数", "在一起第几天", listOf("2x2")),
-    DeskWidgetDef("note", "便笺", "写一句放桌面", listOf("2x2", "4x2")),
-    DeskWidgetDef("weather", "天气", "今天的天气", listOf("4x2")),
+    DeskWidgetDef("say", "问候", "按时段的问候语", listOf("4x2", "2x2")),
+    DeskWidgetDef("photo", "照片", "放一张照片", listOf("2x2", "4x2")),
+    DeskWidgetDef("recent", "最近对话", "最近聊过的", listOf("4x2")),
+    DeskWidgetDef("day", "纪念日", "下一个纪念日还有几天", listOf("2x2")),
 )
 
 fun widgetDef(type: String) = DeskWidgetCatalog.firstOrNull { it.type == type }
@@ -125,11 +127,7 @@ fun migrateLook(settings: Settings): Pair<DesktopStyle, String> {
             when (id) {
                 "photo" -> if (settings.desktopPhotoWidgets.isEmpty()) list += newWidget("photo")
                     else settings.desktopPhotoWidgets.forEach { list += newWidget("photo", uri = it.uri) }
-                "calendar" -> list += newWidget("calendar")
                 "weather" -> list += newWidget("weather")
-                "note" -> list += newWidget("note")
-                "schedule" -> list += newWidget("day")
-                "met" -> list += newWidget("met")
             }
         }
     }
@@ -210,22 +208,4 @@ val IconPacks = listOf(
     "tint" to "主题色底",
     "bare" to "无底线描",
     "ink" to "深色块",
-)
-
-/** 整套主题（主题商城「全部主题」）：一次换主题色 + 皮肤 + 材质 + 壁纸 + 图标方案。 */
-data class LookThemePack(
-    val id: String, val name: String, val sub: String,
-    val themeId: String, val texture: String, val material: String,
-    val wallpaper: String, val iconPack: String, val preview: Color,
-)
-
-val LookThemePacks = listOf(
-    LookThemePack("cat_house", "小猫屋", "蕾丝白 · 粉光 · 邮票", "sakura", "kitty_stamp", "frosted", "pink", "skin", Color(0xFFF6C6D8)),
-    LookThemePack("lilac", "梦境亚克力果冻", "丁香紫 · 白纸", "minimal", "lilac_letter", "solid", "lilac", "skin", Color(0xFFE6DCF5)),
-    LookThemePack("jasmine", "纸质", "墨水蓝 · 旧信纸", "ocean", "jasmine_letter", "solid", "cream", "skin", Color(0xFFA8C8EC)),
-    LookThemePack("grey", "简约灰白", "灰白 · 纯色", "black", "kitty_stamp", "solid", "grey_white", "bare", Color(0xFFDADADF)),
-    LookThemePack("glass", "液态玻璃", "淡蓝 · 液态", "ocean", "kitty_stamp", "liquid", "blue", "tint", Color(0xFFDCE9F7)),
-    LookThemePack("cream", "奶油午后", "米色 · 磨砂", "claude", "jasmine_letter", "frosted", "cream", "tint", Color(0xFFE8DCC8)),
-    LookThemePack("mint", "薄荷", "绿色 · 主题色底", "spring", "lilac_letter", "solid", "white", "tint", Color(0xFFB7DFC0)),
-    LookThemePack("ink", "墨色", "深色块图标", "black", "lilac_letter", "solid", "white", "ink", Color(0xFF3A3A3C)),
 )

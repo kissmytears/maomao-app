@@ -108,11 +108,8 @@ internal val SETTINGS_FIELDS: List<SettingsField<*, *>> = with(SettingsStore) {
         plain(SPACE_INTRO, Settings::spaceIntro) { copy(spaceIntro = it) },
         json(MY_PROFILE, Settings::myProfile) { copy(myProfile = it) },
         plain(SPACE_INTRO_FOR_HIM, Settings::spaceIntroForHim) { copy(spaceIntroForHim = it) },
-        plain(DESK_NOTE, Settings::deskNote) { copy(deskNote = it) },
-        plain(MET_EPOCH_DAY, Settings::metEpochDay) { copy(metEpochDay = it) },
         json(MUSIC_TRACKS, Settings::musicTracks) { copy(musicTracks = it) },
         json(MUSIC_SETTINGS, Settings::musicSettings) { copy(musicSettings = it) },
-        json(ENV_SETTINGS, Settings::envSettings) { copy(envSettings = it) },
         json(NOTEBOOK_ENTRIES, Settings::notebookEntries) { copy(notebookEntries = it) },
         json(MINI_APPS, Settings::miniApps) { copy(miniApps = it) },
         plain(PATROL_ENABLED, Settings::patrolEnabled) { copy(patrolEnabled = it) },
@@ -164,7 +161,6 @@ internal val SETTINGS_FIELDS: List<SettingsField<*, *>> = with(SettingsStore) {
 
         // 提供商
         json(PROVIDERS, Settings::providers) { copy(providers = it) },
-        json(RELAY_SITES, Settings::relaySites) { copy(relaySites = it) },
 
         // 助手
         uuid(SELECT_ASSISTANT, Settings::assistantId) { copy(assistantId = it) },

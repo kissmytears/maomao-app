@@ -134,9 +134,9 @@ fun SettingThemePage(vm: SettingVM = koinViewModel()) {
 
     Scaffold(
         topBar = {
-            // 桌面美化主题页（宝宝定：主题色/质感/材质在桌面美化里，系统设置不放）
+            // Virgo 装扮：主题色 / 卡片质感 / 材质（规格 4.6）
             TopAppBar(
-                title = { Text("主题色 · 自订主题") },
+                title = { Text("主题") },
                 navigationIcon = { BackButton() },
                 colors = CustomColors.topBarColors
             )
@@ -160,10 +160,10 @@ fun SettingThemePage(vm: SettingVM = koinViewModel()) {
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 8.dp)
                     )
-                    // 邮票形色卡：小色块卡片带名字，选中阴影描边，不要小圆点
+                    // 色卡：大色块在左、名字在右，选中阴影描边
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         ThemeColorSwatches.forEach { swatch ->
-                            StampColorCard(
+                            ThemeColorCard(
                                 label = swatch.label,
                                 color = swatch.color,
                                 selected = settings.themeId == swatch.themeId,
@@ -171,7 +171,7 @@ fun SettingThemePage(vm: SettingVM = koinViewModel()) {
                                 vm.updateSettings { latest -> latest.copy(themeId = swatch.themeId) }
                             }
                         }
-                        StampColorCard(
+                        ThemeColorCard(
                             label = "选色",
                             color = if (settings.customThemeColorArgb != 0L) {
                                 Color(settings.customThemeColorArgb.toInt())
@@ -183,8 +183,8 @@ fun SettingThemePage(vm: SettingVM = koinViewModel()) {
             }
 
             item("cardTexture") {
-                AppearanceSection(title = "皮肤") {
-                    // 三套皮肤各一张真预览小卡（齿孔邮票/丁香信纸/茉莉双框邮戳），点哪张换哪套
+                AppearanceSection(title = "卡片质感") {
+                    // Virgo 三档质感预览卡：冰透白/梦境亚克力果冻/纸质，点哪张换哪套
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         CardTexture.entries.forEach { texture ->
                             val mini = cardStyleSpec(
@@ -891,9 +891,9 @@ private fun ChoiceChipSmall(label: String, selected: Boolean, onClick: () -> Uni
     }
 }
 
-/** 主题色邮票卡片：大色块在左边，名字打在右边；选中带阴影描边。 */
+/** 主题色卡片：大色块在左边，名字打在右边；选中带阴影描边。 */
 @Composable
-private fun StampColorCard(label: String, color: Color, selected: Boolean, onClick: () -> Unit) {
+private fun ThemeColorCard(label: String, color: Color, selected: Boolean, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .size(width = 84.dp, height = 46.dp)
@@ -954,7 +954,7 @@ private fun AccentColorPickerSheet(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text("选主题色", style = MaterialTheme.typography.titleMedium)
-            // 色环：拖动按角度选色相，中间是当前色邮票卡预览
+            // 色环：拖动按角度选色相，中间是当前色预览
             Box(contentAlignment = Alignment.Center) {
                 Canvas(
                     modifier = Modifier
@@ -998,7 +998,7 @@ private fun AccentColorPickerSheet(
                         center = Offset(size.width / 2f + (r * kotlin.math.cos(rad)).toFloat(), size.height / 2f + (r * kotlin.math.sin(rad)).toFloat()),
                     )
                 }
-                StampColorCard(label = "选色", color = color, selected = true) {}
+                ThemeColorCard(label = "选色", color = color, selected = true) {}
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("饱和", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(36.dp))

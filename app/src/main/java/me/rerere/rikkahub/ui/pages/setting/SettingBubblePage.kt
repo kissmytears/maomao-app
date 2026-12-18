@@ -516,7 +516,7 @@ fun SettingBubblePage(section: String = "avatar", vm: SettingVM = koinViewModel(
                     }
                     formItem(
                         headlineContent = { Text("图标") },
-                        supportingContent = { Text("心跳是小猫屋的，星星配小药丸最好看，竖线没有图标贴在左边") },
+                        supportingContent = { Text("点一个换思考链图标") },
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             ThinkingIconStyle.entries.chunked(3).forEach { rowEntries ->
@@ -1642,7 +1642,7 @@ private fun IconChoiceCard(id: String, label: String, selected: Boolean, onClick
 @Composable
 internal fun ChoiceCard(label: String, selected: Boolean, onClick: () -> Unit) {
     val skin = LocalCardStyle.current
-    if (skin.texture == me.rerere.rikkahub.ui.theme.CardTexture.KITTY_STAMP) {
+    if (skin.texture == me.rerere.rikkahub.ui.theme.CardTexture.ICE) {
         // 冰透白：PWA 胶囊——选中黑底白字，没选浅灰底；不画投影和粗边，不换行
         Text(
             label, style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false,

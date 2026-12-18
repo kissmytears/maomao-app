@@ -44,7 +44,7 @@ fun SkinSlider(
     steps: Int = 0,
 ) {
     val spec = LocalCardStyle.current
-    if (spec.texture != CardTexture.KITTY_STAMP) {
+    if (spec.texture != CardTexture.ICE) {
         Slider(value = value, onValueChange = onValueChange, modifier = modifier,
             valueRange = valueRange, steps = steps, colors = materialSliderColors())
         return

@@ -187,8 +187,7 @@ fun cardGroupItemShape(index: Int, count: Int): Shape {
     return RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
 }
 
-// 设置图标跟皮肤：冰透白照 PWA .tile（灰底小方块 30×.8、圆角 9×.8、线描 #5c5c62）；
-// 梦境亚克力果冻照 Virgo 抽屉（不要底块，只画 #5E5C68 线描）；纸质照票夹（淡墨 #b9bec6 线描）。
+// Virgo 设置图标 MsIcon：28dp、圆角 7、面 #ECEAF2、图标 #5C4E80（规格 3.2）。
 @Composable
 fun CardGroupIcon(
     icon: ImageVector,
@@ -200,19 +199,8 @@ fun CardGroupIcon(
     Box(
         modifier = modifier
             .size(spec.iconTileSize)
-            .then(
-                if (spec.texture == CardTexture.KITTY_STAMP)
-                    // 白方块的柔影（原 whiteCardShadow elevation 4）
-                    Modifier.skinShadow(spec, RoundedCornerShape(spec.iconTileCorner), 0.6f)
-                else Modifier
-            )
             .clip(RoundedCornerShape(spec.iconTileCorner))
-            // 只跟皮肤和材质走，不跟主题色：邮票 = 卡面色（浅色白、深色卡面，磨砂/液态同样透），
-            // 其他皮肤 = 自己的底块色再乘材质通透
-            .background(
-                if (spec.texture == CardTexture.KITTY_STAMP) spec.container
-                else spec.tint(spec.iconTile)
-            ),
+            .background(spec.tint(spec.iconTile)),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -365,13 +353,12 @@ fun CardGroup(
     Column(modifier = modifier) {
         val spec = LocalCardStyle.current
         if (title != null) {
-            // 分组小标题跟皮肤：邮票 PWA .group-label 粗黑；丁香 Virgo 小标 12.5 粗 #6F6D79；
-            // 茉莉票夹 .section-head 12sp 字距 .42em 灰 + 右侧发丝线
+            // Virgo 分组小标题：12.5 粗 #6F6D79
             CompositionLocalProvider(LocalContentColor provides spec.groupLabelColor) {
                 ProvideTextStyle(
                     MaterialTheme.typography.titleMedium.copy(
                         fontSize = spec.groupLabelSize.sp,
-                        fontWeight = if (spec.texture == CardTexture.JASMINE_LETTER) FontWeight.Normal else FontWeight.Bold,
+                        fontWeight = FontWeight.Bold,
                         letterSpacing = spec.groupLabelSpacing.em,
                         fontFamily = FontFamily.Default,
                     )
@@ -381,30 +368,12 @@ fun CardGroup(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         title()
-                        if (spec.texture == CardTexture.JASMINE_LETTER) {
-                            Spacer(Modifier.size(10.dp))
-                            Box(Modifier.weight(1f).height(1.dp).background(spec.hair))
-                        }
                     }
                 }
             }
         }
         val count = scope.items.size
-        if (spec.texture == CardTexture.KITTY_STAMP) {
-            // 冰透白照 PWA 环境感知：每项一张独立白卡、卡间留白，不画行间分隔线
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                scope.items.fastForEachIndexed { _, item ->
-                    Column(Modifier.cardSurface(spec, shape = RoundedCornerShape(spec.corner))) {
-                        val formContent = item.formContent
-                        if (formContent != null) {
-                            CardGroupFormItem(item = item, formContent = formContent, count = 1, index = 0)
-                        } else {
-                            CardGroupListItem(item = item, count = 1, index = 0)
-                        }
-                    }
-                }
-            }
-        } else Column(
+        Column(
             modifier = Modifier.cardSurface(
                 spec,
                 shape = RoundedCornerShape(spec.groupCorner),
@@ -418,14 +387,11 @@ fun CardGroup(
                 CardGroupListItem(item = item, count = count, index = index)
             }
             if (index != count - 1) {
-                // 行间发丝线：邮票 #eeeeef 左缩进到文字、丁香 #E4E3EA、茉莉 #e7e9ed 两侧留白
+                // 行间发丝线：左缩进到文字（16 内边 + 28 图标 + 12 间距）
                 Box(
                     Modifier.fillMaxWidth()
-                        .padding(
-                            start = if (spec.texture == CardTexture.JASMINE_LETTER) 16.dp else 56.dp,
-                            end = if (spec.texture == CardTexture.JASMINE_LETTER) 16.dp else 0.dp,
-                        )
-                        .height(if (spec.texture == CardTexture.LILAC_LETTER) 0.8.dp else 1.dp)
+                        .padding(start = 56.dp)
+                        .height(0.8.dp)
                         .background(spec.hair)
                 )
             }
@@ -475,31 +441,27 @@ private fun CardGroupPreview() {
 }
 
 
-/** 列表行标题：邮票 PWA .name（16×.8 粗）/ Virgo 抽屉 15sp / 票夹 13.5 字距 .1em */
+/** 列表行标题：Virgo 15sp */
 @Composable
 internal fun skinItemTitleStyle(): TextStyle {
     val spec = LocalCardStyle.current
     return MaterialTheme.typography.bodyLarge.copy(
         fontSize = spec.itemTitleSize.sp,
-        fontWeight = when (spec.texture) {
-            CardTexture.KITTY_STAMP -> FontWeight.SemiBold
-            CardTexture.LILAC_LETTER -> FontWeight.Medium
-            CardTexture.JASMINE_LETTER -> FontWeight.Normal
-        },
+        fontWeight = FontWeight.Medium,
         letterSpacing = spec.itemTitleSpacing.em,
         color = spec.ink,
         fontFamily = FontFamily.Default,
     )
 }
 
-/** 列表行白话注释：邮票 .rsub 灰 / Virgo 11.5 #8E8C98 / 票夹 .small 11sp 淡墨 */
+/** 列表行注释：Virgo 11.5 #8E8C98 */
 @Composable
 internal fun skinItemNoteStyle(): TextStyle {
     val spec = LocalCardStyle.current
     return MaterialTheme.typography.bodyMedium.copy(
         fontSize = spec.itemNoteSize.sp,
         lineHeight = (spec.itemNoteSize * 1.55f).sp,
-        letterSpacing = if (spec.texture == CardTexture.JASMINE_LETTER) 0.06.em else 0.em,
+        letterSpacing = 0.em,
         color = spec.inkSub,
         fontFamily = FontFamily.Default,
     )

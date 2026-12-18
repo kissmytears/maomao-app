@@ -46,7 +46,7 @@ import me.rerere.rikkahub.data.model.MiniAppEntry
 
 /**
  * Virgo 设备工具箱（助手设置 › 本地工具 › 设备工具箱）照工具名重写，不搬反编译代码。
- * 一组工具：device_info / weather_at / reminder_* / contacts_search / sms_read / sms_send /
+ * 一组工具：device_info / reminder_* / contacts_search / sms_read / sms_send /
  * notebook_* / diary_* / moments_* / album_list / period_status / lock_app / unlock_app /
  * check_phone_usage / open_app / food_delivery_open / douyin_search /
  * xiaohongshu_search / web_search_open / health_status。发短信与锁应用走审批。
@@ -80,22 +80,6 @@ internal fun buildDeviceToolboxTools(context: Context, store: SettingsStore): Li
                 put("android", Build.VERSION.RELEASE)
                 put("battery_percent", if (level >= 0) level * 100 / scale else -1)
                 put("charging", status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL)
-            }
-        },
-    )
-
-    val weatherAt = Tool(
-        name = "weather_at",
-        description = "Weather for her city from environment settings cache. If no cache, say so; never invent numbers.",
-        parameters = schema(),
-        execute = {
-            val e = store.settingsFlow.value.envSettings
-            if (e.weatherAt == 0L) obj { put("available", false); put("note", "环境感知还没查到天气，先去设置里开地点与天气") }
-            else obj {
-                put("available", true); put("city", e.weatherCity.ifBlank { e.city })
-                e.weatherTemp?.let { put("temp_c", it) }; e.weatherHum?.let { put("humidity", it) }
-                e.weatherWind?.let { put("wind_kmh", it) }; e.weatherFeel?.let { put("feels_like_c", it) }
-                put("updated_at", e.weatherAt)
             }
         },
     )
@@ -379,7 +363,7 @@ internal fun buildDeviceToolboxTools(context: Context, store: SettingsStore): Li
 
     return listOf(
         miniList, miniCreate, miniUpdate, miniDelete,
-        deviceInfo, weatherAt, reminderSet, reminderCancel, contacts, smsRead, smsSend,
+        deviceInfo, reminderSet, reminderCancel, contacts, smsRead, smsSend,
         notebookWrite, notebookSearch, notebookDelete, diaryRead, diaryWrite,
         momentsPost, momentsComment, albumList, periodStatus,
         lockTool("lock_app", true), lockTool("unlock_app", false), openApp,

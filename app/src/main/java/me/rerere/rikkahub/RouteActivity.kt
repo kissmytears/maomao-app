@@ -149,7 +149,6 @@ import me.rerere.rikkahub.ui.pages.setting.SettingPreferencesGeneralPage
 import me.rerere.rikkahub.ui.pages.setting.SettingPreferencesNetworkPage
 import me.rerere.rikkahub.ui.pages.setting.SettingPreferencesUIPage
 import me.rerere.rikkahub.ui.pages.setting.SettingBubblePage
-import me.rerere.rikkahub.ui.pages.setting.SettingEnvPage
 import me.rerere.rikkahub.ui.pages.setting.SettingFontPage
 import me.rerere.rikkahub.ui.pages.setting.SettingThemePage
 import me.rerere.rikkahub.ui.pages.setting.SettingDonatePage
@@ -160,7 +159,6 @@ import me.rerere.rikkahub.ui.pages.setting.SettingModelPage
 import me.rerere.rikkahub.ui.pages.setting.SettingPage
 import me.rerere.rikkahub.ui.pages.setting.SettingProviderDetailPage
 import me.rerere.rikkahub.ui.pages.setting.SettingProviderPage
-import me.rerere.rikkahub.ui.pages.setting.SettingRelaySiteDetailPage
 import me.rerere.rikkahub.ui.pages.setting.SettingSearchDetailPage
 import me.rerere.rikkahub.ui.pages.setting.SettingSearchPage
 import me.rerere.rikkahub.ui.pages.setting.SettingMediaPage
@@ -448,9 +446,6 @@ class RouteActivity : ComponentActivity() {
                                 me.rerere.rikkahub.ui.pages.setting.MyAccountPage()
                             }
 
-                            entry<Screen.DesktopLook> { key ->
-                                me.rerere.rikkahub.ui.pages.desktop.DesktopLookPage(key.tab)
-                            }
 
                             entry<Screen.Diary> {
                                 DiaryPage()
@@ -589,9 +584,6 @@ class RouteActivity : ComponentActivity() {
                                 SettingBubblePage(section = it.section)
                             }
 
-                            entry<Screen.SettingEnv> {
-                                SettingEnvPage()
-                            }
 
                             entry<Screen.SettingFont> {
                                 SettingFontPage()
@@ -630,9 +622,6 @@ class RouteActivity : ComponentActivity() {
                                 SettingProviderDetailPage(id = id)
                             }
 
-                            entry<Screen.SettingRelaySiteDetail> { key ->
-                                SettingRelaySiteDetailPage(siteId = key.siteId)
-                            }
 
                             entry<Screen.SettingModels> { key ->
                                 SettingModelPage(initialPromptTab = key.promptTab)
@@ -819,7 +808,6 @@ sealed interface Screen : NavKey {
 
     /** 装扮 / 主屏美化（照 PWA）：tab 指定一进来打开哪一块 */
     @Serializable
-    data class DesktopLook(val tab: String = "") : Screen
 
     /** 我的账号（照 PWA 设置 · 我的账号） */
     @Serializable
@@ -965,7 +953,6 @@ sealed interface Screen : NavKey {
     data class SettingBubble(val section: String = "avatar") : Screen
 
     @Serializable
-    data object SettingEnv : Screen
 
     @Serializable
     data object SettingFont : Screen
@@ -995,7 +982,6 @@ sealed interface Screen : NavKey {
     data class SettingProviderDetail(val providerId: String) : Screen
 
     @Serializable
-    data class SettingRelaySiteDetail(val siteId: String) : Screen
 
     @Serializable
     // promptTab=true 时直接打开「提示词」页签（系统设置「压缩提示词自定义」直达）

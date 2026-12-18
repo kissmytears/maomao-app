@@ -93,11 +93,6 @@ internal fun Settings.withoutInvalidReferences(): Settings {
         modeInjections = settings.modeInjections.distinctBy { it.id },
         lorebooks = settings.lorebooks.distinctBy { it.id },
         quickMessages = settings.quickMessages.distinctBy { it.id },
-        // 站子是她自己的 API 工作台：清掉上一版链接台的示例种子
-        relaySites = settings.relaySites
-            .filterNot { it.id.startsWith("seed-") }
-            .distinctBy { it.id }
-            .map { site -> site.copy(keys = site.keys.distinctBy { it.id }) },
     )
 }
 

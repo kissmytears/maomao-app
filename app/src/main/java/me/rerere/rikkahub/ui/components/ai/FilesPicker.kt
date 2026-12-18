@@ -230,12 +230,11 @@ internal fun FilesPicker(
                 onTakePic = onTakePic,
                 onPickImage = onPickImage,
                 onPickVideo = onPickVideo,
+                onPickAudio = onPickAudio,
                 onPickFile = onPickFile,
                 onSketch = onSketch,
-                onStartVoiceMode = onStartVoiceMode,
                 onSearch = { page = FilesPickerPage.SEARCH },
                 onMcp = { page = FilesPickerPage.MCP },
-                onExtensions = { page = FilesPickerPage.EXTENSIONS },
                 onCompress = { onShowCompressDialogChange(true) },
                 onDismiss = onDismiss,
             )
@@ -503,7 +502,10 @@ internal val KaomojiCategories: List<Pair<String, List<String>>> = listOf(
     "爱心" to listOf("(♡˙︶˙♡)", "♡(˃͈ દ ˂͈ ༶ )", "(´∀｀)♡", "♡＾▽＾♡", "( ˘ ³˘)♥", "(●♡∀♡)", "♡( ◡‿◡ )", "(❤ ω ❤)"),
 )
 
-/** 加号菜单三页错落卡（宝宝定）：左页一起、默认固定中间页、右页工具。全部套卡片质感×材质三档。 */
+/**
+ * 加号菜单（Virgo 规格 4.4）：附件网格 拍照/照片/视频/音频/上传文件/草图，
+ * 同层选择器 MCP 服务器 / 搜索设置 / 工作目录。无其他入口。
+ */
 @Composable
 private fun PlusMenuCards(
     state: ChatInputState,
@@ -516,229 +518,63 @@ private fun PlusMenuCards(
     onTakePic: () -> Unit,
     onPickImage: () -> Unit,
     onPickVideo: () -> Unit,
+    onPickAudio: () -> Unit,
     onPickFile: () -> Unit,
     onSketch: () -> Unit,
-    onStartVoiceMode: (() -> Unit)?,
     onSearch: () -> Unit,
     onMcp: () -> Unit,
-    onExtensions: () -> Unit,
     onCompress: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val spec = LocalCardStyle.current
     val navController = LocalNavController.current
-    val toaster = LocalToaster.current
-
-    @Composable
-    fun Card(
-        modifier: Modifier,
-        height: androidx.compose.ui.unit.Dp,
-        onClick: () -> Unit,
-        content: @Composable () -> Unit,
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Box(
-            modifier.height(height)
-                .cardSurface(spec, RoundedCornerShape(24.dp), shadowScale = 0.8f)
-                .clickable { onClick() }
-                .padding(16.dp),
-        ) { content() }
-    }
-    @Composable
-    fun Small(icon: ImageVector?, label: String, modifier: Modifier, onClick: () -> Unit) {
-        Card(modifier, 96.dp, onClick) {
-            Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center) {
-                if (icon != null) Icon(icon, null, Modifier.size(26.dp))
-                Text(label, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
-            }
-        }
-    }
-
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp)) {
-        // 三页：左一起 / 中间（默认）/ 右工具
-        val pagerState = rememberPagerState(initialPage = 1) { 3 }
-        HorizontalPager(state = pagerState, modifier = Modifier.fillMaxWidth()) { pagerPage ->
-            if (pagerPage == 0) {
-                // 左页：一起（一起听/一起看/一起读真页；见面邀约先占位，下次再做）
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Card(Modifier.weight(1.15f), 168.dp, {
-                            onDismiss(); navController.navigate(Screen.Music)
-                        }) {
-                            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
-                                Icon(HugeIcons.MusicNote03, null, Modifier.size(28.dp).align(Alignment.End))
-                                Column {
-                                    Text("一起听", fontSize = 18.sp, fontFamily = spec.titleFont)
-                                    Text("和他一起听", fontSize = 12.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                }
-                            }
-                        }
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Card(Modifier.fillMaxWidth(), 78.dp, {
-                                onDismiss(); navController.navigate(Screen.Movie)
-                            }) {
-                                Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.Center) {
-                                    Icon(HugeIcons.Video01, null, Modifier.size(24.dp))
-                                    Text("一起看", fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
-                                }
-                            }
-                            Card(Modifier.fillMaxWidth(), 78.dp, {
-                                onDismiss(); navController.navigate(Screen.CoRead)
-                            }) {
-                                Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.Center) {
-                                    Icon(HugeIcons.Bookshelf01, null, Modifier.size(24.dp))
-                                    Text("一起读", fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
-                                }
-                            }
-                        }
+        AttachmentGrid(
+            actions = listOf(
+                AttachmentAction(HugeIcons.Camera01, R.string.take_picture, onTakePic),
+                AttachmentAction(HugeIcons.Image02, R.string.photo, onPickImage),
+                AttachmentAction(HugeIcons.Video01, R.string.video, onPickVideo),
+                AttachmentAction(HugeIcons.MusicNote03, R.string.audio, onPickAudio),
+                AttachmentAction(HugeIcons.Files02, R.string.upload_file, onPickFile),
+                AttachmentAction(HugeIcons.PaintBoard, R.string.sketch, onSketch),
+            ),
+        )
+        @Composable
+        fun SelectorRow(icon: ImageVector, label: String, sub: String?, onClick: () -> Unit) {
+            Row(
+                Modifier.fillMaxWidth()
+                    .cardSurface(spec, RoundedCornerShape(16.dp), shadowScale = 0.8f)
+                    .clickable { onClick() }
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(icon, null, Modifier.size(22.dp), tint = spec.accent)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(label, fontSize = 15.sp, color = spec.ink)
+                    if (!sub.isNullOrBlank()) {
+                        Text(sub, fontSize = 12.sp, color = spec.inkSub, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
-            } else if (pagerPage == 1) {
-                // 中间页（默认固定停这里）：照片/拍摄/附件/视频/语音通话/扩展/压缩
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        // 照片大卡
-                        Card(Modifier.weight(1.15f), 168.dp, onPickImage) {
-                            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
-                                Icon(HugeIcons.Image02, null, Modifier.size(28.dp).align(Alignment.End))
-                                Column {
-                                    Text("照片", fontSize = 18.sp, fontFamily = spec.titleFont)
-                                    Text("从相册选", fontSize = 12.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                }
-                            }
-                        }
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Card(Modifier.fillMaxWidth(), 78.dp, onTakePic) {
-                                Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.Center) {
-                                    Icon(HugeIcons.Camera01, null, Modifier.size(24.dp))
-                                    Text("拍照", fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
-                                }
-                            }
-                            Card(Modifier.fillMaxWidth(), 78.dp, onPickFile) {
-                                Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.Center) {
-                                    Icon(HugeIcons.Files02, null, Modifier.size(24.dp))
-                                    Text("上传文件", fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
-                                }
-                            }
-                        }
-                    }
-                    // 第二排：视频 / 语音通话 / 扩展 / 压缩（收藏、文件去掉，颜文字挪进表情包面板）
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Small(HugeIcons.Video01, "视频", Modifier.weight(1f), onPickVideo)
-                        Small(HugeIcons.Mic01, "语音通话", Modifier.weight(1f)) {
-                            if (onStartVoiceMode != null) onStartVoiceMode()
-                            else toaster.show("语音通话还没接好，先用输入栏的语音输入", type = ToastType.Warning)
-                        }
-                        Small(HugeIcons.Package, "扩展", Modifier.weight(1f), onExtensions)
-                        Small(HugeIcons.Package01, "压缩", Modifier.weight(1f), onCompress)
-                    }
-                }
-            } else {
-                // 右页工具：左边浏览器、画草图上下，右边 MCP 大卡；下面工作区；最后一排余额、网络搜索
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Card(Modifier.fillMaxWidth(), 54.dp, {
-                                onDismiss()
-                                navController.navigate(Screen.WebView(url = "https://www.bing.com"))
-                            }) {
-                                Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.Center) {
-                                    Icon(HugeIcons.Earth, null, Modifier.size(20.dp))
-                                    Text("浏览器", fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp))
-                                }
-                            }
-                            Card(Modifier.fillMaxWidth(), 54.dp, onSketch) {
-                                Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.Center) {
-                                    Icon(HugeIcons.PaintBoard, null, Modifier.size(20.dp))
-                                    Text("草图", fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp))
-                                }
-                            }
-                        }
-                        // MCP 大卡靠右（没配服务器也显示，点进 MCP 页配置）
-                        Card(Modifier.weight(1.15f), 120.dp, onMcp) {
-                            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
-                                Icon(HugeIcons.ComputerTerminal01, null,
-                                    Modifier.size(28.dp).align(Alignment.End))
-                                Column {
-                                    Text("MCP", fontSize = 17.sp, fontFamily = spec.titleFont)
-                                    Text(
-                                        if (settings.mcpServers.isEmpty()) "还没配服务器"
-                                        else "${settings.mcpServers.size} 台服务器",
-                                        fontSize = 12.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                    // 工作区一整排（绑了显示名字，没绑点进去选/建）
-                    Card(Modifier.fillMaxWidth(), 72.dp, {
-                        onDismiss(); navController.navigate(Screen.Workspaces)
-                    }) {
-                        Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(HugeIcons.Codesandbox, null, Modifier.size(24.dp))
-                            Column(Modifier.padding(start = 12.dp)) {
-                                Text("工作区", fontSize = 14.sp, fontFamily = spec.titleFont)
-                                Text(
-                                    boundWorkspaceName ?: "还没绑，点进去选一个",
-                                    fontSize = 12.sp,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
-                    }
-                    // 最后一排：余额（真查额度，没配明说）/ 网络搜索（现成搜索页）
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        val modelProvider = chatModel?.findProvider(providers = settings.providers)
-                        val balanceText = if (modelProvider == null || !modelProvider.supportsQuota) "未配置查询"
-                        else when (val q = rememberProviderQuota(modelProvider)) {
-                            null -> "查询中…"
-                            else -> q.getOrNull()?.let { quota ->
-                                when (quota) {
-                                    is ProviderQuota.Balance -> quota.value
-                                    is ProviderQuota.UsageLimits -> quota.windows.joinToString(" · ") {
-                                        "${it.usedPercent.toInt()}%"
-                                    }.ifBlank { "—" }
-                                }
-                            } ?: "查不到"
-                        }
-                        Card(Modifier.weight(1f), 96.dp, {
-                            onDismiss()
-                            if (modelProvider != null)
-                                navController.navigate(Screen.SettingProviderDetail(modelProvider.id.toString()))
-                            else navController.navigate(Screen.SettingProvider)
-                        }) {
-                            Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center) {
-                                Icon(HugeIcons.MoneyBag02, null, Modifier.size(26.dp))
-                                Text("余额", fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
-                                Text(balanceText, fontSize = 11.sp, maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        }
-                        Small(HugeIcons.Search01, "网络搜索", Modifier.weight(1f), onSearch)
-                    }
-                }
+                Icon(HugeIcons.ArrowRight01, null, Modifier.size(18.dp), tint = spec.inkFaint)
             }
         }
-        Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.Center) {
-            repeat(3) { i ->
-                Box(Modifier.padding(horizontal = 3.dp)
-                    .size(width = if (pagerState.currentPage == i) 18.dp else 6.dp, height = 6.dp)
-                    .clip(RoundedCornerShape(50))
-                    .background(if (pagerState.currentPage == i) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.outlineVariant))
-            }
+        SelectorRow(
+            HugeIcons.ComputerTerminal01, "MCP 服务器",
+            if (settings.mcpServers.isEmpty()) "还没配服务器" else "${settings.mcpServers.size} 台服务器",
+            onMcp,
+        )
+        SelectorRow(HugeIcons.Search01, "搜索设置", null, onSearch)
+        SelectorRow(
+            HugeIcons.Codesandbox, "工作目录",
+            boundWorkspaceName ?: "还没绑，点进去选一个",
+        ) {
+            onDismiss()
+            navController.navigate(Screen.Workspaces)
         }
+        SelectorRow(HugeIcons.Package01, "压缩上下文", null, onCompress)
     }
-
 }

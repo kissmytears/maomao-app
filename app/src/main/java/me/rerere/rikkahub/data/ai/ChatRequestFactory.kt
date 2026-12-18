@@ -388,11 +388,6 @@ class ChatRequestFactory(
                         append(lines.joinToString("\n"))
                     }
                 }
-                // 环境感知（照小猫屋 PWA）：时间/地点天气，他回话前知道；都关就不注入
-                buildEnvPrompt(turn.settings.envSettings).takeIf { it.isNotBlank() }?.let {
-                    appendLine()
-                    append(it)
-                }
                 run {
                     val today = java.time.LocalDate.now()
                     val near = turn.settings.anniversaries.map { a ->

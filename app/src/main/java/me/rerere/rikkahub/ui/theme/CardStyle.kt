@@ -64,28 +64,26 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * 三套 UI 皮肤（念念定名，没有「默认」）× 材质三档。
- *
- * - 冰透白 KITTY_STAMP：照家里小猫屋 PWA（maomao-desktop/settings/index.html 环境感知/我的账号页）。
- *   页底 #f4f4f6、白卡圆角 28×0.8、柔影 0 6 20 rgba(0,0,0,.07)+0 1 4 rgba(0,0,0,.04)、
- *   黑色 ON 药丸/开关 #2b2b2e、灰色白话注释 #9a9a9f、页顶齿孔邮票 No.00X + 英文 + 线描小猫。
- *   PWA 整页 zoom .8，这里所有尺寸已按 0.8 折算成 dp/sp。卡面本身不画齿孔/内框/猫爪。
- * - 梦境亚克力果冻 LILAC_LETTER：Virgo 真实取值（PaperUi/DrawerPaper/MemPaper/PaperSheet 里的资源值，代码自写）。
- *   页底 #ECEAF2、白纸卡圆角 20（列表行 16、记忆纸 18）、影 r7dp dy2dp #14302838、0.8dp 发丝边 #0F000000、
- *   墨 #26252C / 次 #8E8C98 / 小标 #6F6D79 + 衬线斜体英文 #AAA8B3、线描图标 #5E5C68、柔和紫 #5C4E80、
- *   输入底 #F4F3F8 圆角 14、主按钮 #2E2D36。
- * - 纸质 JASMINE_LETTER：票夹小样（piao-jia-xiao-yang.html）CSS 原值。
- *   纸白 #ffffff、墨 #23272d / #8b9099 / #b9bec6、发丝 #e7e9ed / #dde3ea、圆角 6、
- *   冷色长影 0 28 48 -26 rgba(40,55,80,.28) + 0 2 6 rgba(40,55,80,.05)、墨水蓝 #27436e、邮戳 #b26a62、
- *   Pinyon Script 花体 + Cormorant Garamond 大写小字。
+ * Virgo 卡片质感（AruGlass，规格 4.6）：只留原版三档，不带自创皮肤。
+ * - 冰透白 ICE：很淡的白 + 边缘折射 + 极细内边。
+ * - 梦境亚克力果冻 JELLY：磨砂底 + 上下白雾 + 白线收边。
+ * - 纸质 PAPER：白纸卡片，柔和阴影。
+ * 基底灰紫：底 #F7F6FB、面 #ECEAF2、强调 #5C4E80、字 #1F1E24 / 次 #8A8794；
+ * 圆角主流 20/16/12/8，设置图标 28dp 圆角 7（规格 3.1/3.2）。
  */
 enum class CardTexture(val id: String, val label: String, val english: String) {
-    KITTY_STAMP("kitty_stamp", "冰透白", "KITTY STAMP"),
-    LILAC_LETTER("lilac_letter", "梦境亚克力果冻", "LILAC LETTER"),
-    JASMINE_LETTER("jasmine_letter", "纸质", "JASMINE LETTER");
+    ICE("ice", "冰透白", "ICE"),
+    JELLY("jelly", "梦境亚克力果冻", "JELLY"),
+    PAPER("paper", "纸质", "PAPER");
 
     companion object {
-        fun fromId(id: String): CardTexture = entries.find { it.id == id } ?: LILAC_LETTER
+        // 旧存档 id 只做迁移映射，不再是可选皮肤
+        fun fromId(id: String): CardTexture = when (id) {
+            "kitty_stamp" -> ICE
+            "lilac_letter" -> JELLY
+            "jasmine_letter" -> PAPER
+            else -> entries.find { it.id == id } ?: JELLY
+        }
     }
 }
 
@@ -118,9 +116,9 @@ data class CardStyleSpec(
     /** 卡面顶部高光线，只有液态玻璃有 */
     val highlight: Color,
     val pageBackground: Color = Color(0xFFECEAF2),
-    /** 装饰色（邮戳/小猫线条） */
+    /** 装饰色 */
     val decoration: Color = Color(0xFF7D7D82),
-    val texture: CardTexture = CardTexture.LILAC_LETTER,
+    val texture: CardTexture = CardTexture.JELLY,
     val material: CardMaterial = CardMaterial.SOLID,
     /** 真投影：按 CSS 值逐层画（API 28+ 用画笔阴影，旧机退回 elevation） */
     val shadows: List<SkinShadow> = emptyList(),
@@ -173,21 +171,21 @@ data class CardStyleSpec(
         container.copy(alpha = container.alpha * strength)
 }
 
-/** Cormorant Garamond（OFL，licenses/fonts），纸质的大写小字和数字用 */
+/** 衬线兜底（Virgo 侧边栏 serif） */
 @OptIn(ExperimentalTextApi::class)
 val CormorantFamily: FontFamily = FontFamily.Serif
 
 fun cardStyleSpec(texture: CardTexture, material: CardMaterial, dark: Boolean, context: Context? = null): CardStyleSpec {
     val base = when (texture) {
-        CardTexture.KITTY_STAMP -> CardStyleSpec(
+        CardTexture.ICE -> CardStyleSpec(
             // PWA .kc：#fff、圆角 28×.8≈22、柔影
-            container = if (dark) Color(0xFF232326) else Color(0xFFFFFFFF),
-            border = Color.Transparent,
-            borderWidth = 0.dp,
-            corner = 22.dp,
+            container = if (dark) Color(0xFF2A2930) else Color(0xF2FFFFFF),
+            border = if (dark) Color(0x33FFFFFF) else Color(0x59FFFFFF),
+            borderWidth = 0.8.dp,
+            corner = 20.dp,
             titleFont = FontFamily.Default,
-            accent = if (dark) Color(0xFFE8E8EA) else Color(0xFF2B2B2E),
-            pageBackground = if (dark) Color(0xFF17171A) else Color(0xFFF4F4F6),
+            accent = if (dark) Color(0xFFC9C0E6) else Color(0xFF5C4E80),
+            pageBackground = if (dark) Color(0xFF1E1C26) else Color(0xFFF7F6FB),
             decoration = if (dark) Color(0xFF9A9AA0) else Color(0xFF7D7D82),
             shadowElevation = 6.dp,
             shadowSpot = Color.Black.copy(alpha = if (dark) 0.45f else 0.12f),
@@ -197,14 +195,14 @@ fun cardStyleSpec(texture: CardTexture, material: CardMaterial, dark: Boolean, c
                 SkinShadow(4.8.dp, 16.dp, 0.dp, Color.Black.copy(alpha = if (dark) 0.40f else 0.07f)),
                 SkinShadow(0.8.dp, 3.2.dp, 0.dp, Color.Black.copy(alpha = if (dark) 0.25f else 0.04f)),
             ),
-            ink = if (dark) Color(0xFFEDEDEF) else Color(0xFF222222),
-            inkSub = if (dark) Color(0xFF8E8E93) else Color(0xFF9A9A9F),
+            ink = if (dark) Color(0xFFECEAF2) else Color(0xFF1F1E24),
+            inkSub = if (dark) Color(0xFF9E9BA8) else Color(0xFF8A8794),
             inkFaint = if (dark) Color(0xFF6E6E73) else Color(0xFFA2A2A6),
-            hair = if (dark) Color(0xFF2E2E32) else Color(0xFFEEEEEF),
-            field = if (dark) Color(0xFF2A2A2E) else Color(0xFFF5F5F7),
-            fieldCorner = 13.dp,
-            groupCorner = 22.dp,
-            switchOn = if (dark) Color(0xFFE8E8EA) else Color(0xFF2B2B2E),
+            hair = if (dark) Color(0x1FFFFFFF) else Color(0xFFE3E1EA),
+            field = if (dark) Color(0xFF26252C) else Color(0xFFECEAF2),
+            fieldCorner = 12.dp,
+            groupCorner = 16.dp,
+            switchOn = if (dark) Color(0xFFE6E4EE) else Color(0xFF5C4E80),
             switchOff = if (dark) Color(0xFF3A3A3E) else Color(0xFFE3E4E8),
             switchOffBorder = Color.Transparent,
             captionFont = FontFamily.SansSerif,
@@ -214,15 +212,15 @@ fun cardStyleSpec(texture: CardTexture, material: CardMaterial, dark: Boolean, c
             groupLabelColor = if (dark) Color(0xFFEDEDEF) else Color(0xFF2E2D2B),
             groupLabelSpacing = 0.06f,
             // 念念定：图标用 dev c494c959 白色版——32dp 白色圆角小方块（圆角 10）+ 柔影，线描图标 18
-            iconTile = if (dark) Color(0xFF2A2A2E) else Color(0xFFFFFFFF),
-            iconTint = if (dark) Color(0xFFDCDCE0) else Color(0xFF3A3A3D),
-            iconTileSize = 32.dp,
-            iconTileCorner = 10.dp,
-            iconSize = 18.dp,
-            buttonDark = if (dark) Color(0xFFE8E8EA) else Color(0xFF222222),
+            iconTile = if (dark) Color(0xFF35343C) else Color(0xFFECEAF2),
+            iconTint = if (dark) Color(0xFFC9C0E6) else Color(0xFF5C4E80),
+            iconTileSize = 28.dp,
+            iconTileCorner = 7.dp,
+            iconSize = 17.dp,
+            buttonDark = if (dark) Color(0xFFE6E4EE) else Color(0xFF5C4E80),
             onButtonDark = if (dark) Color(0xFF17171A) else Color.White,
         )
-        CardTexture.LILAC_LETTER -> CardStyleSpec(
+        CardTexture.JELLY -> CardStyleSpec(
             // Virgo PaperUi.drawPaper：白纸 r20，影 r7 dy2 #14302838，发丝 0.8dp #0F000000
             container = if (dark) Color(0xFF26252C) else Color(0xFFFFFFFF),
             border = if (dark) Color(0x1FFFFFFF) else Color(0x0F000000),
@@ -230,7 +228,7 @@ fun cardStyleSpec(texture: CardTexture, material: CardMaterial, dark: Boolean, c
             corner = 20.dp,
             titleFont = FontFamily.Default,
             accent = if (dark) Color(0xFFC9C0E6) else Color(0xFF5C4E80),
-            pageBackground = if (dark) Color(0xFF1E1D23) else Color(0xFFECEAF2),
+            pageBackground = if (dark) Color(0xFF1E1C26) else Color(0xFFF7F6FB),
             decoration = if (dark) Color(0xFF9E9BA8) else Color(0xFF8E8C98),
             shadowElevation = 6.dp,
             shadowSpot = if (dark) Color(0x50000000) else Color(0x22302838),
@@ -267,16 +265,16 @@ fun cardStyleSpec(texture: CardTexture, material: CardMaterial, dark: Boolean, c
             buttonDark = if (dark) Color(0xFFE6E4EE) else Color(0xFF2E2D36),
             onButtonDark = if (dark) Color(0xFF1E1D23) else Color.White,
         )
-        CardTexture.JASMINE_LETTER -> CardStyleSpec(
-            // 票夹小样 .config-paper：#fff、1px #dde3ea、圆角 6、冷色长影
-            container = if (dark) Color(0xFF1F232A) else Color(0xFFFFFFFF),
-            border = if (dark) Color(0xFF323944) else Color(0xFFDDE3EA),
-            borderWidth = 1.dp,
-            corner = 6.dp,
-            titleFont = context?.let { pinyonFontFamily(it) } ?: FontFamily.Cursive,
-            accent = if (dark) Color(0xFF9FB4D6) else Color(0xFF27436E),
-            pageBackground = if (dark) Color(0xFF15181D) else Color(0xFFFFFFFF),
-            decoration = Color(0xFFB26A62),
+        CardTexture.PAPER -> CardStyleSpec(
+            // Virgo 纸质：白纸卡 #FFFCF5、柔和阴影（WatercolorGlass）
+            container = if (dark) Color(0xFF2A2930) else Color(0xFFFFFCF5),
+            border = if (dark) Color(0x1FFFFFFF) else Color(0x0F000000),
+            borderWidth = 0.8.dp,
+            corner = 16.dp,
+            titleFont = FontFamily.Default,
+            accent = if (dark) Color(0xFFC9C0E6) else Color(0xFF5C4E80),
+            pageBackground = if (dark) Color(0xFF1E1C26) else Color(0xFFF4ECDF),
+            decoration = Color(0xFF8A8794),
             shadowElevation = 10.dp,
             shadowSpot = if (dark) Color(0x66000000) else Color(0x47283750),
             shadowAmbient = if (dark) Color(0x30000000) else Color(0x0D283750),
@@ -285,29 +283,30 @@ fun cardStyleSpec(texture: CardTexture, material: CardMaterial, dark: Boolean, c
                 SkinShadow(28.dp, 48.dp, (-26).dp, if (dark) Color(0x80000000) else Color(0x47283750)),
                 SkinShadow(2.dp, 6.dp, 0.dp, if (dark) Color(0x33000000) else Color(0x0D283750)),
             ),
-            ink = if (dark) Color(0xFFE6E8EC) else Color(0xFF23272D),
-            inkSub = if (dark) Color(0xFF9AA0A9) else Color(0xFF8B9099),
+            ink = if (dark) Color(0xFFECEAF2) else Color(0xFF1F1E24),
+            inkSub = if (dark) Color(0xFF9E9BA8) else Color(0xFF8A8794),
             inkFaint = if (dark) Color(0xFF6B717B) else Color(0xFFB9BEC6),
-            hair = if (dark) Color(0xFF2C323B) else Color(0xFFE7E9ED),
-            field = if (dark) Color(0xFF1B1F25) else Color(0xFFFBFCFD),
-            fieldCorner = 6.dp,
-            groupCorner = 6.dp,
-            switchOn = if (dark) Color(0xFF6F8CBB) else Color(0xFF27436E),
+            hair = if (dark) Color(0x1FFFFFFF) else Color(0xFFE3E1EA),
+            field = if (dark) Color(0xFF26252C) else Color(0xFFF4F3F8),
+            fieldCorner = 12.dp,
+            groupCorner = 16.dp,
+            switchOn = if (dark) Color(0xFFE6E4EE) else Color(0xFF5C4E80),
             switchOff = if (dark) Color(0xFF2A3038) else Color(0xFFEDF0F3),
             switchOffBorder = if (dark) Color(0xFF3A424D) else Color(0xFFC9D1DA),
-            captionFont = CormorantFamily,
-            itemTitleSize = 13.5f,
-            itemNoteSize = 11f,
-            itemTitleSpacing = 0.1f,
+            captionFont = FontFamily.Serif,
+            captionItalic = true,
+            itemTitleSize = 15f,
+            itemNoteSize = 11.5f,
+            itemTitleSpacing = 0f,
             groupLabelSize = 12f,
             groupLabelColor = if (dark) Color(0xFF9AA0A9) else Color(0xFF8B9099),
-            groupLabelSpacing = 0.42f,
-            iconTile = Color.Transparent,
-            iconTint = if (dark) Color(0xFF8A919B) else Color(0xFFB9BEC6),
-            iconTileSize = 22.dp,
-            iconTileCorner = 0.dp,
-            iconSize = 18.dp,
-            buttonDark = if (dark) Color(0xFFE6E8EC) else Color(0xFF23272D),
+            groupLabelSpacing = 0f,
+            iconTile = if (dark) Color(0xFF35343C) else Color(0xFFECEAF2),
+            iconTint = if (dark) Color(0xFFC9C0E6) else Color(0xFF5C4E80),
+            iconTileSize = 28.dp,
+            iconTileCorner = 7.dp,
+            iconSize = 17.dp,
+            buttonDark = if (dark) Color(0xFFE6E4EE) else Color(0xFF5C4E80),
             onButtonDark = if (dark) Color(0xFF15181D) else Color(0xFFF7F8FA),
         )
     }
@@ -341,7 +340,7 @@ fun cardStyleSpec(texture: CardTexture, material: CardMaterial, dark: Boolean, c
 
 /** 当前皮肤，由 RikkahubTheme 按设置提供，全 app 统一读它。 */
 val LocalCardStyle = compositionLocalOf {
-    cardStyleSpec(CardTexture.LILAC_LETTER, CardMaterial.SOLID, dark = false)
+    cardStyleSpec(CardTexture.JELLY, CardMaterial.SOLID, dark = false)
 }
 
 /**
@@ -351,7 +350,7 @@ val LocalCardStyle = compositionLocalOf {
 fun Modifier.skinShadow(spec: CardStyleSpec, shape: Shape, scale: Float = 1f): Modifier =
     shadowLayers(spec.shadows, shape, scale, spec.shadowElevation, spec.shadowAmbient, spec.shadowSpot)
 
-/** 按一组 CSS 口径投影画影子（任意形状，含齿孔邮票这种凹形） */
+/** 按一组投影参数画影子 */
 fun Modifier.shadowLayers(
     shadows: List<SkinShadow>,
     shape: Shape,
@@ -402,8 +401,7 @@ fun Modifier.shadowLayers(
 }
 
 /**
- * 卡面：真投影 + 卡面底色 + 发丝边（+ 液态高光线）。三套都不再画齿孔/信纸横线/花——
- * 邮票只出现在页顶的 SkinPageHeader 里。
+ * 卡面：投影 + 卡面底色 + 发丝边（+ 液态高光线）。
  * shadowScale 给小元素（图标盒、药丸）把影子收小，大卡用 1f。
  */
 fun Modifier.cardSurface(
@@ -465,9 +463,9 @@ fun materialSheetShape(): Shape {
     val spec = LocalCardStyle.current
     // Virgo PaperSheet 顶角 24；邮票 PWA .sheet 24×.8；茉莉纸 6+4
     val r = when (spec.texture) {
-        CardTexture.KITTY_STAMP -> 20.dp
-        CardTexture.LILAC_LETTER -> 24.dp
-        CardTexture.JASMINE_LETTER -> 10.dp
+        CardTexture.ICE -> 20.dp
+        CardTexture.JELLY -> 24.dp
+        CardTexture.PAPER -> 10.dp
     }
     return RoundedCornerShape(topStart = r, topEnd = r)
 }
@@ -477,9 +475,9 @@ fun materialDialogShape(): Shape {
     val spec = LocalCardStyle.current
     return RoundedCornerShape(
         when (spec.texture) {
-            CardTexture.KITTY_STAMP -> 22.dp
-            CardTexture.LILAC_LETTER -> 24.dp
-            CardTexture.JASMINE_LETTER -> 6.dp
+            CardTexture.ICE -> 22.dp
+            CardTexture.JELLY -> 24.dp
+            CardTexture.PAPER -> 6.dp
         }
     )
 }
@@ -508,7 +506,7 @@ fun materialOutlinedCardColors(): CardColors = CardDefaults.outlinedCardColors(
 fun materialCardElevation(scale: Float = 0.6f): CardElevation {
     val spec = LocalCardStyle.current
     // 冰透白不要 Material 投影（又黑又厚），卡面靠底色和细边分层
-    if (spec.texture == CardTexture.KITTY_STAMP) return CardDefaults.cardElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp, 0.dp)
+    if (spec.texture == CardTexture.ICE) return CardDefaults.cardElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp, 0.dp)
     return CardDefaults.cardElevation(
         defaultElevation = spec.shadowElevation * scale,
         pressedElevation = spec.shadowElevation * scale * 0.5f,
@@ -519,7 +517,7 @@ fun materialCardElevation(scale: Float = 0.6f): CardElevation {
 @Composable
 fun materialButtonColors(): ButtonColors {
     val spec = LocalCardStyle.current
-    // 三套参考稿的主按钮都是深墨药丸（PWA #222 / Virgo #2E2D36 / 票夹 #23272d）
+    // Virgo 主按钮深墨 #2E2D36 / 强调 #5C4E80
     return ButtonDefaults.buttonColors(
         containerColor = spec.tint(spec.buttonDark),
         contentColor = spec.onButtonDark,
@@ -692,7 +690,7 @@ fun materialChipColors(): SelectableChipColors {
 fun materialTextFieldColors(): TextFieldColors {
     val spec = LocalCardStyle.current
     // 邮票/丁香：浅灰圆角底（PWA #f5f5f7 / Virgo #F4F3F8）；茉莉：透明底只留一条发丝下划线
-    val jasmine = spec.texture == CardTexture.JASMINE_LETTER
+    val jasmine = spec.texture == CardTexture.PAPER
     return TextFieldDefaults.colors(
         focusedContainerColor = if (jasmine) Color.Transparent else spec.field,
         unfocusedContainerColor = if (jasmine) Color.Transparent else spec.field,
@@ -707,7 +705,7 @@ fun materialTextFieldColors(): TextFieldColors {
 @Composable
 fun materialOutlinedTextFieldColors(): TextFieldColors {
     val spec = LocalCardStyle.current
-    val jasmine = spec.texture == CardTexture.JASMINE_LETTER
+    val jasmine = spec.texture == CardTexture.PAPER
     return OutlinedTextFieldDefaults.colors(
         focusedContainerColor = if (jasmine) spec.container else spec.field,
         unfocusedContainerColor = if (jasmine) spec.container else spec.field,

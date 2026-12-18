@@ -24,11 +24,9 @@ import me.rerere.rikkahub.data.model.MomentPost
 import me.rerere.rikkahub.data.model.CycleEntry
 import me.rerere.rikkahub.data.model.MoodEntry
 import me.rerere.rikkahub.data.model.MusicTrack
-import me.rerere.rikkahub.data.model.EnvSettings
 import me.rerere.rikkahub.data.model.MusicSettings
 import me.rerere.rikkahub.data.model.StickerItem
 import me.rerere.rikkahub.data.model.StickerPack
-import me.rerere.rikkahub.data.model.RelaySite
 import me.rerere.rikkahub.data.model.RELAY_SITE_SEEDS
 import me.rerere.rikkahub.data.model.DesktopPhotoWidget
 import me.rerere.rikkahub.data.model.EndlessSummerArchive
@@ -53,8 +51,8 @@ data class Settings(
     val init: Boolean = false,
     val themeId: String = PresetThemes[0].id,
     val customThemes: List<CustomTheme> = emptyList(),
-    // 卡片质感三套皮肤：kitty_stamp 冰透白 / lilac_letter 梦境亚克力果冻（默认，Virgo 那套）/ jasmine_letter 纸质
-    val cardTexture: String = "lilac_letter",
+    // Virgo 卡片质感：ice 冰透白 / jelly 梦境亚克力果冻（默认）/ paper 纸质
+    val cardTexture: String = "jelly",
     // 材质三档：solid 纯色 / frosted 磨砂玻璃 / liquid 液态玻璃
     val cardMaterial: String = "solid",
     // 自定义主题色 ARGB，0=未选；themeId="custom_accent" 时生效
@@ -103,12 +101,8 @@ data class Settings(
     // 我的账号（照 PWA 设置·我的账号）：名字/想被叫作/关于我/希望他怎么对你 每次聊天发给他，其余只显示
     val myProfile: MyProfile = MyProfile(),
     val spaceIntroForHim: Boolean = true,
-    val deskNote: String = "",
-    val metEpochDay: Long = 0L,
     val musicTracks: List<MusicTrack> = emptyList(),
     val musicSettings: MusicSettings = MusicSettings(),
-    // 环境感知：时间/地点天气，他回话前知道（照小猫屋 PWA）
-    val envSettings: EnvSettings = EnvSettings(),
     val notebookEntries: List<NotebookEntry> = emptyList(),
     val miniApps: List<MiniAppEntry> = emptyList(),
     // 查岗 / 应用锁骨架开关（真权限待真机接无障碍与录屏）
@@ -158,8 +152,6 @@ data class Settings(
     val compressPrompt: String = "",
     val assistantId: Uuid = DEFAULT_ASSISTANT_ID,
     val providers: List<ProviderSetting> = DEFAULT_PROVIDERS,
-    // 站子：她自己的 API 工作台（链接/余额/签到/key），默认空
-    val relaySites: List<RelaySite> = RELAY_SITE_SEEDS,
     val assistants: List<Assistant> = DEFAULT_ASSISTANTS,
     val assistantTags: List<Tag> = emptyList(),
     val searchServices: List<SearchServiceOptions> = listOf(SearchServiceOptions.DEFAULT),
@@ -288,7 +280,7 @@ data class ChatAppearancePack(
     val displaySetting: DisplaySetting = DisplaySetting(),
     val themeId: String = "",
     val customThemes: List<me.rerere.rikkahub.ui.theme.CustomTheme> = emptyList(),
-    val cardTexture: String = "lilac_letter",
+    val cardTexture: String = "jelly",
     val cardMaterial: String = "solid",
     val customThemeColorArgb: Long = 0L,
 )
@@ -609,7 +601,7 @@ data class DesktopThemeScheme(
     val desktopStyle: DesktopStyle = DesktopStyle(),
     val themeId: String = "",
     val customThemeColorArgb: Long = 0L,
-    val cardTexture: String = "lilac_letter",
+    val cardTexture: String = "jelly",
     val cardMaterial: String = "solid",
     val desktopLayout: String = "",
 )

@@ -193,7 +193,7 @@ private fun Group(spec: CardStyleSpec, content: @Composable () -> Unit) {
 @Composable
 private fun Hair(spec: CardStyleSpec) {
     // 冰透白照环境感知不画分隔线
-    if (spec.texture != me.rerere.rikkahub.ui.theme.CardTexture.KITTY_STAMP)
+    if (spec.texture != me.rerere.rikkahub.ui.theme.CardTexture.ICE)
         HorizontalDivider(thickness = 0.6.dp, color = spec.hair)
 }
 

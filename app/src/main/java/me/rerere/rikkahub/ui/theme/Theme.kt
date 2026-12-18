@@ -111,7 +111,7 @@ fun RikkahubTheme(
     val materialColorScheme = remember(colorSchemeConverted, cardSpec, darkTheme, amoledDarkMode) {
         val c = cardSpec.container
         colorSchemeConverted.copy(
-            // 整页底色跟皮肤走：邮票灰白底 / 丁香淡紫底 / 茉莉暖奶油底（AMOLED 纯黑优先）
+            // 整页底色：Virgo 底 #F7F6FB（AMOLED 纯黑优先）
             background = if (darkTheme && amoledDarkMode) AMOLED_DARK_BACKGROUND
                 else cardSpec.pageBackground,
             primary = cardSpec.tint(colorSchemeConverted.primary),
@@ -128,7 +128,7 @@ fun RikkahubTheme(
             surfaceContainer = c,
             surfaceContainerHigh = c.copy(alpha = maxOf(c.alpha, 0.88f)),
             surfaceContainerHighest = c.copy(alpha = maxOf(c.alpha, 0.92f)),
-            // 字色也跟皮肤：邮票 #222/#9a9a9f、丁香 Virgo #26252C/#8E8C98、茉莉票夹 #23272d/#8b9099
+            // 字色：Virgo #1F1E24 / 次 #8A8794
             onBackground = cardSpec.ink,
             onSurface = cardSpec.ink,
             onSurfaceVariant = cardSpec.inkSub,
@@ -137,25 +137,12 @@ fun RikkahubTheme(
         )
     }
     // 圆角也跟皮肤：弹窗/菜单/标签/卡片不再是 M3 默认的大圆角
-    val skinShapes = remember(cardSpec.texture) {
-        when (cardSpec.texture) {
-            CardTexture.KITTY_STAMP -> Shapes(
-                extraSmall = RoundedCornerShape(6.dp), small = RoundedCornerShape(10.dp),
-                medium = RoundedCornerShape(16.dp), large = RoundedCornerShape(22.dp),
-                extraLarge = RoundedCornerShape(22.dp),
-            )
-            CardTexture.LILAC_LETTER -> Shapes(
-                extraSmall = RoundedCornerShape(8.dp), small = RoundedCornerShape(12.dp),
-                medium = RoundedCornerShape(16.dp), large = RoundedCornerShape(20.dp),
-                extraLarge = RoundedCornerShape(24.dp),
-            )
-            CardTexture.JASMINE_LETTER -> Shapes(
-                extraSmall = RoundedCornerShape(3.dp), small = RoundedCornerShape(4.dp),
-                medium = RoundedCornerShape(6.dp), large = RoundedCornerShape(6.dp),
-                extraLarge = RoundedCornerShape(10.dp),
-            )
-        }
-    }
+    // Virgo 圆角：卡片 20/16、小件 12/8（规格 3.2）
+    val skinShapes = Shapes(
+        extraSmall = RoundedCornerShape(8.dp), small = RoundedCornerShape(12.dp),
+        medium = RoundedCornerShape(16.dp), large = RoundedCornerShape(20.dp),
+        extraLarge = RoundedCornerShape(20.dp),
+    )
 
     CompositionLocalProvider(
         LocalDarkMode provides darkTheme,

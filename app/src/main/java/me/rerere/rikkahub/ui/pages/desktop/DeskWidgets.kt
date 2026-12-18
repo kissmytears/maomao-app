@@ -44,7 +44,6 @@ import me.rerere.rikkahub.data.model.Conversation
 import me.rerere.rikkahub.ui.pages.rooms.RoomsExtraStore
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.time.YearMonth
 import java.time.temporal.ChronoUnit
 
 /** 桌面文字/组件用色：跟皮肤时取皮肤墨色与主题色，关掉跟皮肤取装扮里的自定色。 */
@@ -81,92 +80,14 @@ fun DeskWidgetContent(
     recent: List<Conversation>,
     onOpenChat: (Conversation?) -> Unit,
     onOpenAnniversary: () -> Unit,
-    onOpenWeather: () -> Unit,
     onPickPhoto: () -> Unit,
-    onEditNote: () -> Unit,
-    onSetMet: () -> Unit,
 ) {
     when (widget.type) {
-        "clock" -> ClockWidget(w, c)
-        "calendar" -> CalendarWidget(w, c, settings)
         "photo" -> PhotoWidget(widget, c, onPickPhoto)
         "recent" -> RecentWidget(c, settings, assistantName, recent, onOpenChat)
         "say" -> SayWidget(c, settings, assistantName) { onOpenChat(null) }
         "day" -> DayWidget(c, settings, onOpenAnniversary)
-        "met" -> MetWidget(c, settings, onSetMet)
-        "note" -> NoteWidget(widget, c, settings, onEditNote)
-        "weather" -> WeatherWidget(c, onOpenWeather)
         else -> Box(Modifier.fillMaxSize())
-    }
-}
-
-@Composable
-private fun ClockWidget(w: Int, c: DeskColors) {
-    var now by remember { mutableStateOf(LocalDateTime.now()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            now = LocalDateTime.now()
-            delay(((60 - now.second).coerceAtLeast(1)) * 1000L)
-        }
-    }
-    val wide = w >= 3
-    Column(
-        Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = if (wide) Alignment.Start else Alignment.CenterHorizontally,
-    ) {
-        T("%02d:%02d".format(now.hour, now.minute), if (wide) 46.sp else 34.sp, c.ink, c, FontWeight.SemiBold)
-        T("${now.monthValue}月${now.dayOfMonth}日 · ${WEEK[now.dayOfWeek.value - 1]}",
-            if (wide) 13.sp else 11.sp, c.sub, c)
-    }
-}
-
-@Composable
-private fun CalendarWidget(w: Int, c: DeskColors, settings: Settings) {
-    val today = LocalDate.now()
-    val ym = YearMonth.from(today)
-    val firstDow = ym.atDay(1).dayOfWeek.value
-    val marked = settings.anniversaries.mapNotNull {
-        runCatching { LocalDate.ofEpochDay(it.dateEpochDay).withYear(today.year) }.getOrNull()
-    }.filter { YearMonth.from(it) == ym }.map { it.dayOfMonth }.toSet()
-    val small = w < 3
-    val fs = if (small) 8.5.sp else 11.sp
-    Column(Modifier.fillMaxSize().padding(if (small) 8.dp else 12.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            T("${ym.year}年${ym.monthValue}月", if (small) 10.sp else 13.sp, c.accent, c, FontWeight.Bold,
-                modifier = Modifier.weight(1f))
-            if (!small) T("今天 ${today.dayOfMonth} 日", 11.sp, c.sub, c)
-        }
-        Spacer(Modifier.height(2.dp))
-        Row(Modifier.fillMaxWidth()) {
-            listOf("一", "二", "三", "四", "五", "六", "日").forEach {
-                T(it, fs, c.sub, c, modifier = Modifier.weight(1f), align = TextAlign.Center)
-            }
-        }
-        val cells = List(firstDow - 1) { 0 } + (1..ym.lengthOfMonth()).toList()
-        val weeks = cells.chunked(7)
-        Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.SpaceEvenly) {
-            weeks.forEach { week ->
-                Row(Modifier.fillMaxWidth()) {
-                    (week + List(7 - week.size) { 0 }).forEach { d ->
-                        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                            if (d > 0) {
-                                val on = d == today.dayOfMonth
-                                T(
-                                    d.toString(), fs,
-                                    if (on) Color.White else if (d in marked) c.accent else c.ink, c,
-                                    if (on || d in marked) FontWeight.Bold else FontWeight.Normal,
-                                    modifier = Modifier.clip(CircleShape)
-                                        .background(if (on) c.accent else Color.Transparent)
-                                        .padding(horizontal = 4.dp),
-                                    align = TextAlign.Center,
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
     }
 }
 
@@ -278,51 +199,3 @@ private fun DayWidget(c: DeskColors, settings: Settings, onClick: () -> Unit) {
     }
 }
 
-@Composable
-private fun MetWidget(c: DeskColors, settings: Settings, onSet: () -> Unit) {
-    val days = if (settings.metEpochDay > 0) LocalDate.now().toEpochDay() - settings.metEpochDay + 1 else -1
-    Column(
-        Modifier.fillMaxSize().clickable(enabled = days < 0) { onSet() }.padding(10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        if (days < 0) {
-            T("相遇", 12.sp, c.sub, c)
-            T("从今天算", 15.sp, c.accent, c, FontWeight.Bold)
-            T("点一下记下", 10.sp, c.sub, c)
-        } else {
-            T("在一起", 11.sp, c.sub, c)
-            T(days.toString(), 34.sp, c.accent, c, FontWeight.Bold)
-            T("天", 10.sp, c.sub, c)
-        }
-    }
-}
-
-@Composable
-private fun NoteWidget(widget: DeskWidget, c: DeskColors, settings: Settings, onEdit: () -> Unit) {
-    val text = widget.text.ifBlank { settings.deskNote }
-    Column(Modifier.fillMaxSize().clickable { onEdit() }.padding(12.dp)) {
-        T("NOTE", 9.sp, c.accent, c, FontWeight.SemiBold)
-        Spacer(Modifier.height(4.dp))
-        T(text.ifBlank { "点一下写一句放桌面" }, 13.sp, if (text.isBlank()) c.sub else c.ink, c, maxLines = 6)
-    }
-}
-
-@Composable
-private fun WeatherWidget(c: DeskColors, onClick: () -> Unit) {
-    val context = LocalContext.current
-    val weather = remember { RoomsExtraStore.loadWeather(context) }
-    Column(Modifier.fillMaxSize().clickable { onClick() }.padding(horizontal = 16.dp, vertical = 12.dp)) {
-        T(weather.cityName.ifBlank { "天气" }, 14.sp, c.ink, c, FontWeight.SemiBold)
-        Spacer(Modifier.height(4.dp))
-        T(
-            when {
-                weather.cachedSummary.isNotBlank() -> weather.cachedSummary
-                weather.hasPlace -> "点开刷新天气"
-                else -> "还没设地方，点开设一下就能看"
-            }, 12.sp, c.sub, c, maxLines = 2,
-        )
-        Spacer(Modifier.weight(1f))
-        if (weather.himLine.isNotBlank()) T(weather.himLine, 11.sp, c.accent, c, maxLines = 2)
-    }
-}

@@ -153,22 +153,17 @@ fun CottagePage() {
     fun screenOf(id: String): Screen = when (id) {
         "diary" -> Screen.Diary
         "moments" -> Screen.Moments
-        "anniversary" -> Screen.Anniversary
-        "letters" -> Screen.Letters
         "music" -> Screen.Music
-        "album" -> Screen.Album
         "coread" -> Screen.CoRead
-        "study" -> Screen.Study
-        "mood" -> Screen.Mood
-        "guard" -> Screen.Guard
         "movie" -> Screen.Movie
-        "call" -> Screen.CallInvite
-        "weather" -> Screen.Weather
-        else -> Screen.Favorite
+        "album" -> Screen.Album
+        "mood" -> Screen.Mood
+        "anniversary" -> Screen.Anniversary
+        else -> Screen.MiniApps
     }
-    RoomScaffold("小屋", "每个房间都是独立小应用", "入口架") {
+    RoomScaffold("小屋", "我们的小屋", "小屋") {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            Text("小应用库", fontSize = 11.sp, color = spec.accent,
+            Text("小应用", fontSize = 11.sp, color = spec.accent,
                 modifier = Modifier.cardSurface(spec, RoundedCornerShape(50), shadowScale = 0.4f)
                     .clickable { showLibrary = true }
                     .padding(horizontal = 12.dp, vertical = 6.dp))
@@ -176,7 +171,7 @@ fun CottagePage() {
         Spacer(Modifier.height(10.dp))
         if (apps.isEmpty()) {
             RoomCard {
-                Text("架子空了，点右上角小应用库把应用加回来。", fontSize = 13.sp)
+                Text("小屋空了，点右上角小应用把应用加回来。", fontSize = 13.sp)
             }
         } else {
             LazyVerticalGrid(

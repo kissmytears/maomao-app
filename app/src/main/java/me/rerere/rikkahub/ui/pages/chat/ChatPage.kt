@@ -827,7 +827,7 @@ private fun TopBar(
         }
     }
     val skin = LocalCardStyle.current
-    if (skin.texture == CardTexture.LILAC_LETTER && onBack == null && !bigScreen) {
+    if (skin.texture == CardTexture.JELLY && onBack == null && !bigScreen) {
         // 梦境亚克力果冻 = Virgo 的紧凑顶栏（ModCompactTopBar 布局重写）：
         // 行高 42、左右 12 上下 5、间距 8；左边一枚胶囊放他的头像 30 + 细竖线 16 + ⋯（18 图标 30 圆）；
         // 右边一条通栏胶囊写标题 13sp Medium 82% 墨色；没有侧栏按钮，抽屉靠左边缘右滑（或点头像）。

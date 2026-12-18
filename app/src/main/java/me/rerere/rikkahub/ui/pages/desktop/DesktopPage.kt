@@ -279,7 +279,6 @@ fun DesktopPage() {
     var editing by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<String?>(null) }
     var splashDone by rememberSaveable { mutableStateOf(false) }
-    var noteEditing by remember { mutableStateOf<DeskWidget?>(null) }
     var photoTarget by remember { mutableStateOf<String?>(null) }
 
     fun updateStyle(f: (DesktopStyle) -> DesktopStyle) {
@@ -318,30 +317,24 @@ fun DesktopPage() {
 
     fun open(id: String) {
         when (id) {
-            "chat" -> nav.navigate(Screen.Chat(Uuid.random().toString()))
-            "assistant" -> nav.navigate(Screen.Assistant)
-            "memory" -> nav.navigate(Screen.AssistantMemory(assistant.id.toString()))
-            "favorite" -> nav.navigate(Screen.Favorite)
-            "history" -> nav.navigate(Screen.History)
-            "api" -> nav.navigate(Screen.SettingProvider)
-            "appearance" -> nav.navigate(Screen.DesktopLook())
-            "settings" -> nav.navigate(Screen.Setting)
             "diary" -> nav.navigate(Screen.Diary)
-            "endless" -> nav.navigate(Screen.EndlessSummer)
             "moments" -> nav.navigate(Screen.Moments)
-            "calendar" -> nav.navigate(Screen.Anniversary)
-            "cottage" -> nav.navigate(Screen.Cottage)
-            "letters" -> nav.navigate(Screen.Letters)
             "music" -> nav.navigate(Screen.Music)
-            "album" -> nav.navigate(Screen.Album)
             "coread" -> nav.navigate(Screen.CoRead)
-            "study" -> nav.navigate(Screen.Study)
-            "mood" -> nav.navigate(Screen.Mood)
-            "guard" -> nav.navigate(Screen.Guard)
             "movie" -> nav.navigate(Screen.Movie)
-            "call" -> nav.navigate(Screen.CallInvite)
-            "weather" -> nav.navigate(Screen.Weather)
+            "album" -> nav.navigate(Screen.Album)
+            "mood" -> nav.navigate(Screen.Mood)
+            "calendar" -> nav.navigate(Screen.Anniversary)
             "miniapps" -> nav.navigate(Screen.MiniApps)
+            "proactive" -> nav.navigate(Screen.AssistantProactive(assistant.id.toString()))
+            "appearance" -> nav.navigate(Screen.SettingTheme)
+            "status" -> nav.navigate(Screen.Stats)
+            "recent" -> nav.navigate(Screen.History)
+            "prompt" -> nav.navigate(Screen.Prompts)
+            "memory" -> nav.navigate(Screen.AssistantMemory(assistant.id.toString()))
+            "lore" -> nav.navigate(Screen.AssistantInjections(assistant.id.toString()))
+            "newchat" -> nav.navigate(Screen.Chat(Uuid.random().toString()))
+            "favorite" -> nav.navigate(Screen.Favorite)
             else -> desktopEntry(id)?.let { nav.navigate(Screen.DesktopPlaceholder(it.id, it.label)) }
         }
     }
@@ -386,9 +379,9 @@ fun DesktopPage() {
                         fontSize = 11.sp, color = labelColor, modifier = Modifier.weight(1f),
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
-                    EditPill("添加", spec) { nav.navigate(Screen.DesktopLook("widgets")) }
+                    EditPill("整理桌面", spec) { }
                     Spacer(Modifier.width(6.dp))
-                    EditPill("主题", spec) { nav.navigate(Screen.DesktopLook()) }
+                    EditPill("主题", spec) { nav.navigate(Screen.SettingTheme) }
                     Spacer(Modifier.width(6.dp))
                     EditPill("完成", spec, strong = true) { editing = false; selected = null }
                 }
@@ -437,14 +430,9 @@ fun DesktopPage() {
                                                 nav.navigate(Screen.Chat((conv?.id ?: Uuid.random()).toString()))
                                             },
                                             onOpenAnniversary = { nav.navigate(Screen.Anniversary) },
-                                            onOpenWeather = { nav.navigate(Screen.Weather) },
                                             onPickPhoto = {
                                                 photoTarget = wg.id
                                                 photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                                            },
-                                            onEditNote = { noteEditing = wg },
-                                            onSetMet = {
-                                                scope.launch { store.update { it.copy(metEpochDay = java.time.LocalDate.now().toEpochDay()) } }
                                             },
                                         )
                                         if (editing) {
@@ -528,28 +516,6 @@ fun DesktopPage() {
             )
         }
     }
-
-    noteEditing?.let { wg ->
-        var text by remember(wg.id) { mutableStateOf(wg.text.ifBlank { settings.deskNote }) }
-        AlertDialog(
-            onDismissRequest = { noteEditing = null },
-            title = { Text("便笺") },
-            text = {
-                OutlinedTextField(text, { text = it }, placeholder = { Text("写一句放在桌面上") },
-                    modifier = Modifier.fillMaxWidth(), colors = materialOutlinedTextFieldColors())
-            },
-            confirmButton = {
-                TextButton(colors = materialTextButtonColors(), onClick = {
-                    val v = text.trim()
-                    updateStyle { s -> s.copy(deskWidgets = s.deskWidgets.map { if (it.id == wg.id) it.copy(text = v) else it }) }
-                    noteEditing = null
-                }) { Text("存下") }
-            },
-            dismissButton = {
-                TextButton(colors = materialTextButtonColors(), onClick = { noteEditing = null }) { Text("算了") }
-            },
-        )
-    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -625,9 +591,9 @@ fun DesktopPlaceholderPage(label: String) {
     ) {
         Text(label, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(10.dp))
-        Text("这一间还没做，哥哥之后一批一批装进来。", fontSize = 13.sp,
+        Text("这一页还没做。", fontSize = 13.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(18.dp))
-        TextButton(colors = materialTextButtonColors(), onClick = { nav.popBackStack() }) { Text("回桌面") }
+        TextButton(colors = materialTextButtonColors(), onClick = { nav.popBackStack() }) { Text("返回") }
     }
 }

@@ -288,7 +288,7 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
             }
 
             item("hisAbility") {
-                // 他的能力组（照截图）：他 / 记忆 / 工具箱，外加小猫屋的环境感知
+                // 他的能力组：他 / 记忆 / 工具箱
                 val assistant = settings.getCurrentAssistant()
                 CardGroup(title = { Text("他的能力") }) {
                     item(
@@ -310,17 +310,6 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                         leadingContent = { CardGroupIcon(HugeIcons.Tools) },
                         supportingContent = { Text("本地工具和设备工具箱，他能用的都在这里") },
                         headlineContent = { Text("工具箱") },
-                    )
-                    item(
-                        onClick = { navController.navigate(Screen.SettingEnv) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Route01) },
-                        supportingContent = {
-                            Text(
-                                "环境感知 Context" +
-                                    if (settings.envSettings.time || settings.envSettings.place) " · 已开启" else ""
-                            )
-                        },
-                        headlineContent = { Text("环境感知") },
                     )
                     item(
                         onClick = { navController.navigate(Screen.SettingPreferences) },
@@ -353,7 +342,7 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                     item(
                         onClick = { navController.navigate(Screen.SettingProvider) },
                         leadingContent = { CardGroupIcon(HugeIcons.Brain02, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text("官方和站子的地址、key 和模型，底部切换") },
+                        supportingContent = { Text("服务商的地址、key 和模型") },
                         headlineContent = { Text(stringResource(R.string.setting_page_providers)) },
                     )
                     item(

@@ -170,25 +170,6 @@ data class HimSchedule(
     val minute: Int = 0,
 )
 
-/**
- * 环境感知（照小猫屋 PWA maomao.env）：时间默认开、地点默认关；
- * 天气缓存随设置落库，30 分钟过期在页面里刷新。
- */
-@Serializable
-data class EnvSettings(
-    val time: Boolean = true,
-    val place: Boolean = false,
-    val city: String = "",
-    val detail: String = "",
-    val weatherCity: String = "",
-    val weatherTemp: Double? = null,
-    val weatherHum: Double? = null,
-    val weatherWind: Double? = null,
-    val weatherFeel: Double? = null,
-    val weatherCode: Int? = null,
-    val weatherAt: Long = 0L,
-)
-
 /** 音乐背景图一条：导入相册后命名，uri 落库。 */
 @Serializable
 data class MusicBackground(val id: String, val uri: String, val name: String, val addedAt: Long)
