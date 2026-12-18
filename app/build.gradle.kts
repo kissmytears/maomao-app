@@ -390,9 +390,11 @@ dependencies {
 
 // 测试版包名 me.rerere.rikkahub.testbeta 不在 CI 生成的 google-services.json 里，
 // google-services 插件会因找不到匹配 client 让构建失败。打包前自动补一条 dummy client。
+// 配置缓存开着：doLast 里不能引用脚本对象（file()），先在配置期取好 File
+val googleServicesJsonFile: File = layout.projectDirectory.file("google-services.json").asFile
 val fixGoogleServicesForTestbeta = tasks.register("fixGoogleServicesForTestbeta") {
+    val jsonFile = googleServicesJsonFile
     doLast {
-        val jsonFile = file("google-services.json")
         if (jsonFile.exists()) {
             val text = jsonFile.readText()
             if (!text.contains("me.rerere.rikkahub.testbeta")) {

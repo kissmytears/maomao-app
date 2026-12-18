@@ -43,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Shape
@@ -198,6 +199,18 @@ fun CardGroupIcon(
     Box(
         modifier = modifier
             .size(spec.iconTileSize)
+            .then(
+                if (spec.texture == CardTexture.KITTY_STAMP)
+                    // 白方块的柔影（原 whiteCardShadow elevation 4）
+                    Modifier.shadow(
+                        elevation = 4.dp,
+                        shape = RoundedCornerShape(spec.iconTileCorner),
+                        clip = false,
+                        ambientColor = Color(0x143C4048),
+                        spotColor = Color(0x1F3C4048),
+                    )
+                else Modifier
+            )
             .clip(RoundedCornerShape(spec.iconTileCorner))
             .background(spec.iconTile),
         contentAlignment = Alignment.Center,

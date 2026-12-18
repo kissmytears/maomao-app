@@ -229,11 +229,12 @@ fun cardStyleSpec(texture: CardTexture, material: CardMaterial, dark: Boolean, c
             groupLabelSize = 12f,
             groupLabelColor = if (dark) Color(0xFFEDEDEF) else Color(0xFF2E2D2B),
             groupLabelSpacing = 0.06f,
-            iconTile = if (dark) Color(0xFF2E2E33) else Color(0xFFE9E9EC),
-            iconTint = if (dark) Color(0xFFC9C9CF) else Color(0xFF5C5C62),
-            iconTileSize = 26.dp,
-            iconTileCorner = 8.dp,
-            iconSize = 16.dp,
+            // 念念定：图标用 dev c494c959 白色版——32dp 白色圆角小方块（圆角 10）+ 柔影，线描图标 18
+            iconTile = if (dark) Color(0xFF2A2A2E) else Color(0xFFFFFFFF),
+            iconTint = if (dark) Color(0xFFDCDCE0) else Color(0xFF3A3A3D),
+            iconTileSize = 32.dp,
+            iconTileCorner = 10.dp,
+            iconSize = 18.dp,
             buttonDark = if (dark) Color(0xFFE8E8EA) else Color(0xFF222222),
             onButtonDark = if (dark) Color(0xFF17171A) else Color.White,
         )
@@ -272,11 +273,13 @@ fun cardStyleSpec(texture: CardTexture, material: CardMaterial, dark: Boolean, c
             groupLabelSize = 12.5f,
             groupLabelColor = if (dark) Color(0xFFB5B2BF) else Color(0xFF6F6D79),
             groupLabelSpacing = 0f,
-            iconTile = Color.Transparent,
-            iconTint = if (dark) Color(0xFFC9C7D4) else Color(0xFF5E5C68),
-            iconTileSize = 26.dp,
-            iconTileCorner = 8.dp,
-            iconSize = 19.dp,
+            // Virgo APK 的 CardGroupIcon：28dp 底块、圆角 7、图标 17；
+            // 底色 = 柔和紫 #5C4E80 往白混 86%（深色往 #2A2A30 混 70%），图标 = 柔和紫（深色往白混 45%）
+            iconTile = if (dark) Color(0xFF393548) else Color(0xFFE8E6ED),
+            iconTint = if (dark) Color(0xFFA59EB9) else Color(0xFF5C4E80),
+            iconTileSize = 28.dp,
+            iconTileCorner = 7.dp,
+            iconSize = 17.dp,
             buttonDark = if (dark) Color(0xFFE6E4EE) else Color(0xFF2E2D36),
             onButtonDark = if (dark) Color(0xFF1E1D23) else Color.White,
         )
