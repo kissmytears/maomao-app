@@ -1,5 +1,13 @@
 package me.rerere.rikkahub.ui.components.ui
 
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialCardColors
+import me.rerere.rikkahub.ui.theme.materialCardElevation
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialOutlinedCardColors
+import me.rerere.rikkahub.ui.theme.materialSheetShape
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -85,7 +93,7 @@ fun UpdateCard(state: UiState<UpdateInfo>) {
         val current = remember { Version(BuildConfig.VERSION_NAME) }
         val latest = remember(info) { Version(info.version) }
         if (latest > current && !dismissed) {
-            Card(
+            Card(colors = materialCardColors(), border = materialBorder(), elevation = materialCardElevation(), 
                 onClick = {
                     showDetail = true
                 }
@@ -107,7 +115,7 @@ fun UpdateCard(state: UiState<UpdateInfo>) {
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.weight(1f)
                         )
-                        IconButton(onClick = { dismissed = true }) {
+                        IconButton(colors = materialIconButtonColors(), onClick = { dismissed = true }) {
                             Icon(
                                 imageVector = HugeIcons.Cancel01,
                                 contentDescription = stringResource(R.string.update_card_close),
@@ -129,7 +137,7 @@ fun UpdateCard(state: UiState<UpdateInfo>) {
                 showDetail = false
                 toaster.show(context.getString(R.string.update_card_downloading), type = ToastType.Info)
             }
-            ModalBottomSheet(
+            ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), 
                 onDismissRequest = { showDetail = false },
                 sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)),
             ) {
@@ -159,7 +167,7 @@ fun UpdateCard(state: UiState<UpdateInfo>) {
                         style = MaterialTheme.typography.bodyMedium
                     )
                     info.downloads.fastForEach { downloadItem ->
-                        OutlinedCard(
+                        OutlinedCard(colors = materialOutlinedCardColors(), border = materialBorder(), elevation = materialCardElevation(), 
                             onClick = {
                                 downloadHandler(downloadItem)
                             },

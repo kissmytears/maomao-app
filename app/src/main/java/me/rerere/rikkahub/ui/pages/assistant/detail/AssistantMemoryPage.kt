@@ -1,5 +1,12 @@
 package me.rerere.rikkahub.ui.pages.assistant.detail
 
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialDialogShape
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+import me.rerere.rikkahub.ui.theme.materialTextFieldColors
+import me.rerere.rikkahub.ui.theme.materialTonalButtonColors
+
 import android.text.format.DateUtils
 import androidx.annotation.StringRes
 import me.rerere.hugeicons.HugeIcons
@@ -24,6 +31,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.VerticalPager
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.unit.IntOffset
+import me.rerere.rikkahub.ui.theme.LocalCardStyle
+import me.rerere.rikkahub.ui.theme.cardSurface
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -137,7 +152,7 @@ fun AssistantMemoryPage(id: String) {
                 },
                 actions = {
                     if (MemoryTab.entries[pagerState.currentPage] == MemoryTab.FILES) {
-                        IconButton(onClick = { navController.navigate(Screen.MemoryFile(vm.memoryId, null)) }) {
+                        IconButton(colors = materialIconButtonColors(), onClick = { navController.navigate(Screen.MemoryFile(vm.memoryId, null)) }) {
                             Icon(HugeIcons.Add01, contentDescription = stringResource(R.string.add))
                         }
                     }
@@ -228,11 +243,11 @@ private fun MemorySettingsTab(
 
     if (showTimeReminderIntervalDialog) {
         val interval = timeReminderIntervalInput.toIntOrNull()?.takeIf { it > 0 }
-        AlertDialog(
+        AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
             onDismissRequest = { showTimeReminderIntervalDialog = false },
             title = { Text(stringResource(R.string.assistant_page_time_reminder_interval)) },
             text = {
-                TextField(
+                TextField(colors = materialTextFieldColors(), 
                     value = timeReminderIntervalInput,
                     onValueChange = { timeReminderIntervalInput = it },
                     label = { Text(stringResource(R.string.assistant_page_time_reminder_interval_label)) },
@@ -243,7 +258,7 @@ private fun MemorySettingsTab(
                 )
             },
             confirmButton = {
-                TextButton(
+                TextButton(colors = materialTextButtonColors(), 
                     enabled = interval != null,
                     onClick = {
                         interval?.let {
@@ -256,7 +271,7 @@ private fun MemorySettingsTab(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showTimeReminderIntervalDialog = false }) {
+                TextButton(colors = materialTextButtonColors(), onClick = { showTimeReminderIntervalDialog = false }) {
                     Text(stringResource(R.string.assistant_page_cancel))
                 }
             },
@@ -375,7 +390,7 @@ private fun MemorySettingsTab(
                         )
                     },
                 ) {
-                    TextButton(onClick = { showFillerWordsDialog = true }) {
+                    TextButton(colors = materialTextButtonColors(), onClick = { showFillerWordsDialog = true }) {
                         Text(stringResource(R.string.assistant_page_memory_filler_words_edit))
                     }
                 }
@@ -544,163 +559,120 @@ private fun MemoryFilesTab(
             val expanded = if (isYou) showAllPinned else showAllDiary
             val visible = if (canCollapse && !expanded) kept else files
 
-            CardGroup(
-                title = { Text(memorySectionTitle(directory)) },
-            ) {
-                // 倒序排的、"更早的"都在下面的分组，开关放在列表最前：
-                // 展开以后不用一路滑到卡片末尾才收得起来
+            // 照 Virgo：每组记忆叠成一叠纸卡，上下滑切换，点一下打开，长按删除
+            val spec = LocalCardStyle.current
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(memorySectionTitle(directory),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontFamily = spec.titleFont, modifier = Modifier.weight(1f))
+                Text("${visible.size} 张", style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.outline)
                 if (canCollapse) {
-                    item(
-                        onClick = {
-                            if (isYou) {
-                                showAllPinned = !showAllPinned
-                            } else {
-                                showAllDiary = !showAllDiary
-                            }
-                        },
-                        headlineContent = {
-                            Text(
-                                if (expanded) {
-                                    stringResource(
-                                        if (isYou) {
-                                            R.string.assistant_page_memory_more_collapse
-                                        } else {
-                                            R.string.assistant_page_memory_diary_collapse
-                                        }
-                                    )
-                                } else {
-                                    stringResource(
-                                        if (isYou) {
-                                            R.string.assistant_page_memory_more_expand
-                                        } else {
-                                            R.string.assistant_page_memory_diary_expand
-                                        },
-                                        files.size - kept.size,
-                                    )
-                                }
-                            )
-                        },
-                        trailingContent = {
-                            Icon(
-                                imageVector = if (expanded) HugeIcons.ArrowUp01 else HugeIcons.ArrowDown01,
-                                contentDescription = null,
-                            )
-                        },
-                    )
+                    TextButton(colors = materialTextButtonColors(), onClick = {
+                        if (isYou) showAllPinned = !showAllPinned else showAllDiary = !showAllDiary
+                    }) {
+                        Text(
+                            if (expanded) stringResource(
+                                if (isYou) R.string.assistant_page_memory_more_collapse
+                                else R.string.assistant_page_memory_diary_collapse)
+                            else stringResource(
+                                if (isYou) R.string.assistant_page_memory_more_expand
+                                else R.string.assistant_page_memory_diary_expand,
+                                files.size - kept.size),
+                            style = MaterialTheme.typography.labelSmall,
+                        )
+                        Icon(
+                            imageVector = if (expanded) HugeIcons.ArrowUp01 else HugeIcons.ArrowDown01,
+                            contentDescription = null, modifier = Modifier.size(14.dp),
+                        )
+                    }
                 }
-                visible.fastForEach { memory ->
+            }
+            val pagerState = rememberPagerState { visible.size }
+            Box(Modifier.fillMaxWidth().height(196.dp)) {
+                // 下面露出的两张稍窄的纸
+                repeat(2) { layer ->
+                    if (visible.size > layer + 1) {
+                        Box(
+                            Modifier.fillMaxWidth()
+                                .padding(horizontal = (10 + layer * 10).dp)
+                                .height(168.dp)
+                                .offset { IntOffset(0, (14 + layer * 10)) }
+                                .cardSurface(spec, RoundedCornerShape(spec.corner),
+                                    shadowScale = 0.6f - layer * 0.2f)
+                        )
+                    }
+                }
+                VerticalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { pageIndex ->
+                    val memory = visible[pageIndex]
                     val injectedNow = isDiary && memory.path in injectedPaths
-                    item(
-                        onClick = { onOpenMemory(memory.path) },
-                        // 展开后注入中和未注入混在一起，得标一下才知道哪些正在上下文里
-                        overlineContent = if (canCollapse && expanded && injectedNow) {
-                            {
-                                Text(
-                                    text = stringResource(R.string.assistant_page_memory_injected_tag),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.primary,
-                                )
-                            }
-                        } else {
-                            null
-                        },
-                        trailingContent = {
-                            // profile 和 preferences 本来就整篇注入，没有钉不钉这回事
-                            val pinnable = memory.path != MemoryFile.PROFILE_PATH &&
-                                memory.path != MemoryFile.PREFERENCES_PATH
-                            ItemActionMenu(
-                                actions = buildList {
-                                    if (pinnable) {
-                                        add(
-                                            ItemAction(
-                                                text = stringResource(
-                                                    when {
-                                                        memory.pinned -> R.string.assistant_page_memory_unpin
-                                                        pinnedCount >= MemoryFile.MAX_PINNED_FILES ->
-                                                            R.string.assistant_page_memory_pin_limit
-                                                        else -> R.string.assistant_page_memory_pin
-                                                    }
-                                                ),
-                                                icon = if (memory.pinned) HugeIcons.PinOff else HugeIcons.Pin,
-                                                // 钉满之后还能取消，只是不能再加新的
-                                                enabled = memory.pinned ||
-                                                    pinnedCount < MemoryFile.MAX_PINNED_FILES,
-                                                onClick = { onTogglePinned(memory) },
-                                            )
-                                        )
-                                    }
-                                    add(
-                                        ItemAction(
-                                            text = stringResource(R.string.delete),
-                                            icon = HugeIcons.Delete01,
-                                            destructive = true,
-                                            onClick = { pendingDeleteMemory = memory },
-                                        )
-                                    )
-                                }
+                    val pinnable = memory.path != MemoryFile.PROFILE_PATH &&
+                        memory.path != MemoryFile.PREFERENCES_PATH
+                    Column(
+                        Modifier.fillMaxWidth().height(168.dp)
+                            .cardSurface(spec, RoundedCornerShape(spec.corner))
+                            .combinedClickable(
+                                onClick = { onOpenMemory(memory.path) },
+                                onLongClick = { pendingDeleteMemory = memory },
                             )
-                        },
-                        headlineContent = {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            ) {
-                                // 钉选的文件每轮都整篇进上下文，给它一个和「注入中」同级的提示
-                                if (memory.pinned) {
+                            .padding(16.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (memory.pinned) {
+                                Icon(HugeIcons.Pin,
+                                    contentDescription = stringResource(
+                                        R.string.assistant_page_memory_pin),
+                                    modifier = Modifier.size(14.dp),
+                                    tint = MaterialTheme.colorScheme.primary)
+                                Spacer(Modifier.size(4.dp))
+                            }
+                            Text(memory.title, style = MaterialTheme.typography.titleMedium,
+                                fontFamily = spec.titleFont, maxLines = 1,
+                                overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                            if (pinnable) {
+                                IconButton(colors = materialIconButtonColors(), onClick = { onTogglePinned(memory) },
+                                    enabled = memory.pinned || pinnedCount < MemoryFile.MAX_PINNED_FILES) {
                                     Icon(
-                                        imageVector = HugeIcons.Pin,
-                                        contentDescription = stringResource(R.string.assistant_page_memory_pin),
-                                        modifier = Modifier.size(14.dp),
-                                        tint = MaterialTheme.colorScheme.primary,
+                                        if (memory.pinned) HugeIcons.PinOff else HugeIcons.Pin,
+                                        contentDescription = stringResource(
+                                            if (memory.pinned)
+                                                R.string.assistant_page_memory_unpin
+                                            else R.string.assistant_page_memory_pin),
+                                        modifier = Modifier.size(16.dp),
                                     )
                                 }
-                                Text(
-                                    text = memory.title,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
                             }
-                        },
-                        supportingContent = {
-                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                if (memory.description.isNotEmpty()) {
-                                    Text(
-                                        text = memory.description,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-                                // recall 是唯一一张「条数会滚动」的卡片：不进详情页也要能看到窗口现状
-                                if (memory.path == RECALL_PATH) {
-                                    Text(
-                                        text = stringResource(
-                                            R.string.assistant_page_memory_recall_window,
-                                            recallWindow.count,
-                                        ),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.primary,
-                                    )
-                                    Text(
-                                        text = stringResource(
-                                            R.string.assistant_page_memory_recall_window_desc,
-                                            recallWindow.keepDays,
-                                            recallWindow.maxEntries,
-                                        ),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.outline,
-                                    )
-                                }
-                                Text(
-                                    text = stringResource(
-                                        R.string.assistant_page_memory_updated_at,
-                                        relativeTimeOf(memory.updatedAt),
-                                    ),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.outline,
-                                )
-                            }
-                        },
-                    )
+                        }
+                        if (canCollapse && expanded && injectedNow) {
+                            Text(stringResource(R.string.assistant_page_memory_injected_tag),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary)
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            memory.description.ifBlank { memory.content.take(140) },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 4, overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (memory.path == RECALL_PATH) {
+                            Text(stringResource(
+                                R.string.assistant_page_memory_recall_window, recallWindow.count),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary)
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(stringResource(R.string.assistant_page_memory_updated_at,
+                                relativeTimeOf(memory.updatedAt)),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.outline,
+                                modifier = Modifier.weight(1f))
+                            Text("${pageIndex + 1} / ${visible.size} · 上下滑 · 长按删除",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.outline)
+                        }
+                    }
                 }
             }
         }
@@ -754,7 +726,7 @@ private fun MemoryConsolidationSection(
                 if (status.running) {
                     ContainedLoadingIndicator(modifier = Modifier.size(32.dp))
                 } else {
-                    FilledTonalButton(onClick = onOrganize) {
+                    FilledTonalButton(colors = materialTonalButtonColors(), onClick = onOrganize) {
                         Text(
                             stringResource(
                                 if (lastRun?.error != null) {
@@ -792,7 +764,7 @@ private fun MemoryConsolidationSection(
                     )
                 },
                 trailingContent = {
-                    TextButton(onClick = { confirmRollback = true }) {
+                    TextButton(colors = materialTextButtonColors(), onClick = { confirmRollback = true }) {
                         Text(
                             text = stringResource(R.string.assistant_page_memory_rollback_action),
                             color = MaterialTheme.colorScheme.error,
@@ -935,7 +907,7 @@ private fun FillerWordsDialog(
 ) {
     var input by remember { mutableStateOf("") }
 
-    AlertDialog(
+    AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
         onDismissRequest = onDismissRequest,
         title = { Text(stringResource(R.string.assistant_page_memory_filler_words)) },
         text = {
@@ -946,14 +918,14 @@ private fun FillerWordsDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    TextField(
+                    TextField(colors = materialTextFieldColors(), 
                         value = input,
                         onValueChange = { input = it },
                         singleLine = true,
                         modifier = Modifier.weight(1f),
                         placeholder = { Text(stringResource(R.string.assistant_page_memory_filler_words_hint)) },
                     )
-                    TextButton(
+                    TextButton(colors = materialTextButtonColors(), 
                         enabled = input.isNotBlank(),
                         onClick = {
                             val word = input.trim().lowercase()
@@ -999,7 +971,7 @@ private fun FillerWordsDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismissRequest) {
+            TextButton(colors = materialTextButtonColors(), onClick = onDismissRequest) {
                 Text(stringResource(R.string.confirm))
             }
         },

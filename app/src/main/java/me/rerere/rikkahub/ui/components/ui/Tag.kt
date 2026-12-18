@@ -17,7 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import me.rerere.rikkahub.ui.theme.LocalCardStyle
 import me.rerere.rikkahub.ui.theme.extendColors
+import me.rerere.rikkahub.ui.theme.materialPill
 
 enum class TagType {
     DEFAULT,
@@ -48,11 +50,14 @@ fun Tag(
         TagType.INFO -> MaterialTheme.extendColors.blue8
         else -> MaterialTheme.colorScheme.onTertiaryContainer
     }
+    val spec = LocalCardStyle.current
     ProvideTextStyle(MaterialTheme.typography.labelSmall.copy(color = textColor)) {
         Row(
             modifier = modifier
-                .clip(RoundedCornerShape(50))
-                .background(background)
+                .materialPill(
+                    spec.copy(container = spec.tint(background)),
+                    selected = type != TagType.DEFAULT,
+                )
                 .let {
                     if (onClick != null) {
                         it.clickable { onClick() }

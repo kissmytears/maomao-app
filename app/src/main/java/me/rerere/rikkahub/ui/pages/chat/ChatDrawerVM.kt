@@ -67,12 +67,23 @@ class ChatDrawerVM(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
+    private val _searchQuery = MutableStateFlow("")
+    val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
+    fun setSearchQuery(query: String) { _searchQuery.value = query }
+
     val conversations: Flow<PagingData<ConversationListItem>> =
-        combine(assistantIdFlow, _selectedFolderId, sortOrderFlow) { assistantId, folderId, sortOrder ->
-            Triple(assistantId, folderId, sortOrder)
+        combine(assistantIdFlow, _selectedFolderId, sortOrderFlow, _searchQuery) { assistantId, folderId, sortOrder, query ->
+            listOf<Any?>(assistantId, folderId, sortOrder, query.trim())
         }
-            .flatMapLatest { (assistantId, folderId, sortOrder) ->
-                val paging = if (folderId == null) {
+            .flatMapLatest { parts ->
+                @Suppress("UNCHECKED_CAST")
+                val assistantId = parts[0] as Uuid
+                val folderId = parts[1] as Uuid?
+                val sortOrder = parts[2] as ConversationSortOrder
+                val query = parts[3] as String
+                val paging = if (query.isNotEmpty()) {
+                    conversationRepo.searchConversationsOfAssistantPaging(assistantId, query)
+                } else if (folderId == null) {
                     conversationRepo.getUnfiledConversationsOfAssistantPaging(assistantId, sortOrder)
                 } else {
                     conversationRepo.getConversationsOfFolderPaging(folderId, sortOrder)

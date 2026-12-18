@@ -1,5 +1,10 @@
 package me.rerere.rikkahub.ui.pages.assistant.detail
 
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialDialogShape
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+
 import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
@@ -135,6 +140,14 @@ private fun ProactiveContent(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
+        // 主窗口就是固定的驻守对话：主动消息、定时纸条和提醒都落主窗口，
+        // 在聊天侧边栏长按一条对话「设为主窗口」即可换驻守；没设主窗口时跟随最近的对话。
+        Text(
+            text = "驻守在主窗口：他主动找你、查岗、来电和提醒都会发到主窗口。在聊天侧边栏长按对话可以设为主窗口；还没设主窗口时，先跟随最近的对话。",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+
         // 同一记忆库共用的说明：改这里的开关等于改整库，不说清楚会让人以为只影响当前助手
         if (sharedLibrary) {
             Text(
@@ -237,7 +250,7 @@ private fun ScheduledMessageCard(assistant: Assistant, onUpdate: (Assistant) -> 
                     )
                 },
                 trailingContent = {
-                    TextButton(
+                    TextButton(colors = materialTextButtonColors(), 
                         onClick = {
                             scope.launch {
                                 scheduler.cancel(message.id)
@@ -322,7 +335,7 @@ private fun IntervalCard(assistant: Assistant, onUpdate: (Assistant) -> Unit) {
 
 @Composable
 private fun IntervalField(value: String, onValueChange: (String) -> Unit) {
-    OutlinedTextField(
+    OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
         value = value,
         onValueChange = { raw -> onValueChange(raw.filter { it.isDigit() }.take(5)) },
         singleLine = true,
@@ -389,10 +402,10 @@ private fun DndTimeDialog(initial: LocalTime, onDismiss: () -> Unit, onConfirm: 
         initialMinute = initial.minute,
         is24Hour = true,
     )
-    AlertDialog(
+    AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(
+            TextButton(colors = materialTextButtonColors(), 
                 onClick = {
                     onConfirm(LocalTime.of(state.hour, state.minute))
                     onDismiss()
@@ -402,7 +415,7 @@ private fun DndTimeDialog(initial: LocalTime, onDismiss: () -> Unit, onConfirm: 
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(colors = materialTextButtonColors(), onClick = onDismiss) {
                 Text(stringResource(R.string.cancel))
             }
         },
@@ -525,12 +538,12 @@ private fun WeatherPlaceDialog(onDismiss: () -> Unit, onPick: (String) -> Unit) 
     }
     val manualPlace = parseWeatherPlace(manual)
 
-    AlertDialog(
+    AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.proactive_weather_pick)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = query,
                     onValueChange = { query = it },
                     singleLine = true,
@@ -539,7 +552,7 @@ private fun WeatherPlaceDialog(onDismiss: () -> Unit, onPick: (String) -> Unit) 
                 )
                 LazyColumn(modifier = Modifier.heightIn(max = 200.dp)) {
                     items(cities, key = { it.key }) { city ->
-                        TextButton(
+                        TextButton(colors = materialTextButtonColors(), 
                             onClick = { onPick(city.key) },
                             modifier = Modifier.fillMaxWidth(),
                         ) {
@@ -547,7 +560,7 @@ private fun WeatherPlaceDialog(onDismiss: () -> Unit, onPick: (String) -> Unit) 
                         }
                     }
                 }
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = manual,
                     onValueChange = { manual = it },
                     singleLine = true,
@@ -565,7 +578,7 @@ private fun WeatherPlaceDialog(onDismiss: () -> Unit, onPick: (String) -> Unit) 
                     isError = manual.isNotBlank() && manualPlace == null,
                 )
                 if (manualPlace != null) {
-                    TextButton(
+                    TextButton(colors = materialTextButtonColors(), 
                         onClick = { onPick(manual.trim()) },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
@@ -575,7 +588,7 @@ private fun WeatherPlaceDialog(onDismiss: () -> Unit, onPick: (String) -> Unit) 
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(colors = materialTextButtonColors(), onClick = onDismiss) {
                 Text(stringResource(R.string.cancel))
             }
         },

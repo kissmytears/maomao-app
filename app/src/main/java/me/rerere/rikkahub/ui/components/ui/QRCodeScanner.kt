@@ -1,5 +1,7 @@
 package me.rerere.rikkahub.ui.components.ui
 
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+
 import android.Manifest
 import android.content.pm.PackageManager
 import android.util.Size
@@ -103,7 +105,7 @@ fun QRCodeScannerDialog(
                     .size(240.dp)
                     .border(2.dp, Color.White.copy(alpha = 0.8f), RoundedCornerShape(28.dp))
             )
-            IconButton(
+            IconButton(colors = materialIconButtonColors(), 
                 onClick = onDismissRequest,
                 modifier = Modifier
                     .align(Alignment.TopStart)

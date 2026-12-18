@@ -1,5 +1,12 @@
 package me.rerere.rikkahub.ui.pages.chat
 
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialDialogShape
+import me.rerere.rikkahub.ui.theme.materialMenuShape
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+import me.rerere.rikkahub.ui.theme.materialSheetShape
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -75,7 +82,6 @@ import me.rerere.hugeicons.stroke.Tick01
 import me.rerere.hugeicons.stroke.TransactionHistory
 import me.rerere.rikkahub.BuildConfig
 import me.rerere.rikkahub.R
-import me.rerere.rikkahub.data.datastore.findModelById
 import me.rerere.rikkahub.Screen
 import me.rerere.rikkahub.data.datastore.ConversationSortOrder
 import me.rerere.rikkahub.data.datastore.Settings
@@ -83,7 +89,6 @@ import me.rerere.rikkahub.data.model.Assistant
 import me.rerere.rikkahub.data.model.Conversation
 import me.rerere.rikkahub.data.model.Folder
 import me.rerere.rikkahub.data.repository.ConversationRepository
-import me.rerere.rikkahub.ui.components.ai.AssistantHeader
 import me.rerere.rikkahub.ui.components.ai.AssistantPicker
 import me.rerere.rikkahub.ui.components.ui.BackupReminderCard
 import me.rerere.rikkahub.ui.components.ui.Greeting
@@ -92,7 +97,6 @@ import me.rerere.rikkahub.ui.components.ui.UpdateCard
 import androidx.compose.ui.draw.clip
 import me.rerere.rikkahub.ui.context.LocalToaster
 import me.rerere.rikkahub.ui.context.Navigator
-import me.rerere.rikkahub.ui.pages.desktop.DesktopIcons
 import me.rerere.ui.toast.ToastType
 import me.rerere.rikkahub.ui.hooks.EditStateContent
 import me.rerere.rikkahub.ui.hooks.readBooleanPreference
@@ -191,22 +195,6 @@ fun ChatDrawerContent(
     val windowHeight = LocalWindowInfo.current.containerDpSize.height
     val scrollableHeader = windowHeight < 640.dp
 
-    val onSelectAssistantFromDrawer: (me.rerere.rikkahub.data.model.Assistant) -> Unit = { assistant ->
-        val updateJob = vm.updateSettings { it.copy(assistantId = assistant.id) }
-        scope.launch {
-            updateJob.join()
-            val id = if (context.readBooleanPreference("create_new_conversation_on_start", true)) {
-                Uuid.random()
-            } else {
-                repo.getConversationsOfAssistant(assistant.id)
-                    .first()
-                    .firstOrNull()
-                    ?.id ?: Uuid.random()
-            }
-            navigateToChatPage(navigator = navController, chatId = id)
-        }
-    }
-
     // 抽屉顶部：更新/备份提醒、用户信息、常用入口和文件夹栏
     val drawerHeader: @Composable () -> Unit = {
         Column(
@@ -223,22 +211,64 @@ fun ChatDrawerContent(
                 onClick = { navController.navigate(Screen.Backup) },
             )
 
-            // 小猫屋：顶部换成当前助手（样式同原用户区），点名字换助手，点头像进设置
-            AssistantHeader(
-                settings = settings,
-                onSelectAssistant = onSelectAssistantFromDrawer,
-                onClickSetting = {
-                    navController.navigate(Screen.AssistantDetail(id = settings.assistantId.toString()))
-                },
-                subtitle = {
-                    Greeting(style = MaterialTheme.typography.labelMedium)
-                },
-            )
+            // 用户头像和昵称自定义区域
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                UIAvatar(
+                    name = settings.displaySetting.userNickname.ifBlank { stringResource(R.string.user_default_name) },
+                    value = settings.displaySetting.userAvatar,
+                    onUpdate = { newAvatar ->
+                        vm.updateSettings {
+                            it.copy(
+                                displaySetting = it.displaySetting.copy(
+                                    userAvatar = newAvatar
+                                )
+                            )
+                        }
+                    },
+                    modifier = Modifier.size(50.dp),
+                )
 
-            // 小猫屋：不要 聊天历史 / 媒体创作 / AI翻译 三个固定入口
-            // DrawerActions(navController = navController)
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text(
+                            text = settings.displaySetting.userNickname.ifBlank { stringResource(R.string.user_default_name) },
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.clickable {
+                                nicknameEditState.open(settings.displaySetting.userNickname)
+                            }
+                        )
 
-            CurrentWindowCard(current = current, settings = settings)
+                        Icon(
+                            imageVector = HugeIcons.PencilEdit01,
+                            contentDescription = stringResource(R.string.edit),
+                            modifier = Modifier
+                                .onClick {
+                                    nicknameEditState.open(settings.displaySetting.userNickname)
+                                }
+                                .size(LocalTextStyle.current.fontSize.toDp())
+                        )
+                    }
+                    Greeting(
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                }
+            }
+
+            DrawerActions(navController = navController)
 
             Row(
                 modifier = Modifier
@@ -247,9 +277,7 @@ fun ChatDrawerContent(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                // 小猫屋：不要对话分类，主线/支线代替
-                Spacer(Modifier.weight(1f))
-                if (false) FolderBar(
+                FolderBar(
                     folders = folders,
                     selectedFolderId = selectedFolderId,
                     onSelect = { drawerVm.selectFolder(it) },
@@ -277,7 +305,7 @@ fun ChatDrawerContent(
         }
     }
 
-    ModalDrawerSheet(
+    ModalDrawerSheet(drawerContainerColor = materialContainer(), 
         modifier = Modifier.width(300.dp)
     ) {
         Column(
@@ -331,28 +359,38 @@ fun ChatDrawerContent(
                 )
             }
 
+            // 助手选择器
+            AssistantPicker(
+                settings = settings,
+                onSelectAssistant = { assistant ->
+                    val updateJob = vm.updateSettings { it.copy(assistantId = assistant.id) }
+                    scope.launch {
+                        updateJob.join()
+                        val id = if (context.readBooleanPreference("create_new_conversation_on_start", true)) {
+                            Uuid.random()
+                        } else {
+                            repo.getConversationsOfAssistant(assistant.id)
+                                .first()
+                                .firstOrNull()
+                                ?.id ?: Uuid.random()
+                        }
+                        navigateToChatPage(navigator = navController, chatId = id)
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                onClickSetting = {
+                    val currentAssistantId = settings.assistantId
+                    navController.navigate(Screen.AssistantDetail(id = currentAssistantId.toString()))
+                }
+            )
+
             Row(
-                horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.End),
+                horizontalArrangement = Arrangement.SpaceAround,
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 8.dp)
             ) {
-                // 小猫屋：左下角的小房子，点了回桌面（40dp 圆钮，20dp 图标，和右边两个同款）
-                DrawerAction(
-                    icon = {
-                        Icon(DesktopIcons.House, contentDescription = "回桌面")
-                    },
-                    label = {
-                        Text("回桌面")
-                    },
-                    onClick = {
-                        navController.navigateToDesktop()
-                    },
-                )
-
-                Spacer(Modifier.weight(1f))
-
                 DrawerAction(
                     icon = {
                         Icon(
@@ -364,32 +402,79 @@ fun ChatDrawerContent(
                         Text(stringResource(R.string.assistant_page_title))
                     },
                     onClick = {
-                        // 小猫屋：直接打开当前助手，不再进助手列表（切换在顶部名字上）
-                        navController.navigate(Screen.AssistantDetail(id = settings.assistantId.toString()))
+                        navController.navigate(Screen.Assistant)
                     },
                 )
 
-                // 小猫屋：对话设置（聊天室美化 + 备注）
+                Box {
+                    DrawerAction(
+                        icon = {
+                            Icon(HugeIcons.Sparkles, null)
+                        },
+                        label = {
+                            Text(stringResource(R.string.menu))
+                        },
+                        onClick = {
+                            showMenuPopup = true
+                        },
+                    )
+                    DropdownMenu(containerColor = materialContainer(), shape = materialMenuShape(), 
+                        expanded = showMenuPopup,
+                        onDismissRequest = { showMenuPopup = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.chat_page_menu_image_generation)) },
+                            leadingIcon = { Icon(HugeIcons.Image02, null) },
+                            onClick = {
+                                showMenuPopup = false
+                                navController.navigate(Screen.ImageGen)
+                            }
+                        )
+                    }
+                }
+
                 DrawerAction(
                     icon = {
-                        Icon(HugeIcons.Settings03, contentDescription = "对话设置")
+                        Icon(HugeIcons.InLove, stringResource(R.string.favorite_page_title))
                     },
                     label = {
-                        Text("对话设置")
+                        Text(stringResource(R.string.favorite_page_title))
                     },
                     onClick = {
-                        navController.navigate(Screen.ChatRoomSettings(assistantId = current.assistantId.toString()))
+                        navController.navigate(Screen.Favorite)
                     },
                 )
 
+                DrawerAction(
+                    icon = {
+                        Icon(HugeIcons.ChartColumn, "统计数据")
+                    },
+                    label = {
+                        Text("统计数据")
+                    },
+                    onClick = {
+                        navController.navigate(Screen.Stats)
+                    },
+                )
 
+                Spacer(Modifier.weight(1f))
+
+                DrawerAction(
+                    icon = {
+                        Icon(HugeIcons.Settings03, null)
+                    },
+                    label = { Text(stringResource(R.string.settings)) },
+                    onClick = {
+                        navController.navigate(Screen.Setting)
+                    },
+                )
             }
         }
     }
 
     // 昵称编辑对话框
     nicknameEditState.EditStateContent { nickname, onUpdate ->
-        AlertDialog(
+        AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
             onDismissRequest = {
                 nicknameEditState.dismiss()
             },
@@ -397,7 +482,7 @@ fun ChatDrawerContent(
                 Text(stringResource(R.string.chat_page_edit_nickname))
             },
             text = {
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = nickname,
                     onValueChange = onUpdate,
                     modifier = Modifier.fillMaxWidth(),
@@ -406,7 +491,7 @@ fun ChatDrawerContent(
                 )
             },
             confirmButton = {
-                TextButton(
+                TextButton(colors = materialTextButtonColors(), 
                     onClick = {
                         nicknameEditState.confirm()
                     }
@@ -415,7 +500,7 @@ fun ChatDrawerContent(
                 }
             },
             dismissButton = {
-                TextButton(
+                TextButton(colors = materialTextButtonColors(), 
                     onClick = {
                         nicknameEditState.dismiss()
                     }
@@ -439,7 +524,7 @@ fun ChatDrawerContent(
                 }
             }
         }
-        ModalBottomSheet(
+        ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), 
             onDismissRequest = {
                 showMoveToFolderSheet = false
                 conversationToMoveFolder = null
@@ -526,11 +611,11 @@ fun ChatDrawerContent(
     // 新建文件夹对话框
     if (showCreateFolderDialog) {
         var name by remember { mutableStateOf("") }
-        AlertDialog(
+        AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
             onDismissRequest = { showCreateFolderDialog = false },
             title = { Text(stringResource(R.string.chat_page_create_folder)) },
             text = {
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = name,
                     onValueChange = { name = it },
                     modifier = Modifier.fillMaxWidth(),
@@ -539,7 +624,7 @@ fun ChatDrawerContent(
                 )
             },
             confirmButton = {
-                TextButton(
+                TextButton(colors = materialTextButtonColors(), 
                     onClick = {
                         drawerVm.createFolder(name)
                         showCreateFolderDialog = false
@@ -548,7 +633,7 @@ fun ChatDrawerContent(
                 ) { Text(stringResource(R.string.chat_page_save)) }
             },
             dismissButton = {
-                TextButton(onClick = { showCreateFolderDialog = false }) {
+                TextButton(colors = materialTextButtonColors(), onClick = { showCreateFolderDialog = false }) {
                     Text(stringResource(R.string.chat_page_cancel))
                 }
             }
@@ -558,11 +643,11 @@ fun ChatDrawerContent(
     // 重命名文件夹对话框
     folderToRename?.let { folder ->
         var name by remember(folder.id) { mutableStateOf(folder.name) }
-        AlertDialog(
+        AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
             onDismissRequest = { folderToRename = null },
             title = { Text(stringResource(R.string.chat_page_rename_folder)) },
             text = {
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = name,
                     onValueChange = { name = it },
                     modifier = Modifier.fillMaxWidth(),
@@ -570,7 +655,7 @@ fun ChatDrawerContent(
                 )
             },
             confirmButton = {
-                TextButton(
+                TextButton(colors = materialTextButtonColors(), 
                     onClick = {
                         drawerVm.renameFolder(folder.id, name)
                         folderToRename = null
@@ -579,7 +664,7 @@ fun ChatDrawerContent(
                 ) { Text(stringResource(R.string.chat_page_save)) }
             },
             dismissButton = {
-                TextButton(onClick = { folderToRename = null }) {
+                TextButton(colors = materialTextButtonColors(), onClick = { folderToRename = null }) {
                     Text(stringResource(R.string.chat_page_cancel))
                 }
             }
@@ -588,12 +673,12 @@ fun ChatDrawerContent(
 
     // 删除文件夹确认
     folderToDelete?.let { folder ->
-        AlertDialog(
+        AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
             onDismissRequest = { folderToDelete = null },
             title = { Text(stringResource(R.string.chat_page_delete_folder)) },
             text = { Text(stringResource(R.string.chat_page_delete_folder_confirm, folder.name)) },
             confirmButton = {
-                TextButton(
+                TextButton(colors = materialTextButtonColors(), 
                     onClick = {
                         if (drawerVm.deleteFolder(folder.id)) {
                             folderToDelete = null
@@ -605,7 +690,7 @@ fun ChatDrawerContent(
                 ) { Text(stringResource(R.string.chat_page_delete)) }
             },
             dismissButton = {
-                TextButton(onClick = { folderToDelete = null }) {
+                TextButton(colors = materialTextButtonColors(), onClick = { folderToDelete = null }) {
                     Text(stringResource(R.string.chat_page_cancel))
                 }
             }
@@ -614,7 +699,7 @@ fun ChatDrawerContent(
 
     // 移动到助手 Bottom Sheet
     if (showMoveToAssistantSheet) {
-        ModalBottomSheet(
+        ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), 
             onDismissRequest = {
                 showMoveToAssistantSheet = false
                 conversationToMove = null
@@ -838,7 +923,7 @@ private fun FolderBar(
                     onClick = { onSelect(folder.id) },
                     onLongClick = { menuExpanded = true },
                 )
-                DropdownMenu(
+                DropdownMenu(containerColor = materialContainer(), shape = materialMenuShape(), 
                     expanded = menuExpanded,
                     onDismissRequest = { menuExpanded = false },
                 ) {
@@ -897,7 +982,7 @@ private fun ConversationSortButton(
                 )
             }
         }
-        DropdownMenu(
+        DropdownMenu(containerColor = materialContainer(), shape = materialMenuShape(), 
             expanded = menuExpanded,
             onDismissRequest = { menuExpanded = false },
         ) {
@@ -1014,89 +1099,6 @@ private fun AssistantItem(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-            }
-        }
-    }
-}
-
-/**
- * 小猫屋：会话列表上方的「当前窗口」卡片：上下文占用、条数、累计用量。
- */
-@Composable
-private fun CurrentWindowCard(
-    current: Conversation,
-    settings: me.rerere.rikkahub.data.datastore.Settings,
-) {
-    val stats = remember(current, settings.providers) {
-        val messages = runCatching { current.currentMessages }.getOrDefault(emptyList())
-        val last = messages.lastOrNull { it.lastRequestUsage() != null }
-        val lastUsage = last?.lastRequestUsage()
-        val contextTokens = lastUsage?.let { it.promptTokens + it.completionTokens } ?: 0
-        val contextLength = last?.let {
-            settings.findModelById(it.modelId)?.contextLength?.takeIf { len -> len > 0 }
-        }
-        var input = 0L
-        var output = 0L
-        messages.forEach { m ->
-            m.usage?.let { u ->
-                input += u.promptTokens
-                output += u.completionTokens
-            }
-        }
-        listOf(messages.size.toLong(), contextTokens.toLong(), (contextLength ?: 0).toLong(), input, output)
-    }
-    val (count, ctx, ctxLen, input, output) = stats
-    fun k(n: Long): String = when {
-        n >= 1_000_000 -> String.format(java.util.Locale.US, "%.1fM", n / 1_000_000.0)
-        n >= 1_000 -> String.format(java.util.Locale.US, "%.1fk", n / 1_000.0)
-        else -> n.toString()
-    }
-
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 4.dp),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-    ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = "当前窗口",
-                    style = MaterialTheme.typography.labelLarge,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    text = "$count 条",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            if (count == 0L) {
-                Text(
-                    text = "还没开始聊",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            } else {
-                Text(
-                    text = if (ctxLen > 0) "上下文 ${k(ctx)} / ${k(ctxLen)}" else "上下文 ${k(ctx)}",
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                if (ctxLen > 0) {
-                    androidx.compose.material3.LinearProgressIndicator(
-                        progress = { (ctx.toFloat() / ctxLen).coerceIn(0f, 1f) },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-                Text(
-                    text = "累计 输入 ${k(input)} · 输出 ${k(output)}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
         }
     }

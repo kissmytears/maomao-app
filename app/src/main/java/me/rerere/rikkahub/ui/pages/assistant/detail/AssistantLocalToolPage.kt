@@ -143,6 +143,14 @@ private fun AssistantLocalToolContent(
         )
     )
     PermissionManager(permissionState = calendarPermissionState)
+    val devicePermissionState = rememberPermissionState(
+        permissions = setOf(
+            PermissionInfo(permission = Manifest.permission.READ_CONTACTS, displayName = { Text("联系人") }, usage = { Text("他查联系人时用") }, required = false),
+            PermissionInfo(permission = Manifest.permission.READ_SMS, displayName = { Text("读短信") }, usage = { Text("他看短信时用") }, required = false),
+            PermissionInfo(permission = Manifest.permission.SEND_SMS, displayName = { Text("发短信") }, usage = { Text("他发短信前会先问你") }, required = false),
+        )
+    )
+    PermissionManager(permissionState = devicePermissionState)
 
     fun toggleLocalTool(option: LocalToolOption, enabled: Boolean) {
         // 没有悬浮窗就看不到 AI 在做什么、也不方便随时停下，先去把它打开，这次不开启工具
@@ -164,6 +172,9 @@ private fun AssistantLocalToolContent(
         if (enabled && option == LocalToolOption.ScreenTime && !context.hasUsageStatsPermission()) {
             toaster.show(message = permissionRequiredText, type = ToastType.Warning)
             context.openUsageAccessSettings()
+        }
+        if (enabled && option == LocalToolOption.DeviceToolbox) {
+            devicePermissionState.requestPermissions()
         }
         if (enabled && option == LocalToolOption.Calendar && !calendarPermissionState.allPermissionsGranted) {
             calendarPermissionState.requestPermissions()
@@ -279,6 +290,12 @@ private fun AssistantLocalToolContent(
                 icon = HugeIcons.ChartLineData01,
                 title = R.string.assistant_page_local_tools_chart_display_title,
                 description = R.string.assistant_page_local_tools_chart_display_desc,
+            )
+            toolItem(
+                option = LocalToolOption.DeviceToolbox,
+                icon = HugeIcons.SmartPhone01,
+                title = { Text("设备工具箱") },
+                description = { Text("电量天气、提醒、联系人短信、笔记本、日记朋友圈、经期、锁应用；发短信和锁应用先问你") },
             )
             // 只有 github 渠道的 Android 11 及以上才有
             if (PhoneUseManager.isSupported) {

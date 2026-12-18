@@ -1,5 +1,12 @@
 package me.rerere.rikkahub.ui.pages.assistant.detail
 
+import me.rerere.rikkahub.ui.theme.materialButtonColors
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialDialogShape
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+import me.rerere.rikkahub.ui.theme.materialTonalButtonColors
+
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -81,7 +88,7 @@ fun BackgroundPicker(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            FilledTonalButton(
+            FilledTonalButton(colors = materialTonalButtonColors(), 
                 onClick = {
                     showPickOption = true
                 },
@@ -101,7 +108,7 @@ fun BackgroundPicker(
                 )
             }
             if (background != null) {
-                TextButton(
+                TextButton(colors = materialTextButtonColors(), 
                     onClick = {
                         onUpdate(null)
                     }
@@ -113,7 +120,7 @@ fun BackgroundPicker(
     }
 
     if (showPickOption) {
-        AlertDialog(
+        AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
             onDismissRequest = {
                 showPickOption = false
             },
@@ -124,7 +131,7 @@ fun BackgroundPicker(
                 Column(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Button(
+                    Button(colors = materialButtonColors(), 
                         onClick = {
                             showPickOption = false
                             imagePickerLauncher.launch("image/*")
@@ -133,7 +140,7 @@ fun BackgroundPicker(
                     ) {
                         Text(stringResource(R.string.assistant_page_select_from_gallery))
                     }
-                    Button(
+                    Button(colors = materialButtonColors(), 
                         onClick = {
                             showPickOption = false
                             urlInput = ""
@@ -144,7 +151,7 @@ fun BackgroundPicker(
                         Text(stringResource(R.string.assistant_page_enter_image_url))
                     }
                     if (background != null) {
-                        Button(
+                        Button(colors = materialButtonColors(), 
                             onClick = {
                                 showPickOption = false
                                 onUpdate(null)
@@ -157,7 +164,7 @@ fun BackgroundPicker(
                 }
             },
             confirmButton = {
-                TextButton(
+                TextButton(colors = materialTextButtonColors(), 
                     onClick = {
                         showPickOption = false
                     }
@@ -169,7 +176,7 @@ fun BackgroundPicker(
     }
 
     if (showUrlInput) {
-        AlertDialog(
+        AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
             onDismissRequest = {
                 showUrlInput = false
             },
@@ -177,7 +184,7 @@ fun BackgroundPicker(
                 Text(stringResource(R.string.assistant_page_enter_image_url))
             },
             text = {
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = urlInput,
                     onValueChange = { urlInput = it },
                     label = { Text(stringResource(R.string.assistant_page_image_url)) },
@@ -187,7 +194,7 @@ fun BackgroundPicker(
                 )
             },
             confirmButton = {
-                TextButton(
+                TextButton(colors = materialTextButtonColors(), 
                     onClick = {
                         if (urlInput.isNotBlank()) {
                             onUpdate(urlInput.trim())
@@ -199,7 +206,7 @@ fun BackgroundPicker(
                 }
             },
             dismissButton = {
-                TextButton(
+                TextButton(colors = materialTextButtonColors(), 
                     onClick = {
                         showUrlInput = false
                     }

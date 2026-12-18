@@ -1,5 +1,12 @@
 package me.rerere.rikkahub.ui.components.ui
 
+import me.rerere.rikkahub.ui.theme.materialButtonColors
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialDialogShape
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+import me.rerere.rikkahub.ui.theme.materialSheetShape
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -198,7 +205,7 @@ fun UIAvatar(
     }
 
     if (showPickOption) {
-        AlertDialog(
+        AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
             onDismissRequest = {
                 showPickOption = false
             },
@@ -209,7 +216,7 @@ fun UIAvatar(
                 Column(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Button(
+                    Button(colors = materialButtonColors(), 
                         onClick = {
                             showPickOption = false
                             imagePickerLauncher.launch("image/*")
@@ -218,7 +225,7 @@ fun UIAvatar(
                     ) {
                         Text(text = stringResource(id = R.string.avatar_pick_image))
                     }
-                    Button(
+                    Button(colors = materialButtonColors(), 
                         onClick = {
                             showPickOption = false
                             showEmojiPicker = true
@@ -227,7 +234,7 @@ fun UIAvatar(
                     ) {
                         Text(text = stringResource(id = R.string.avatar_pick_emoji))
                     }
-                    Button(
+                    Button(colors = materialButtonColors(), 
                         onClick = {
                             showPickOption = false
                             urlInput = ""
@@ -237,7 +244,7 @@ fun UIAvatar(
                     ) {
                         Text(text = stringResource(id = R.string.avatar_input_url))
                     }
-                    Button(
+                    Button(colors = materialButtonColors(), 
                         onClick = {
                             showPickOption = false
                             onUpdate?.invoke(Avatar.Dummy)
@@ -249,7 +256,7 @@ fun UIAvatar(
                 }
             },
             confirmButton = {
-                TextButton(
+                TextButton(colors = materialTextButtonColors(), 
                     onClick = {
                         showPickOption = false
                     }
@@ -261,7 +268,7 @@ fun UIAvatar(
     }
 
     if (showEmojiPicker) {
-        ModalBottomSheet(
+        ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), 
             onDismissRequest = {
                 showEmojiPicker = false
             },
@@ -281,7 +288,7 @@ fun UIAvatar(
     }
 
     if (showUrlInput) {
-        AlertDialog(
+        AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
             onDismissRequest = {
                 showUrlInput = false
             },
@@ -289,7 +296,7 @@ fun UIAvatar(
                 Text(text = stringResource(id = R.string.avatar_url_dialog_title))
             },
             text = {
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = urlInput,
                     onValueChange = { urlInput = it },
                     label = { Text(stringResource(id = R.string.avatar_url_hint)) },
@@ -298,7 +305,7 @@ fun UIAvatar(
                 )
             },
             confirmButton = {
-                TextButton(
+                TextButton(colors = materialTextButtonColors(), 
                     onClick = {
                         if (urlInput.isNotBlank()) {
                             onUpdate?.invoke(Avatar.Image(urlInput.trim()))
@@ -310,7 +317,7 @@ fun UIAvatar(
                 }
             },
             dismissButton = {
-                TextButton(
+                TextButton(colors = materialTextButtonColors(), 
                     onClick = {
                         showUrlInput = false
                     }
@@ -324,17 +331,8 @@ fun UIAvatar(
 
 @Composable
 private fun ProceduralAvatar(name: String, modifier: Modifier = Modifier) {
-    val (fromColor, toColor) = remember(name) {
-        vercelAvatarColors(name.ifBlank { "?" })
-    }
-    Canvas(modifier = modifier) {
-        drawRect(
-            brush = Brush.linearGradient(
-                colors = listOf(fromColor, toColor),
-                start = Offset(0f, 0f),
-                end = Offset(size.width, size.height)
-            )
-        )
+    Box(modifier.background(Color(0xFFE6E1F0)), contentAlignment = Alignment.Center) {
+        Text(name.ifBlank { "?" }.take(1), color = Color(0xFF5C4E80), fontSize = 18.sp)
     }
 }
 
@@ -384,7 +382,7 @@ private fun PreviewUIAvatar() {
             loading = loading,
         )
 
-        Button(
+        Button(colors = materialButtonColors(), 
             onClick = {
                 loading = !loading
             }

@@ -1,7 +1,5 @@
 package me.rerere.rikkahub.ui.pages.chat
 
-import me.rerere.rikkahub.Screen
-import me.rerere.rikkahub.ui.context.LocalNavController
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
@@ -356,7 +354,7 @@ private fun ChatListNormal(
                     bottom = 32.dp + innerPadding.calculateBottomPadding(),
                 ),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(settings.displaySetting.messageSpacingDp.dp),
                 modifier = Modifier
                     .fillMaxSize()
                     .topFadingEdge(innerPadding.calculateTopPadding() + 24.dp)
@@ -366,7 +364,6 @@ private fun ChatListNormal(
                 items = conversation.messageNodes,
                 key = { index, item -> item.id },
             ) { index, node ->
-                val navController = LocalNavController.current
                 Column(
                     modifier = if (index == lastMessageIndex) Modifier.chatAnchorMinHeight(lastNodeMinHeight) else Modifier,
                     verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -422,13 +419,12 @@ private fun ChatListNormal(
                             onToolAnswer = onToolAnswer,
                             onRecallEntryForgotten = onRecallEntryForgotten,
                             lastMessage = index == lastMessageIndex,
-                            onOpenCheckpoint = {
-                                navController.navigate(
-                                    Screen.CompressionArchiveDetail(
-                                        conversationId = conversation.id.toString(),
-                                        checkpointNodeId = node.id.toString(),
-                                    )
-                                )
+                            showAvatar = when (settings.displaySetting.avatarPosition) {
+                                "first" -> index == 0 ||
+                                    conversation.messageNodes[index - 1].currentMessage.role != node.currentMessage.role
+                                "last" -> index == conversation.messageNodes.lastIndex ||
+                                    conversation.messageNodes[index + 1].currentMessage.role != node.currentMessage.role
+                                else -> true // every / top
                             },
                         )
                     }

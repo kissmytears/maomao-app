@@ -1,5 +1,11 @@
 package me.rerere.rikkahub.ui.pages.backup.components
 
+import me.rerere.rikkahub.ui.theme.materialButtonColors
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialSheetShape
+import me.rerere.rikkahub.ui.theme.materialTonalButtonColors
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -196,12 +202,12 @@ internal fun RemoteBackupLayout(
                 expanded = expanded,
                 colors = CustomColors.floatingToolbarColors,
                 leadingContent = {
-                    IconButton(onClick = onTestConnection) {
+                    IconButton(colors = materialIconButtonColors(), onClick = onTestConnection) {
                         Icon(HugeIcons.Connect, stringResource(R.string.backup_page_test_connection))
                     }
                 },
             ) {
-                Button(
+                Button(colors = materialButtonColors(), 
                     onClick = onBackup,
                     enabled = !isBackingUp,
                 ) {
@@ -250,7 +256,7 @@ internal fun <T> BackupFilesSheet(
     onRestore: (T) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    ModalBottomSheet(
+    ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), 
         onDismissRequest = onDismiss,
         sheetState = rememberBottomSheetState(
             initialValue = SheetValue.Hidden,
@@ -378,7 +384,7 @@ private fun BackupFileItem(
                 ) {
                     Text(stringResource(R.string.backup_page_delete))
                 }
-                FilledTonalButton(
+                FilledTonalButton(colors = materialTonalButtonColors(), 
                     onClick = onRestore,
                     enabled = enabled,
                 ) {

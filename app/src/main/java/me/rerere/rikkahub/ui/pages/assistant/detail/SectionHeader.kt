@@ -1,5 +1,7 @@
 package me.rerere.rikkahub.ui.pages.assistant.detail
 
+import me.rerere.rikkahub.ui.theme.materialTonalIconButtonColors
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -60,7 +62,7 @@ internal fun SectionAddButton(
     onClick: () -> Unit,
     contentDescription: String = stringResource(R.string.add),
 ) {
-    FilledTonalIconButton(onClick = onClick) {
+    FilledTonalIconButton(colors = materialTonalIconButtonColors(), onClick = onClick) {
         Icon(
             imageVector = HugeIcons.Add01,
             contentDescription = contentDescription,

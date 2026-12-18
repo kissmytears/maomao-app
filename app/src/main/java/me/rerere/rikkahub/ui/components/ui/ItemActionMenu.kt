@@ -1,5 +1,9 @@
 package me.rerere.rikkahub.ui.components.ui
 
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialMenuShape
+
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -43,13 +47,13 @@ fun ItemActionMenu(
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box(modifier = modifier) {
-        IconButton(onClick = { expanded = true }) {
+        IconButton(colors = materialIconButtonColors(), onClick = { expanded = true }) {
             Icon(
                 imageVector = HugeIcons.MoreVertical,
                 contentDescription = stringResource(R.string.more_options),
             )
         }
-        DropdownMenu(
+        DropdownMenu(containerColor = materialContainer(), shape = materialMenuShape(), 
             expanded = expanded,
             onDismissRequest = { expanded = false },
         ) {

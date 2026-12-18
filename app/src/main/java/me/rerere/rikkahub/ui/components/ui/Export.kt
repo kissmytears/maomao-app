@@ -1,5 +1,12 @@
 package me.rerere.rikkahub.ui.components.ui
 
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialCardElevation
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialDialogShape
+import me.rerere.rikkahub.ui.theme.materialOutlinedCardColors
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,12 +34,12 @@ fun <T> ExportDialog(
     title: String? = null,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
+    AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
         onDismissRequest = onDismiss,
         title = { Text(title ?: stringResource(R.string.export_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedCard(
+                OutlinedCard(colors = materialOutlinedCardColors(), border = materialBorder(), elevation = materialCardElevation(), 
                     onClick = {
                         exporter.exportToFile()
                         onDismiss()
@@ -60,7 +67,7 @@ fun <T> ExportDialog(
                         }
                     }
                 }
-                OutlinedCard(
+                OutlinedCard(colors = materialOutlinedCardColors(), border = materialBorder(), elevation = materialCardElevation(), 
                     onClick = {
                         exporter.exportAndShare()
                         onDismiss()
@@ -91,7 +98,7 @@ fun <T> ExportDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(colors = materialTextButtonColors(), onClick = onDismiss) {
                 Text(stringResource(R.string.export_cancel))
             }
         }

@@ -1,5 +1,8 @@
 package me.rerere.rikkahub.ui.pages.backup.tabs
 
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -108,7 +111,7 @@ fun WebDavTab(
             formItem(
                 headlineContent = { Text(stringResource(R.string.backup_page_webdav_server_address)) },
             ) {
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     modifier = Modifier.fillMaxWidth(),
                     value = webDavConfig.url,
                     onValueChange = { updateWebDavConfig(webDavConfig.copy(url = it.trim())) },
@@ -119,7 +122,7 @@ fun WebDavTab(
             formItem(
                 headlineContent = { Text(stringResource(R.string.backup_page_username)) },
             ) {
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     modifier = Modifier.fillMaxWidth(),
                     value = webDavConfig.username,
                     onValueChange = { updateWebDavConfig(webDavConfig.copy(username = it.trim())) },
@@ -130,7 +133,7 @@ fun WebDavTab(
                 headlineContent = { Text(stringResource(R.string.backup_page_password)) },
             ) {
                 var passwordVisible by remember { mutableStateOf(false) }
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     modifier = Modifier.fillMaxWidth(),
                     value = webDavConfig.password,
                     onValueChange = { updateWebDavConfig(webDavConfig.copy(password = it.trim())) },
@@ -141,7 +144,7 @@ fun WebDavTab(
                         } else {
                             HugeIcons.View
                         }
-                        IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                        IconButton(colors = materialIconButtonColors(), onClick = { passwordVisible = !passwordVisible }) {
                             Icon(imageVector = image, contentDescription = null)
                         }
                     },
@@ -151,7 +154,7 @@ fun WebDavTab(
             formItem(
                 headlineContent = { Text(stringResource(R.string.backup_page_path)) },
             ) {
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     modifier = Modifier.fillMaxWidth(),
                     value = webDavConfig.path,
                     onValueChange = { updateWebDavConfig(webDavConfig.copy(path = it.trim())) },

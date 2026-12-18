@@ -1,5 +1,12 @@
 package me.rerere.rikkahub.ui.components.ui
 
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialChipColors
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialDialogShape
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -57,7 +64,7 @@ fun TagsInput(
     ) {
         // 显示已选择的tags
         selectedTags.fastForEach { tag ->
-            InputChip(onClick = {}, label = {
+            InputChip(colors = materialChipColors(), border = materialBorder(), onClick = {}, label = {
                 Text(tag.name)
             }, selected = false, trailingIcon = {
                 Icon(
@@ -101,7 +108,7 @@ fun TagsInput(
         // 获取未选择的标签
         val unselectedTags = tags.filter { tag -> !value.contains(tag.id) }
 
-        AlertDialog(onDismissRequest = {
+        AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), onDismissRequest = {
             showAddDialog = false
             tagName = ""
             showError = false
@@ -125,7 +132,7 @@ fun TagsInput(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         unselectedTags.forEach { tag ->
-                            InputChip(
+                            InputChip(colors = materialChipColors(), border = materialBorder(), 
                                 onClick = {
                                     onValueChange(value + tag.id, tags)
                                     showAddDialog = false
@@ -148,7 +155,7 @@ fun TagsInput(
                 }
 
                 // 输入新标签名称
-                OutlinedTextField(
+                OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                     value = tagName,
                     onValueChange = {
                         tagName = it
@@ -172,7 +179,7 @@ fun TagsInput(
                 }
             }
         }, confirmButton = {
-            TextButton(
+            TextButton(colors = materialTextButtonColors(), 
                 onClick = {
                     if (tagName.isNotBlank()) {
                         val trimmedName = tagName.trim()
@@ -196,7 +203,7 @@ fun TagsInput(
                 Text(stringResource(R.string.confirm))
             }
         }, dismissButton = {
-            TextButton(
+            TextButton(colors = materialTextButtonColors(), 
                 onClick = {
                     showAddDialog = false
                     tagName = ""
