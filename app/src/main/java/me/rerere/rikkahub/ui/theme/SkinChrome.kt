@@ -153,7 +153,7 @@ fun JasminePostmark(
 ) {
     val context = LocalContext.current
     val serif = remember {
-        runCatching { ResourcesCompat.getFont(context, R.font.cormorant_garamond) }.getOrNull() ?: Typeface.SERIF
+        Typeface.SERIF
     }
     Canvas(modifier.rotate(-13f)) {
         val k = size.minDimension / 90f

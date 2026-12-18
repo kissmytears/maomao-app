@@ -175,23 +175,7 @@ data class CardStyleSpec(
 
 /** Cormorant Garamond（OFL，licenses/fonts），纸质的大写小字和数字用 */
 @OptIn(ExperimentalTextApi::class)
-val CormorantFamily: FontFamily = FontFamily(
-    Font(
-        R.font.cormorant_garamond,
-        weight = FontWeight.Normal,
-        variationSettings = FontVariation.Settings(FontVariation.weight(400)),
-    ),
-    Font(
-        R.font.cormorant_garamond,
-        weight = FontWeight.Medium,
-        variationSettings = FontVariation.Settings(FontVariation.weight(500)),
-    ),
-    Font(
-        R.font.cormorant_garamond,
-        weight = FontWeight.SemiBold,
-        variationSettings = FontVariation.Settings(FontVariation.weight(600)),
-    ),
-)
+val CormorantFamily: FontFamily = FontFamily.Serif
 
 fun cardStyleSpec(texture: CardTexture, material: CardMaterial, dark: Boolean, context: Context? = null): CardStyleSpec {
     val base = when (texture) {
