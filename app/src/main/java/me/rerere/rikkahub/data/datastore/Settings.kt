@@ -100,6 +100,8 @@ data class Settings(
     val cycleEntries: List<CycleEntry> = emptyList(),
     // IB 思路重写：Space 简介（可设只给自己看）、桌面便笺、相遇日
     val spaceIntro: String = "",
+    // 我的账号（照 PWA 设置·我的账号）：名字/想被叫作/关于我/希望他怎么对你 每次聊天发给他，其余只显示
+    val myProfile: MyProfile = MyProfile(),
     val spaceIntroForHim: Boolean = true,
     val deskNote: String = "",
     val metEpochDay: Long = 0L,
@@ -317,9 +319,6 @@ data class DisplaySetting(
     val bubbleGradient: Boolean = false,
     val bubbleUserColorArgb: Long = 0L,
     val bubbleAssistantColorArgb: Long = 0L,
-    // 气泡质感（Virgo 四套）：none 跟随材质 / watercolor_glass / ice_white /
-    // dream_acrylic_jelly / warm_paper，见 ui/theme/BubbleTexture.kt
-    val bubbleTexture: String = "none",
     // 头像细调
     val avatarSizeDp: Float = 28f,
     val avatarShape: String = "circle", // circle / rounded / square
@@ -577,6 +576,19 @@ data class DesktopStyle(
     val iconSize: Int = 56,
     val iconCorner: Int = 28,
     val followSkin: Boolean = true,
+)
+
+/** 我的账号：用户ID 用 displaySetting.userNickname（聊天页显示的那个），头像用 displaySetting.userAvatar。 */
+@Serializable
+data class MyProfile(
+    val real: String = "",
+    val call: String = "",
+    val birthday: String = "",
+    val mbti: String = "",
+    val city: String = "",
+    val signature: String = "",
+    val notes: String = "",
+    val treat: String = "",
 )
 
 /** 桌面上的一个组件：type 见 DeskWidgetCatalog，size「列x行」，uri/text 给相框、便笺用。 */

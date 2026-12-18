@@ -104,7 +104,6 @@ import me.rerere.rikkahub.ui.components.ui.permission.rememberLocalNetworkPermis
 import me.rerere.rikkahub.ui.components.ui.permission.rememberNotificationPermissionState
 import me.rerere.rikkahub.ui.context.LocalNavController
 import me.rerere.rikkahub.ui.hooks.rememberColorMode
-import me.rerere.rikkahub.ui.pages.rooms.MusicAvatarCard
 import me.rerere.rikkahub.ui.theme.ColorMode
 import me.rerere.rikkahub.ui.theme.CustomColors
 import me.rerere.rikkahub.ui.theme.LocalCardStyle
@@ -195,64 +194,28 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                 }
             }
 
-            item("dualAvatarTietie") {
-                // 顶部双人头像卡：复用音乐贴贴卡（不要耳机线，所以固定 tietie、
-                // 不跟音乐的心跳样式走）。真头像/名字/签名小字与音乐页同源：
-                // 他=当前助手，宝宝=用户资料，名字签名可被音乐设置覆盖；
-                // 卡面走 LocalCardStyle（卡片质感 x 材质）。点他进他的设置。
-                val spec = LocalCardStyle.current
+            item("settingsHeader") {
+                // 设置顶部头像区：照 Virgo MsHeaderCard（整宽卡 r16、内距 16/14、54dp 圆头像、
+                // 名字 19sp SemiBold、副标题 13sp 次要色 80%、右箭头 16dp 45%）。
+                // 他一张、我一张：点他 → 助手设置；点我 → 我的资料（PWA 我的账号字段）。
                 val assistant = settings.getCurrentAssistant()
-                val ms = settings.musicSettings
-                Column(
-                    modifier = Modifier.fillMaxWidth().cardSurface(spec)
-                        .padding(horizontal = 20.dp, vertical = 16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    MusicAvatarCard(
-                        style = "tietie", spec = spec,
-                        himName = ms.himName.ifBlank { assistant.name.ifBlank { "他" } },
-                        himAvatar = assistant.avatar, himSignature = ms.himSignature,
-                        myName = ms.myName.ifBlank {
-                            settings.displaySetting.userNickname.ifBlank { "我" }
-                        },
-                        myAvatar = settings.displaySetting.userAvatar,
-                        mySignature = ms.mySignature,
-                        playing = false,
-                        onHimClick = { navController.navigate(Screen.Assistant) },
+                val p = settings.myProfile
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SettingsHeaderCard(
+                        name = assistant.name.ifBlank { "他" },
+                        sub = "当前助手 · 人设、记忆和工具",
+                        avatarName = assistant.name.ifBlank { "他" },
+                        avatar = assistant.avatar,
+                        onClick = { navController.navigate(Screen.AssistantDetail(assistant.id.toString())) },
                     )
-                    Text("点他 · 把他调成你喜欢的样子",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-
-            item("spaceIntro") {
-                // IB Space 简介思路重写：宝宝写一句简介，可设只给自己看
-                val spec = LocalCardStyle.current
-                var draft by remember(settings.spaceIntro) { mutableStateOf(settings.spaceIntro) }
-                Column(
-                    modifier = Modifier.fillMaxWidth().cardSurface(spec)
-                        .padding(horizontal = 20.dp, vertical = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text("宝宝的简介", style = MaterialTheme.typography.titleSmall,
-                        fontFamily = spec.titleFont)
-                    OutlinedTextField(
-                        value = draft, onValueChange = { draft = it },
-                        placeholder = { Text("写一句你想让他一直知道的") },
-                        modifier = Modifier.fillMaxWidth(),
+                    val myName = p.real.ifBlank { settings.displaySetting.userNickname.ifBlank { "我" } }
+                    SettingsHeaderCard(
+                        name = myName,
+                        sub = p.signature.ifBlank { "我的资料 · 名字、称呼、关于我" },
+                        avatarName = myName,
+                        avatar = settings.displaySetting.userAvatar,
+                        onClick = { navController.navigate(Screen.MyAccount) },
                     )
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("让他看见", style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.weight(1f))
-                        Switch(checked = settings.spaceIntroForHim, onCheckedChange = { v ->
-                            vm.updateSettings { it.copy(spaceIntroForHim = v) } })
-                    }
-                    Text("存下简介", color = spec.accent,
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.clickable {
-                            vm.updateSettings { it.copy(spaceIntro = draft) } })
                 }
             }
 

@@ -371,10 +371,22 @@ class ChatRequestFactory(
                     )
                 }
                 // IB 常驻块思路重写：宝宝的简介（她允许时）+ 临近纪念日，自然提起不硬塞
-                if (turn.settings.spaceIntroForHim && turn.settings.spaceIntro.isNotBlank()) {
-                    appendLine()
-                    append("宝宝写给你的简介：")
-                    append(turn.settings.spaceIntro.trim())
+                // 我的账号（照 PWA aiText）：名字、想被叫作、关于我、希望你怎么对她；签名/生日等只显示不发
+                run {
+                    val p = turn.settings.myProfile
+                    val notes = p.notes.trim().ifBlank {
+                        if (turn.settings.spaceIntroForHim) turn.settings.spaceIntro.trim() else ""
+                    }
+                    val lines = buildList {
+                        if (p.real.isNotBlank()) add("用户名字：" + p.real.trim())
+                        if (p.call.isNotBlank()) add("想被叫作：" + p.call.trim())
+                        if (notes.isNotBlank()) add("关于用户：\n" + notes)
+                        if (p.treat.isNotBlank()) add("用户希望你这样对待用户：\n" + p.treat.trim())
+                    }
+                    if (lines.isNotEmpty()) {
+                        appendLine()
+                        append(lines.joinToString("\n"))
+                    }
                 }
                 // 环境感知（照小猫屋 PWA）：时间/地点天气，他回话前知道；都关就不注入
                 buildEnvPrompt(turn.settings.envSettings).takeIf { it.isNotBlank() }?.let {

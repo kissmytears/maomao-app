@@ -1,5 +1,6 @@
 package me.rerere.rikkahub.ui.components.ui
 
+import me.rerere.rikkahub.ui.theme.skinShadow
 import me.rerere.rikkahub.ui.theme.materialSwitchColors
 
 import androidx.compose.animation.animateColorAsState
@@ -202,13 +203,7 @@ fun CardGroupIcon(
             .then(
                 if (spec.texture == CardTexture.KITTY_STAMP)
                     // 白方块的柔影（原 whiteCardShadow elevation 4）
-                    Modifier.shadow(
-                        elevation = 4.dp,
-                        shape = RoundedCornerShape(spec.iconTileCorner),
-                        clip = false,
-                        ambientColor = Color(0x143C4048),
-                        spotColor = Color(0x1F3C4048),
-                    )
+                    Modifier.skinShadow(spec, RoundedCornerShape(spec.iconTileCorner), 0.6f)
                 else Modifier
             )
             .clip(RoundedCornerShape(spec.iconTileCorner))
@@ -395,7 +390,21 @@ fun CardGroup(
             }
         }
         val count = scope.items.size
-        Column(
+        if (spec.texture == CardTexture.KITTY_STAMP) {
+            // 小猫邮票照 PWA 环境感知：每项一张独立白卡、卡间留白，不画行间分隔线
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                scope.items.fastForEachIndexed { _, item ->
+                    Column(Modifier.cardSurface(spec, shape = RoundedCornerShape(spec.corner))) {
+                        val formContent = item.formContent
+                        if (formContent != null) {
+                            CardGroupFormItem(item = item, formContent = formContent, count = 1, index = 0)
+                        } else {
+                            CardGroupListItem(item = item, count = 1, index = 0)
+                        }
+                    }
+                }
+            }
+        } else Column(
             modifier = Modifier.cardSurface(
                 spec,
                 shape = RoundedCornerShape(spec.groupCorner),

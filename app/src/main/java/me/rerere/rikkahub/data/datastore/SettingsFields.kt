@@ -106,6 +106,7 @@ internal val SETTINGS_FIELDS: List<SettingsField<*, *>> = with(SettingsStore) {
         json(MOOD_ENTRIES, Settings::moodEntries) { copy(moodEntries = it) },
         json(CYCLE_ENTRIES, Settings::cycleEntries) { copy(cycleEntries = it) },
         plain(SPACE_INTRO, Settings::spaceIntro) { copy(spaceIntro = it) },
+        json(MY_PROFILE, Settings::myProfile) { copy(myProfile = it) },
         plain(SPACE_INTRO_FOR_HIM, Settings::spaceIntroForHim) { copy(spaceIntroForHim = it) },
         plain(DESK_NOTE, Settings::deskNote) { copy(deskNote = it) },
         plain(MET_EPOCH_DAY, Settings::metEpochDay) { copy(metEpochDay = it) },

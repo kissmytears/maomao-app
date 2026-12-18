@@ -1,5 +1,6 @@
 package me.rerere.rikkahub.ui.pages.memory
 
+import me.rerere.rikkahub.ui.theme.skinShadow
 import me.rerere.rikkahub.ui.theme.materialBorder
 import me.rerere.rikkahub.ui.theme.materialChipColors
 import me.rerere.rikkahub.ui.theme.materialIconButtonColors
@@ -373,7 +374,7 @@ private fun MemoryFileDetail(
                 ) {
                     Box(
                         Modifier.size(38.dp)
-                            .shadow(if (selected) 8.dp else 2.dp, CircleShape)
+                            .skinShadow(LocalCardStyle.current, CircleShape, 0.5f)
                             .background(
                                 if (selected) spec.container else Color.White,
                                 CircleShape,

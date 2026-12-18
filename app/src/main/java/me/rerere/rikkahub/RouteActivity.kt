@@ -444,6 +444,10 @@ class RouteActivity : ComponentActivity() {
                                 DesktopPlaceholderPage(key.label)
                             }
 
+                            entry<Screen.MyAccount> {
+                                me.rerere.rikkahub.ui.pages.setting.MyAccountPage()
+                            }
+
                             entry<Screen.DesktopLook> { key ->
                                 me.rerere.rikkahub.ui.pages.desktop.DesktopLookPage(key.tab)
                             }
@@ -816,6 +820,10 @@ sealed interface Screen : NavKey {
     /** 装扮 / 主屏美化（照 PWA）：tab 指定一进来打开哪一块 */
     @Serializable
     data class DesktopLook(val tab: String = "") : Screen
+
+    /** 我的账号（照 PWA 设置 · 我的账号） */
+    @Serializable
+    data object MyAccount : Screen
 
     /** 日记房间 */
     @Serializable

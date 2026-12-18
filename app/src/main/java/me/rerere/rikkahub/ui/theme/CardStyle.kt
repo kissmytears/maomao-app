@@ -523,6 +523,8 @@ fun materialOutlinedCardColors(): CardColors = CardDefaults.outlinedCardColors(
 @Composable
 fun materialCardElevation(scale: Float = 0.6f): CardElevation {
     val spec = LocalCardStyle.current
+    // 小猫邮票不要 Material 投影（又黑又厚），卡面靠底色和细边分层
+    if (spec.texture == CardTexture.KITTY_STAMP) return CardDefaults.cardElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp, 0.dp)
     return CardDefaults.cardElevation(
         defaultElevation = spec.shadowElevation * scale,
         pressedElevation = spec.shadowElevation * scale * 0.5f,

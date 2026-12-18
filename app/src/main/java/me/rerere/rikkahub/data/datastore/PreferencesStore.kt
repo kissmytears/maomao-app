@@ -131,6 +131,7 @@ class SettingsStore internal constructor(
         val MOOD_ENTRIES = stringPreferencesKey("mood_entries")
         val CYCLE_ENTRIES = stringPreferencesKey("cycle_entries")
         val SPACE_INTRO = stringPreferencesKey("space_intro")
+        val MY_PROFILE = stringPreferencesKey("my_profile")
         val SPACE_INTRO_FOR_HIM = booleanPreferencesKey("space_intro_for_him")
         val DESK_NOTE = stringPreferencesKey("desk_note")
         val MET_EPOCH_DAY = longPreferencesKey("met_epoch_day")

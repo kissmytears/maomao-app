@@ -7,6 +7,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import me.rerere.rikkahub.ui.components.ui.OnPill
+import me.rerere.rikkahub.ui.theme.LocalCardStyle
+import me.rerere.rikkahub.ui.theme.cardSurface
+import me.rerere.rikkahub.ui.theme.resolveChatFontFamily
+import me.rerere.rikkahub.ui.theme.resolveFontFamily
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -88,118 +95,125 @@ fun SettingFontPage(vm: SettingVM = koinViewModel()) {
             contentPadding = contentPadding + PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            // 顶部实时预览：当前正文字体/字号/行距
             item {
-                CardGroup(title = { Text("字体") }) {
-                    formItem(headlineContent = { Text("正文字体") }) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf(
-                                ChatFontFamily.DEFAULT to "系统",
-                                ChatFontFamily.SERIF to "衬线",
-                                ChatFontFamily.MONOSPACE to "等宽",
-                                ChatFontFamily.SCRIPT to "花体（占位）",
-                                ChatFontFamily.CUSTOM to "字体库",
-                            ).forEach { (family, label) ->
-                                ChoiceCard(label, ds.chatFontFamily == family) {
-                                    update(ds.copy(chatFontFamily = family))
-                                }
-                            }
-                        }
-                    }
-                    formItem(headlineContent = { Text("界面字体") }) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf(
-                                ChatFontFamily.DEFAULT to "系统",
-                                ChatFontFamily.SERIF to "衬线",
-                                ChatFontFamily.MONOSPACE to "等宽",
-                                ChatFontFamily.SCRIPT to "花体（占位）",
-                                ChatFontFamily.CUSTOM to "字体库",
-                            ).forEach { (family, label) ->
-                                ChoiceCard(label, ds.uiFontFamily == family) {
-                                    update(ds.copy(uiFontFamily = family))
-                                }
-                            }
-                        }
-                        Text(
-                            "界面字体管标题/按钮/设置项，正文字体只管聊天正文，分开选。",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                val body = remember(ds) { ds.resolveChatFontFamily(context) }
+                Column(
+                    Modifier.fillMaxWidth().cardSurface(LocalCardStyle.current).padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text("PREVIEW", style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 0.2.em)
+                    Text(
+                        "今天也想和你说说话。小猫屋 Aa 0123",
+                        fontFamily = body,
+                        fontSize = MaterialTheme.typography.bodyLarge.fontSize * ds.fontSizeRatio,
+                        lineHeight = MaterialTheme.typography.bodyLarge.lineHeight * ds.fontSizeRatio * ds.lineHeightRatio,
+                        letterSpacing = ds.letterSpacingEm.em,
+                    )
+                }
+            }
+            item {
+                val families = listOf(
+                    ChatFontFamily.DEFAULT to "系统黑体",
+                    ChatFontFamily.SERIF to "衬线",
+                    ChatFontFamily.MONOSPACE to "等宽",
+                    ChatFontFamily.SCRIPT to "花体 Pinyon",
+                    ChatFontFamily.CUSTOM to "字体库",
+                )
+                // 照 PWA 外观页字体区：一行一个选项，名字用那款字体本身显示，选中右侧黑 ON 胶囊
+                CardGroup(title = { Text("正文字体") }) {
+                    families.forEach { (family, label) ->
+                        val ff = resolveFontFamily(context, family,
+                            ds.importedFonts.firstOrNull { it.id == ds.chatCustomFontId }?.relativePath ?: ds.chatCustomFontPath)
+                        item(
+                            onClick = { update(ds.copy(chatFontFamily = family)) },
+                            supportingContent = { Text("小猫屋 Aa 0123", fontFamily = ff, maxLines = 1, softWrap = false) },
+                            trailingContent = { if (ds.chatFontFamily == family) OnPill() },
+                            headlineContent = {
+                                Text(if (family == ChatFontFamily.CUSTOM && ds.chatCustomFontName.isNotBlank())
+                                    "$label · ${ds.chatCustomFontName}" else label, maxLines = 1, softWrap = false)
+                            },
                         )
                     }
-                    formItem(headlineContent = { Text("字体库") }) {
-                        if (ds.importedFonts.isEmpty() && ds.chatCustomFontPath.isBlank()) {
-                            Text(
-                                "还没导入字体。导入的字体存进库里，可以存多款随时换。",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        ds.importedFonts.forEach { font ->
-                            val isBody = ds.chatFontFamily == ChatFontFamily.CUSTOM &&
-                                ds.chatCustomFontId == font.id
-                            val isUi = ds.uiFontFamily == ChatFontFamily.CUSTOM &&
-                                ds.uiCustomFontId == font.id
-                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(
-                                    font.name + when {
-                                        isBody && isUi -> "（正文+界面）"
-                                        isBody -> "（正文）"
-                                        isUi -> "（界面）"
-                                        else -> ""
-                                    },
-                                    style = MaterialTheme.typography.bodyMedium,
-                                )
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    ChoiceCard("用作正文", isBody) {
-                                        update(
-                                            ds.copy(
-                                                chatFontFamily = ChatFontFamily.CUSTOM,
-                                                chatCustomFontId = font.id,
-                                                chatCustomFontPath = font.relativePath,
-                                                chatCustomFontName = font.name,
-                                            )
-                                        )
-                                    }
-                                    ChoiceCard("用作界面", isUi) {
-                                        update(
-                                            ds.copy(
-                                                uiFontFamily = ChatFontFamily.CUSTOM,
-                                                uiCustomFontId = font.id,
-                                            )
-                                        )
-                                    }
-                                    ChoiceCard("删除", false) {
-                                        deleteLibraryFontFile(context, font.relativePath)
-                                        update(
-                                            ds.copy(
-                                                importedFonts = ds.importedFonts.filter { it.id != font.id },
-                                                chatFontFamily = if (isBody) ChatFontFamily.DEFAULT else ds.chatFontFamily,
-                                                chatCustomFontId = if (isBody) "" else ds.chatCustomFontId,
-                                                uiFontFamily = if (isUi) ChatFontFamily.DEFAULT else ds.uiFontFamily,
-                                                uiCustomFontId = if (isUi) "" else ds.uiCustomFontId,
-                                            )
-                                        )
-                                    }
+                }
+            }
+            item {
+                CardGroup(title = { Text("界面字体") }) {
+                    listOf(
+                        ChatFontFamily.DEFAULT to "系统黑体",
+                        ChatFontFamily.SERIF to "衬线",
+                        ChatFontFamily.MONOSPACE to "等宽",
+                        ChatFontFamily.SCRIPT to "花体 Pinyon",
+                        ChatFontFamily.CUSTOM to "字体库",
+                    ).forEach { (family, label) ->
+                        val ff = resolveFontFamily(context, family,
+                            ds.importedFonts.firstOrNull { it.id == ds.uiCustomFontId }?.relativePath.orEmpty())
+                        item(
+                            onClick = { update(ds.copy(uiFontFamily = family)) },
+                            supportingContent = { Text("设置 · 标题 · 按钮", fontFamily = ff, maxLines = 1, softWrap = false) },
+                            trailingContent = { if (ds.uiFontFamily == family) OnPill() },
+                            headlineContent = { Text(label, maxLines = 1, softWrap = false) },
+                        )
+                    }
+                }
+                Text(
+                    "界面字体管标题、按钮、设置项；正文字体只管聊天正文，分开选。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 6.dp, top = 8.dp),
+                )
+            }
+            item {
+                CardGroup(title = { Text("字体库") }) {
+                    ds.importedFonts.forEach { font ->
+                        val isBody = ds.chatFontFamily == ChatFontFamily.CUSTOM && ds.chatCustomFontId == font.id
+                        val isUi = ds.uiFontFamily == ChatFontFamily.CUSTOM && ds.uiCustomFontId == font.id
+                        val ff = resolveFontFamily(context, ChatFontFamily.CUSTOM, font.relativePath)
+                        formItem(
+                            headlineContent = { Text(font.name, fontFamily = ff, maxLines = 1, softWrap = false) },
+                            supportingContent = {
+                                Text(when {
+                                    isBody && isUi -> "正文和界面在用"
+                                    isBody -> "正文在用"
+                                    isUi -> "界面在用"
+                                    else -> "没在用"
+                                })
+                            },
+                        ) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                ChoiceCard("用作正文", isBody) {
+                                    update(ds.copy(chatFontFamily = ChatFontFamily.CUSTOM, chatCustomFontId = font.id,
+                                        chatCustomFontPath = font.relativePath, chatCustomFontName = font.name))
+                                }
+                                ChoiceCard("用作界面", isUi) {
+                                    update(ds.copy(uiFontFamily = ChatFontFamily.CUSTOM, uiCustomFontId = font.id))
+                                }
+                                ChoiceCard("删除", false) {
+                                    deleteLibraryFontFile(context, font.relativePath)
+                                    update(ds.copy(
+                                        importedFonts = ds.importedFonts.filter { it.id != font.id },
+                                        chatFontFamily = if (isBody) ChatFontFamily.DEFAULT else ds.chatFontFamily,
+                                        chatCustomFontId = if (isBody) "" else ds.chatCustomFontId,
+                                        uiFontFamily = if (isUi) ChatFontFamily.DEFAULT else ds.uiFontFamily,
+                                        uiCustomFontId = if (isUi) "" else ds.uiCustomFontId,
+                                    ))
                                 }
                             }
                         }
-                        if (ds.chatCustomFontPath.isNotBlank() &&
-                            ds.importedFonts.none { it.relativePath == ds.chatCustomFontPath }
-                        ) {
-                            Text(
-                                "旧版导入的字体：${ds.chatCustomFontName.ifBlank { "自定义" }}（正文在用）",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        ChoiceCard("导入字体文件", false) { fontPicker.launch(FontImportMimeTypes) }
-                        if (fontImportError.isNotBlank()) {
-                            Text(
-                                fontImportError,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error,
-                            )
-                        }
                     }
+                    item(
+                        onClick = { fontPicker.launch(FontImportMimeTypes) },
+                        supportingContent = {
+                            Text(
+                                if (fontImportError.isNotBlank()) fontImportError
+                                else if (ds.importedFonts.isEmpty()) "还没导入字体。.ttf / .otf 导进来存进库里，可以存多款随时换。"
+                                else ".ttf / .otf",
+                            )
+                        },
+                        trailingContent = { Text("＋", style = MaterialTheme.typography.titleLarge) },
+                        headlineContent = { Text("导入字体文件") },
+                    )
                 }
             }
             item {

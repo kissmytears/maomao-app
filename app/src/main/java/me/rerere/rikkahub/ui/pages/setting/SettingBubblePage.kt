@@ -1,5 +1,7 @@
 package me.rerere.rikkahub.ui.pages.setting
 
+import me.rerere.rikkahub.ui.theme.LocalCardStyle
+import me.rerere.rikkahub.ui.theme.skinShadow
 import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
 import me.rerere.rikkahub.ui.theme.materialSliderColors
 import me.rerere.rikkahub.ui.theme.materialContainer
@@ -97,10 +99,7 @@ import me.rerere.rikkahub.ui.components.ai.FloatingEffect
 import me.rerere.rikkahub.ui.components.ui.CardGroup
 import me.rerere.rikkahub.ui.components.ui.CardGroupValue
 import me.rerere.rikkahub.ui.components.ui.switchItem
-import me.rerere.rikkahub.ui.theme.BubbleTexture
 import me.rerere.rikkahub.ui.theme.CustomColors
-import me.rerere.rikkahub.ui.theme.bubbleTextureDecor
-import me.rerere.rikkahub.ui.theme.bubbleTextureSpec
 import me.rerere.rikkahub.ui.theme.FontImportMimeTypes
 import me.rerere.rikkahub.ui.theme.deleteLibraryFontFile
 import me.rerere.rikkahub.ui.theme.importFontToLibrary
@@ -253,33 +252,16 @@ fun SettingBubblePage(section: String = "avatar", vm: SettingVM = koinViewModel(
                     switchItem(
                         checked = ds.showAssistantBubble,
                         onCheckedChange = { update(ds.copy(showAssistantBubble = it)) },
-                        headlineContent = { Text("助手气泡") },
-                        supportingContent = { Text("关掉就是纯文字段落") },
+                        headlineContent = { Text("他的话也装进气泡") },
+                        supportingContent = { Text("关掉的话，他说的话就像文章一样直接排在页面上，没有气泡框。") },
                     )
                     if (ds.showAssistantBubble) {
                         switchItem(
                             checked = ds.splitAssistantBubbleByParagraph,
                             onCheckedChange = { update(ds.copy(splitAssistantBubbleByParagraph = it)) },
                             headlineContent = { Text("按段落拆气泡") },
+                            supportingContent = { Text("他一段话分成几个小气泡发，更像聊天。") },
                         )
-                    }
-                    formItem(
-                        headlineContent = { Text("气泡质感") },
-                        supportingContent = {
-                            Text("四套质感真作用在聊天气泡上；他的消息要先开上面的助手气泡")
-                        },
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            BubbleTexture.entries.forEach { texture ->
-                                BubbleTextureOption(
-                                    texture = texture,
-                                    selected = BubbleTexture.fromId(ds.bubbleTexture) == texture,
-                                    baseColor = if (ds.bubbleUserColorArgb != 0L)
-                                        Color(ds.bubbleUserColorArgb.toInt())
-                                    else MaterialTheme.colorScheme.primaryContainer,
-                                ) { update(ds.copy(bubbleTexture = texture.id)) }
-                            }
-                        }
                     }
                     sliderItem("圆角", "${ds.bubbleCornerDp.roundToInt()}dp", ds.bubbleCornerDp, 0f..32f) {
                         update(ds.copy(bubbleCornerDp = it))
@@ -1090,14 +1072,14 @@ private fun ThinkingIconOptionCard(
 ) {
     Column(
         modifier = modifier
-            .shadow(if (selected) 6.dp else 2.dp, RoundedCornerShape(12.dp))
+            .skinShadow(LocalCardStyle.current, RoundedCornerShape(12.dp), 0.5f)
             .clip(RoundedCornerShape(12.dp))
             .background(
                 if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
                 else MaterialTheme.colorScheme.surfaceContainerLow
             )
             .border(
-                if (selected) 2.dp else 1.dp,
+                if (selected) 1.2.dp else 0.6.dp,
                 if (selected) MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.outlineVariant,
                 RoundedCornerShape(12.dp),
@@ -1224,7 +1206,7 @@ private fun ThinkingPreview(ds: DisplaySetting) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .shadow(3.dp, RoundedCornerShape(20.dp))
+                    .skinShadow(LocalCardStyle.current, RoundedCornerShape(20.dp), 0.6f)
                     .clip(RoundedCornerShape(20.dp))
                     .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                     .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp))
@@ -1238,72 +1220,6 @@ private fun ThinkingPreview(ds: DisplaySetting) {
     }
 }
 
-/** 气泡质感选项：左边一颗真质感小气泡（跟聊天里同一套画法），右边名字+一句说明。 */
-@Composable
-private fun BubbleTextureOption(
-    texture: BubbleTexture,
-    selected: Boolean,
-    baseColor: Color,
-    onClick: () -> Unit,
-) {
-    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    val spec = bubbleTextureSpec(texture, baseColor, dark)
-    val shape = RoundedCornerShape(topStart = 14.dp, topEnd = 5.dp, bottomEnd = 14.dp, bottomStart = 14.dp)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .background(
-                if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
-                else MaterialTheme.colorScheme.surfaceContainerLow
-            )
-            .border(
-                if (selected) 2.dp else 1.dp,
-                if (selected) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.outlineVariant,
-                RoundedCornerShape(10.dp),
-            )
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(width = 64.dp, height = 36.dp)
-                .shadow(3.dp, shape, spotColor = spec?.shadowColor ?: Color.Black.copy(alpha = 0.2f))
-                .clip(shape)
-                .then(
-                    if (spec != null) Modifier.background(spec.brush).bubbleTextureDecor(spec)
-                    else Modifier.background(baseColor)
-                )
-                .border(
-                    spec?.borderWidth ?: 1.dp,
-                    spec?.borderColor ?: MaterialTheme.colorScheme.outlineVariant,
-                    shape,
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                "宝宝",
-                style = MaterialTheme.typography.labelMedium,
-                color = spec?.contentColor ?: MaterialTheme.colorScheme.onPrimaryContainer,
-            )
-        }
-        Column(modifier = Modifier.weight(1f)) {
-            Text(texture.label, style = MaterialTheme.typography.bodyMedium)
-            Text(
-                texture.desc,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        if (selected) {
-            Text("已选", style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary)
-        }
-    }
-}
 
 @Composable
 private fun BubblePreview(ds: DisplaySetting) {
@@ -1387,9 +1303,6 @@ private fun PreviewBubble(text: String, color: Color, ds: DisplaySetting, fontFa
         bottomEnd = ds.bubbleCornerDp.dp,
         bottomStart = ds.bubbleCornerDp.dp,
     )
-    // 预览跟聊天里同一套质感画法，选哪套这里立刻变哪套
-    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    val textureSpec = bubbleTextureSpec(BubbleTexture.fromId(ds.bubbleTexture), color, dark)
     Box(Modifier.fillMaxWidth(), contentAlignment = if (alignEnd) Alignment.CenterEnd else Alignment.CenterStart) {
         Box(
             modifier = Modifier
@@ -1398,30 +1311,22 @@ private fun PreviewBubble(text: String, color: Color, ds: DisplaySetting, fontFa
                     elevation = (ds.bubbleShadowDp + ds.bubbleGlow * 10f).dp,
                     shape = shape,
                     ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = ds.bubbleGlow * 0.6f),
-                    spotColor = textureSpec?.shadowColor
-                        ?: MaterialTheme.colorScheme.primary.copy(alpha = ds.bubbleGlow * 0.6f),
+                    spotColor = MaterialTheme.colorScheme.primary.copy(alpha = ds.bubbleGlow * 0.6f),
                 )
                 .clip(shape)
                 .then(
                     when {
-                        textureSpec != null -> Modifier.background(textureSpec.brush)
-                            .bubbleTextureDecor(textureSpec)
                         ds.bubbleGradient -> Modifier.background(
                             Brush.verticalGradient(listOf(color, color.copy(alpha = color.alpha * 0.72f)))
                         )
                         else -> Modifier.background(color)
                     }
                 )
-                .then(
-                    if (textureSpec != null) Modifier.border(
-                        textureSpec.borderWidth, textureSpec.borderColor, shape,
-                    ) else Modifier
-                )
                 .padding(horizontal = 12.dp, vertical = 10.dp),
         ) {
             Text(
                 text,
-                color = textureSpec?.contentColor ?: Color.Unspecified,
+                color = Color.Unspecified,
                 fontFamily = fontFamily,
                 fontSize = MaterialTheme.typography.bodyLarge.fontSize * ds.fontSizeRatio,
                 lineHeight = MaterialTheme.typography.bodyLarge.lineHeight * ds.fontSizeRatio * ds.lineHeightRatio,
@@ -1441,7 +1346,7 @@ internal fun me.rerere.rikkahub.ui.components.ui.CardGroupScope.sliderItem(
         headlineContent = { Text(label) },
         trailingContent = { CardGroupValue(valueText) },
     ) {
-        Slider(colors = materialSliderColors(), value = value, onValueChange = onChange, valueRange = range, modifier = Modifier.fillMaxWidth())
+        me.rerere.rikkahub.ui.components.ui.SkinSlider(value = value, onValueChange = onChange, valueRange = range, modifier = Modifier.fillMaxWidth())
     }
 }
 
@@ -1525,14 +1430,14 @@ private fun AvatarFrameDialog(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 modifier = Modifier
                                     .weight(1f)
-                                    .shadow(if (selected) 6.dp else 2.dp, RoundedCornerShape(10.dp))
+                                    .skinShadow(LocalCardStyle.current, RoundedCornerShape(10.dp), 0.5f)
                                     .clip(RoundedCornerShape(10.dp))
                                     .background(
                                         if (selected) MaterialTheme.colorScheme.primaryContainer
                                         else MaterialTheme.colorScheme.surfaceContainerLow
                                     )
                                     .border(
-                                        if (selected) 2.dp else 1.dp,
+                                        if (selected) 1.2.dp else 0.6.dp,
                                         if (selected) MaterialTheme.colorScheme.primary
                                         else MaterialTheme.colorScheme.outlineVariant,
                                         RoundedCornerShape(10.dp),
@@ -1682,11 +1587,11 @@ private fun ColorCardRow(selectedArgb: Long, onSelect: (Long) -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
                     .size(width = 44.dp, height = 52.dp)
-                    .shadow(if (selected) 6.dp else 2.dp, RoundedCornerShape(6.dp))
+                    .skinShadow(LocalCardStyle.current, RoundedCornerShape(6.dp), 0.5f)
                     .clip(RoundedCornerShape(6.dp))
                     .background(if (argb == 0L) MaterialTheme.colorScheme.surfaceContainerHigh else Color(argb.toInt()))
                     .border(
-                        if (selected) 2.dp else 1.dp,
+                        if (selected) 1.2.dp else 0.6.dp,
                         if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
                         RoundedCornerShape(6.dp),
                     )
@@ -1713,14 +1618,14 @@ private fun IconChoiceRow(selected: String, onPick: (String) -> Unit) {
 private fun IconChoiceCard(id: String, label: String, selected: Boolean, onClick: () -> Unit) {
     Column(
         modifier = Modifier
-            .shadow(if (selected) 6.dp else 2.dp, RoundedCornerShape(12.dp))
+            .skinShadow(LocalCardStyle.current, RoundedCornerShape(12.dp), 0.5f)
             .clip(RoundedCornerShape(12.dp))
             .background(
                 if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
                 else MaterialTheme.colorScheme.surfaceContainerLow
             )
             .border(
-                if (selected) 2.dp else 1.dp,
+                if (selected) 1.2.dp else 0.6.dp,
                 if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
                 RoundedCornerShape(12.dp),
             )
@@ -1736,16 +1641,29 @@ private fun IconChoiceCard(id: String, label: String, selected: Boolean, onClick
 
 @Composable
 internal fun ChoiceCard(label: String, selected: Boolean, onClick: () -> Unit) {
+    val skin = LocalCardStyle.current
+    if (skin.texture == me.rerere.rikkahub.ui.theme.CardTexture.KITTY_STAMP) {
+        // 小猫邮票：PWA 胶囊——选中黑底白字，没选浅灰底；不画投影和粗边，不换行
+        Text(
+            label, style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false,
+            color = if (selected) skin.container.copy(alpha = 1f) else skin.ink,
+            modifier = Modifier.clip(RoundedCornerShape(50))
+                .background(if (selected) skin.tint(skin.switchOn) else skin.field)
+                .clickable(onClick = onClick)
+                .padding(horizontal = 14.dp, vertical = 7.dp),
+        )
+        return
+    }
     Box(
         modifier = Modifier
-            .shadow(if (selected) 6.dp else 2.dp, RoundedCornerShape(8.dp))
+            .skinShadow(LocalCardStyle.current, RoundedCornerShape(8.dp), 0.5f)
             .clip(RoundedCornerShape(8.dp))
             .background(
                 if (selected) MaterialTheme.colorScheme.primaryContainer
                 else MaterialTheme.colorScheme.surfaceContainerLow
             )
             .border(
-                if (selected) 2.dp else 1.dp,
+                if (selected) 1.2.dp else 0.6.dp,
                 if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
                 RoundedCornerShape(8.dp),
             )

@@ -104,10 +104,7 @@ import me.rerere.rikkahub.ui.context.LocalNavController
 import me.rerere.rikkahub.ui.modifier.shimmer
 import me.rerere.rikkahub.ui.context.LocalSettings
 import me.rerere.rikkahub.ui.context.LocalWorkspaceId
-import me.rerere.rikkahub.ui.theme.BubbleTexture
 import me.rerere.rikkahub.ui.theme.LocalCardStyle
-import me.rerere.rikkahub.ui.theme.bubbleTextureDecor
-import me.rerere.rikkahub.ui.theme.bubbleTextureSpec
 import me.rerere.rikkahub.ui.theme.LocalChatFontFamily
 import me.rerere.rikkahub.ui.theme.rememberChatFontFamily
 import me.rerere.rikkahub.utils.JsonInstant
@@ -688,11 +685,8 @@ private fun ChatMessageBubble(
     // 气泡套材质三档：色相保留用户选的，通透/边线/影色跟 spec
     val spec = LocalCardStyle.current
     val materialColor = spec.tint(color)
-    // Virgo 四套气泡质感：选了就接管气泡面（渐变底/边线/影色/纹理/字色），
-    // 不再叠卡片材质的通透；没选（none）走上面原逻辑。
-    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    val textureSpec = bubbleTextureSpec(BubbleTexture.fromId(ds.bubbleTexture), color, dark)
-    val contentColor = textureSpec?.contentColor ?: contentColorFor(color)
+    // 气泡只跟皮肤 + 材质走（气泡质感已删）
+    val contentColor = contentColorFor(color)
     Box(
         modifier = modifier
             .then(
@@ -711,8 +705,7 @@ private fun ChatMessageBubble(
                             }
                             if (ds.bubbleShadowDp > 0f) {
                                 drawRoundRect(
-                                    color = textureSpec?.shadowColor
-                                        ?: spec.shadowSpot.copy(alpha = spec.shadowSpot.alpha * 0.6f),
+                                    color = spec.shadowSpot.copy(alpha = spec.shadowSpot.alpha * 0.6f),
                                     topLeft = androidx.compose.ui.geometry.Offset(0f, ds.bubbleShadowDp.dp.toPx()),
                                     size = size,
                                     cornerRadius = androidx.compose.ui.geometry.CornerRadius(r),
@@ -725,8 +718,6 @@ private fun ChatMessageBubble(
             .clipDrawing(shape)
             .then(
                 when {
-                    textureSpec != null -> Modifier.background(textureSpec.brush)
-                        .bubbleTextureDecor(textureSpec)
                     ds.bubbleGradient -> Modifier.background(
                         Brush.verticalGradient(
                             listOf(materialColor, materialColor.copy(alpha = materialColor.alpha * 0.72f))
@@ -736,8 +727,8 @@ private fun ChatMessageBubble(
                 }
             )
             .border(
-                textureSpec?.borderWidth ?: spec.borderWidth,
-                textureSpec?.borderColor ?: spec.border,
+                spec.borderWidth,
+                spec.border,
                 shape,
             )
             .then(

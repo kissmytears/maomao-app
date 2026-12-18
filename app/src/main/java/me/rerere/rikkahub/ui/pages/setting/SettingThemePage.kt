@@ -1,5 +1,6 @@
 package me.rerere.rikkahub.ui.pages.setting
 
+import me.rerere.rikkahub.ui.theme.skinShadow
 import me.rerere.rikkahub.ui.theme.materialButtonColors
 import me.rerere.rikkahub.ui.theme.materialContainer
 import me.rerere.rikkahub.ui.theme.materialDialogShape
@@ -896,11 +897,11 @@ private fun StampColorCard(label: String, color: Color, selected: Boolean, onCli
     Row(
         modifier = Modifier
             .size(width = 84.dp, height = 46.dp)
-            .shadow(if (selected) 8.dp else 3.dp, RoundedCornerShape(8.dp))
+            .skinShadow(LocalCardStyle.current, RoundedCornerShape(8.dp), 0.5f)
             .clip(RoundedCornerShape(8.dp))
             .background(MaterialTheme.colorScheme.surface)
             .border(
-                if (selected) 2.dp else 1.dp,
+                if (selected) 1.2.dp else 0.6.dp,
                 if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
                 RoundedCornerShape(8.dp),
             )

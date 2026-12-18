@@ -392,7 +392,7 @@ private fun RowLink(title: String, sub: String, spec: CardStyleSpec, onClick: ()
 private fun SliderRow(label: String, value: Float, range: ClosedFloatingPointRange<Float>, shown: String, spec: CardStyleSpec, onChange: (Float) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(label, fontSize = 12.sp, color = spec.ink, modifier = Modifier.width(76.dp))
-        Slider(value, onChange, valueRange = range, modifier = Modifier.weight(1f), colors = materialSliderColors())
+        me.rerere.rikkahub.ui.components.ui.SkinSlider(value, onChange, modifier = Modifier.weight(1f), valueRange = range)
         Text(shown, fontSize = 11.sp, color = spec.inkSub, modifier = Modifier.width(44.dp).padding(start = 6.dp))
     }
 }
