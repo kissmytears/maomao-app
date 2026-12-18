@@ -490,7 +490,7 @@ fun DesktopPage() {
             }
 
             // Dock：一条宽圆角条，四格均分，图标下有小字（照 PWA）
-            val dockIcon = iconSize * 0.86f
+            val dockIcon = minOf(style.iconSize.coerceIn(40, 72), 60).dp * 0.86f
             val dockSpec = spec.copy(container = spec.container.copy(alpha = spec.container.alpha * style.dockOpacity.coerceIn(0.1f, 1f)))
             val dockShape = RoundedCornerShape(spec.corner + 8.dp)
             Box(
