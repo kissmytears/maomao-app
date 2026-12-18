@@ -1,5 +1,10 @@
 package me.rerere.rikkahub.ui.pages.setting
 
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+import me.rerere.rikkahub.ui.theme.materialSheetShape
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -188,7 +193,7 @@ private fun CardGroupScope.promptItem(
         val prompt = slot.get(settings)
         Text(
             // 提示词里换行很多，压成一行才看得到实际内容
-            text = remember(prompt) { prompt.trim().replace(Whitespace, " ") },
+            text = remember(prompt) { prompt.trim().replace(Whitespace, " ").ifBlank { if (slot == PromptSlot.COMPRESS) "留空用内置的摘要结构" else "" } },
             // 只留一行：超过两行 ListItem 会把右侧箭头顶到上面去
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -212,7 +217,7 @@ private fun PromptEditSheet(
     onReset: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    ModalBottomSheet(
+    ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), 
         onDismissRequest = onDismiss,
         // 直接全展开，半展开时键盘会把输入框整个盖住
         sheetState = rememberBottomSheetState(
@@ -236,7 +241,7 @@ private fun PromptEditSheet(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            OutlinedTextField(
+            OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                 value = value,
                 onValueChange = onValueChange,
                 // 键盘弹出后高度不够时让输入框让位，下面的按钮不被挤出去
@@ -245,7 +250,7 @@ private fun PromptEditSheet(
                     .weight(1f, fill = false),
                 maxLines = 15,
             )
-            TextButton(
+            TextButton(colors = materialTextButtonColors(), 
                 onClick = onReset,
                 modifier = Modifier.align(Alignment.End),
             ) {

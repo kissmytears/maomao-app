@@ -1,5 +1,15 @@
 package me.rerere.rikkahub.ui.pages.setting
 
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialButtonColors
+import me.rerere.rikkahub.ui.theme.materialCardElevation
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialDialogShape
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+import me.rerere.rikkahub.ui.theme.materialSheetShape
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -103,14 +113,14 @@ fun SettingMcpPage(vm: SettingVM = koinViewModel()) {
                     BackButton()
                 },
                 actions = {
-                    IconButton(
+                    IconButton(colors = materialIconButtonColors(), 
                         onClick = {
                             showImportDialog = true
                         }
                     ) {
                         Icon(HugeIcons.FileImport, null)
                     }
-                    IconButton(
+                    IconButton(colors = materialIconButtonColors(), 
                         onClick = {
                             // 名称为空的配置不会连接，先加进列表，具体配置到详情页里填
                             val config = McpServerConfig.StreamableHTTPServer()
@@ -218,7 +228,7 @@ private fun McpServerItem(
     errorDetail?.let { error ->
         val context = LocalContext.current
         val fullText = error.detail ?: error.message
-        AlertDialog(
+        AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
             onDismissRequest = { errorDetail = null },
             title = { Text(item.commonOptions.name.ifBlank { "MCP" }) },
             text = {
@@ -233,7 +243,7 @@ private fun McpServerItem(
                 }
             },
             confirmButton = {
-                TextButton(
+                TextButton(colors = materialTextButtonColors(), 
                     onClick = {
                         context.writeClipboardText(fullText)
                         errorDetail = null
@@ -243,13 +253,13 @@ private fun McpServerItem(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { errorDetail = null }) {
+                TextButton(colors = materialTextButtonColors(), onClick = { errorDetail = null }) {
                     Text(stringResource(R.string.cancel))
                 }
             },
         )
     }
-    Card(
+    Card(border = materialBorder(), elevation = materialCardElevation(), 
         onClick = { onEdit(item) },
         modifier = modifier,
         colors = CardDefaults.cardColors(
@@ -335,7 +345,7 @@ private fun McpServerItem(
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.error,
                     )
-                    Button(
+                    Button(colors = materialButtonColors(), 
                         onClick = { mcpManager.startAuthorization(item, context) },
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
                     ) {
@@ -347,7 +357,7 @@ private fun McpServerItem(
                         text = "正在授权，请在浏览器中完成…",
                         style = MaterialTheme.typography.labelSmall,
                     )
-                    TextButton(
+                    TextButton(colors = materialTextButtonColors(), 
                         onClick = { mcpManager.cancelAuthorization(item) },
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
                     ) {
@@ -412,7 +422,7 @@ private fun McpImportModal(
     val noValidConfigMsg = stringResource(R.string.setting_mcp_page_import_no_valid_config)
     val parseErrorMsg = stringResource(R.string.setting_mcp_page_import_parse_error)
 
-    ModalBottomSheet(
+    ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), 
         onDismissRequest = onDismiss,
         sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
     ) {
@@ -430,7 +440,7 @@ private fun McpImportModal(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            OutlinedTextField(
+            OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                 value = jsonText,
                 onValueChange = {
                     jsonText = it
@@ -447,10 +457,10 @@ private fun McpImportModal(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
             ) {
-                TextButton(onClick = onDismiss) {
+                TextButton(colors = materialTextButtonColors(), onClick = onDismiss) {
                     Text(stringResource(R.string.cancel))
                 }
-                Button(
+                Button(colors = materialButtonColors(), 
                     onClick = {
                         try {
                             val configs = parseMcpServersFromJson(jsonText.trim())

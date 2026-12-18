@@ -1,5 +1,8 @@
 package me.rerere.rikkahub.ui.pages.quickstart
 
+import me.rerere.rikkahub.ui.theme.materialButtonColors
+import me.rerere.rikkahub.ui.theme.materialTonalButtonColors
+
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -86,7 +89,7 @@ internal fun QuickStartDeepSeekTab(vm: QuickStartVM) {
                 description = R.string.quick_start_page_deepseek_export_desc,
                 state = if (imported) StepState.DONE else StepState.TODO,
             ) {
-                FilledTonalButton(
+                FilledTonalButton(colors = materialTonalButtonColors(), 
                     onClick = { context.openUrl(DEEPSEEK_WEB_URL) },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
@@ -124,7 +127,7 @@ internal fun QuickStartDeepSeekTab(vm: QuickStartVM) {
                     else -> Unit
                 }
                 val loading = importState is UiState.Loading
-                Button(
+                Button(colors = materialButtonColors(), 
                     onClick = { pickZipLauncher.launch(arrayOf("application/zip")) },
                     enabled = !loading,
                     modifier = Modifier.fillMaxWidth(),
@@ -153,14 +156,14 @@ internal fun QuickStartDeepSeekTab(vm: QuickStartVM) {
                 state = if (deepSeekReady) StepState.DONE else StepState.OPTIONAL,
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    FilledTonalButton(
+                    FilledTonalButton(colors = materialTonalButtonColors(), 
                         onClick = { context.openUrl(DEEPSEEK_API_KEYS_URL) },
                         modifier = Modifier.weight(1f),
                     ) {
                         Icon(HugeIcons.Key01, contentDescription = null, modifier = Modifier.size(18.dp))
                         Text(stringResource(R.string.quick_start_page_deepseek_get_key), modifier = Modifier.padding(start = 8.dp))
                     }
-                    Button(
+                    Button(colors = materialButtonColors(), 
                         onClick = {
                             navController.navigate(
                                 if (deepSeekProvider != null) {

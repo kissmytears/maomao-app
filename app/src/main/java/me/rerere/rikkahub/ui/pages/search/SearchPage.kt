@@ -1,5 +1,15 @@
 package me.rerere.rikkahub.ui.pages.search
 
+import me.rerere.rikkahub.ui.theme.materialBorder
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialDialogShape
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialMenuShape
+import me.rerere.rikkahub.ui.theme.materialOutlinedTextFieldColors
+import me.rerere.rikkahub.ui.theme.materialRadioColors
+import me.rerere.rikkahub.ui.theme.materialSegmentedColors
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.Refresh01
 import me.rerere.hugeicons.stroke.Sorting01
@@ -77,12 +87,12 @@ fun SearchPage(vm: SearchVM = koinViewModel()) {
     }
 
     if (showRebuildDialog) {
-        AlertDialog(
+        AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
             onDismissRequest = { showRebuildDialog = false },
             title = { Text(stringResource(R.string.search_page_rebuild_index)) },
             text = { Text(stringResource(R.string.search_page_rebuild_index_desc)) },
             confirmButton = {
-                TextButton(
+                TextButton(colors = materialTextButtonColors(), 
                     onClick = {
                         showRebuildDialog = false
                         vm.rebuildIndex()
@@ -92,7 +102,7 @@ fun SearchPage(vm: SearchVM = koinViewModel()) {
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showRebuildDialog = false }) {
+                TextButton(colors = materialTextButtonColors(), onClick = { showRebuildDialog = false }) {
                     Text(stringResource(R.string.cancel))
                 }
             }
@@ -109,7 +119,7 @@ fun SearchPage(vm: SearchVM = koinViewModel()) {
                         current = vm.sortOrder,
                         onSortChange = { vm.onSortChange(it) },
                     )
-                    IconButton(
+                    IconButton(colors = materialIconButtonColors(), 
                         onClick = { showRebuildDialog = true },
                         enabled = !vm.isRebuilding,
                     ) {
@@ -131,7 +141,7 @@ fun SearchPage(vm: SearchVM = koinViewModel()) {
                 .fillMaxSize()
                 .padding(contentPadding)
         ) {
-            OutlinedTextField(
+            OutlinedTextField(colors = materialOutlinedTextFieldColors(), 
                 value = vm.searchQuery,
                 onValueChange = { vm.onQueryChange(it) },
                 modifier = Modifier
@@ -154,7 +164,7 @@ fun SearchPage(vm: SearchVM = koinViewModel()) {
                     .padding(bottom = 8.dp),
             ) {
                 MessageSearchScope.entries.forEachIndexed { index, scope ->
-                    SegmentedButton(
+                    SegmentedButton(colors = materialSegmentedColors(), border = materialBorder(), 
                         selected = vm.searchScope == scope,
                         onClick = { vm.onScopeChange(scope) },
                         shape = SegmentedButtonDefaults.itemShape(
@@ -256,13 +266,13 @@ private fun SortMenuButton(
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box {
-        IconButton(onClick = { expanded = true }) {
+        IconButton(colors = materialIconButtonColors(), onClick = { expanded = true }) {
             Icon(
                 HugeIcons.Sorting01,
                 contentDescription = stringResource(R.string.search_page_sort)
             )
         }
-        DropdownMenu(
+        DropdownMenu(containerColor = materialContainer(), shape = materialMenuShape(), 
             expanded = expanded,
             onDismissRequest = { expanded = false },
         ) {
@@ -280,7 +290,7 @@ private fun SortMenuButton(
                         )
                     },
                     leadingIcon = {
-                        RadioButton(
+                        RadioButton(colors = materialRadioColors(), 
                             selected = sort == current,
                             onClick = null,
                         )

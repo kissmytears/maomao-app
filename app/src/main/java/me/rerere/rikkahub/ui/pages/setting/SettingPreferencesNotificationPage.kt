@@ -1,5 +1,9 @@
 package me.rerere.rikkahub.ui.pages.setting
 
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialDialogShape
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -214,7 +218,7 @@ fun SettingPreferencesNotificationPage(vm: SettingVM = koinViewModel()) {
     }
 
     if (showUpdatePauseDialog) {
-        AlertDialog(
+        AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
             onDismissRequest = { showUpdatePauseDialog = false },
             title = { Text(stringResource(R.string.setting_update_reminder_pause_title)) },
             text = {
@@ -235,7 +239,7 @@ fun SettingPreferencesNotificationPage(vm: SettingVM = koinViewModel()) {
                         )
                     }
                     if (!updateChecksEnabled) {
-                        TextButton(
+                        TextButton(colors = materialTextButtonColors(), 
                             onClick = {
                                 updateDisplaySetting(
                                     displaySetting.copy(updateCheckDisabledUntilEpochMillis = 0L)
@@ -250,7 +254,7 @@ fun SettingPreferencesNotificationPage(vm: SettingVM = koinViewModel()) {
                 }
             },
             confirmButton = {
-                TextButton(
+                TextButton(colors = materialTextButtonColors(), 
                     onClick = {
                         updateDisplaySetting(
                             displaySetting.copy(
@@ -265,7 +269,7 @@ fun SettingPreferencesNotificationPage(vm: SettingVM = koinViewModel()) {
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showUpdatePauseDialog = false }) {
+                TextButton(colors = materialTextButtonColors(), onClick = { showUpdatePauseDialog = false }) {
                     Text(stringResource(R.string.cancel))
                 }
             },

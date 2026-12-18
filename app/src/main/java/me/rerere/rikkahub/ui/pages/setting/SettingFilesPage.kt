@@ -1,5 +1,13 @@
 package me.rerere.rikkahub.ui.pages.setting
 
+import me.rerere.rikkahub.ui.theme.materialContainer
+import me.rerere.rikkahub.ui.theme.materialDialogShape
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+import me.rerere.rikkahub.ui.theme.materialRadioColors
+import me.rerere.rikkahub.ui.theme.materialSheetShape
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+import me.rerere.rikkahub.ui.theme.materialTonalIconButtonColors
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -115,12 +123,12 @@ fun SettingFilesPage(
 
     if (pendingDelete != null) {
         val target = pendingDelete!!
-        AlertDialog(
+        AlertDialog(containerColor = materialContainer(), shape = materialDialogShape(), 
             onDismissRequest = { pendingDelete = null },
             title = { Text(stringResource(R.string.setting_files_page_delete_file_title)) },
             text = { Text(target.displayName) },
             confirmButton = {
-                TextButton(
+                TextButton(colors = materialTextButtonColors(), 
                     onClick = {
                         scope.launch {
                             val ok = filesManager.delete(target.id, deleteFromDisk = true)
@@ -137,7 +145,7 @@ fun SettingFilesPage(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { pendingDelete = null }) {
+                TextButton(colors = materialTextButtonColors(), onClick = { pendingDelete = null }) {
                     Text(stringResource(R.string.setting_files_page_cancel_action))
                 }
             }
@@ -149,7 +157,7 @@ fun SettingFilesPage(
             initialValue = SheetValue.Hidden,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
         )
-        ModalBottomSheet(
+        ModalBottomSheet(containerColor = materialContainer(), shape = materialSheetShape(), 
             onDismissRequest = { showCleanSheet = false },
             sheetState = sheetState,
         ) {
@@ -178,7 +186,7 @@ fun SettingFilesPage(
                 title = { Text(stringResource(R.string.setting_files_page_title)) },
                 navigationIcon = { BackButton() },
                 actions = {
-                    IconButton(
+                    IconButton(colors = materialIconButtonColors(), 
                         onClick = { showCleanSheet = true },
                         enabled = files.isNotEmpty(),
                     ) {
@@ -296,7 +304,7 @@ private fun CleanFilesSheet(
                         )
                     },
                     // 点整行选中，单选圈自己不接收点击
-                    leadingContent = { RadioButton(selected = selected, onClick = null) },
+                    leadingContent = { RadioButton(colors = materialRadioColors(), selected = selected, onClick = null) },
                 )
             }
         }
@@ -418,7 +426,7 @@ private fun FileItem(
                 }
 
                 // 带底色的按钮，叠在图片上也看得清
-                FilledTonalIconButton(
+                FilledTonalIconButton(colors = materialTonalIconButtonColors(), 
                     onClick = onDelete,
                     modifier = Modifier
                         .align(Alignment.TopEnd)

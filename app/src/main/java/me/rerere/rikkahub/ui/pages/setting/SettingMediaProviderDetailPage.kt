@@ -1,5 +1,8 @@
 package me.rerere.rikkahub.ui.pages.setting
 
+import me.rerere.rikkahub.ui.theme.materialButtonColors
+import me.rerere.rikkahub.ui.theme.materialIconButtonColors
+
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -203,12 +206,12 @@ fun SettingMediaProviderDetailPage(id: Uuid, vm: SettingVM = koinViewModel()) {
                     expanded = expanded,
                     colors = CustomColors.floatingToolbarColors,
                     leadingContent = {
-                        IconButton(onClick = { showDeleteDialog = true }) {
+                        IconButton(colors = materialIconButtonColors(), onClick = { showDeleteDialog = true }) {
                             Icon(HugeIcons.Delete01, stringResource(R.string.delete))
                         }
                     },
                 ) {
-                    Button(onClick = onSave) {
+                    Button(colors = materialButtonColors(), onClick = onSave) {
                         Row(
                             horizontalArrangement = Arrangement.Center,
                             verticalAlignment = Alignment.CenterVertically

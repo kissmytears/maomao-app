@@ -1,5 +1,9 @@
 package me.rerere.rikkahub.ui.pages.quickstart
 
+import me.rerere.rikkahub.ui.theme.materialButtonColors
+import me.rerere.rikkahub.ui.theme.materialTextButtonColors
+import me.rerere.rikkahub.ui.theme.materialTonalButtonColors
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -96,7 +100,7 @@ internal fun QuickStartGeneralTab(vm: QuickStartVM) {
                 )
             }
             if (doneSteps == REQUIRED_STEPS) {
-                Button(
+                Button(colors = materialButtonColors(), 
                     onClick = { navigateToChatPage(navController) },
                     modifier = Modifier.align(Alignment.End),
                 ) {
@@ -142,8 +146,8 @@ internal fun QuickStartGeneralTab(vm: QuickStartVM) {
                         onClick = { chatModelState.open() },
                         placeholder = stringResource(R.string.model_list_select_model),
                     )
-                    TextButton(
-                        onClick = { navController.navigate(Screen.SettingModels) },
+                    TextButton(colors = materialTextButtonColors(), 
+                        onClick = { navController.navigate(Screen.SettingModels()) },
                         modifier = Modifier.align(Alignment.End),
                     ) {
                         Text(stringResource(R.string.quick_start_page_model_more))
@@ -205,9 +209,9 @@ private fun StepActionButton(
         )
     }
     if (primary) {
-        Button(onClick = onClick, modifier = Modifier.fillMaxWidth()) { content() }
+        Button(colors = materialButtonColors(), onClick = onClick, modifier = Modifier.fillMaxWidth()) { content() }
     } else {
-        FilledTonalButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) { content() }
+        FilledTonalButton(colors = materialTonalButtonColors(), onClick = onClick, modifier = Modifier.fillMaxWidth()) { content() }
     }
 }
 
@@ -223,7 +227,7 @@ private fun CurrentServiceRow(current: String, onClick: () -> Unit) {
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.weight(1f),
         )
-        FilledTonalButton(onClick = onClick) {
+        FilledTonalButton(colors = materialTonalButtonColors(), onClick = onClick) {
             Text(stringResource(R.string.quick_start_page_service_settings))
         }
     }
