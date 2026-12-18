@@ -832,7 +832,7 @@ private fun TopBar(
         // 行高 42、左右 12 上下 5、间距 8；左边一枚胶囊放他的头像 30 + 细竖线 16 + ⋯（18 图标 30 圆）；
         // 右边一条通栏胶囊写标题 13sp Medium 82% 墨色；没有侧栏按钮，抽屉靠左边缘右滑（或点头像）。
         val pill = RoundedCornerShape(50)
-        val solid = skin.copy(container = skin.container.copy(alpha = maxOf(skin.container.alpha, 0.94f)))
+        val solid = skin // 跟材质走：纯色实、磨砂/液态透
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp).height(42.dp),
             verticalAlignment = Alignment.CenterVertically,

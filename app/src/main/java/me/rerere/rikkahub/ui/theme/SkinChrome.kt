@@ -227,7 +227,7 @@ private fun KittyStampHeader(
         modifier.fillMaxWidth().padding(horizontal = 5.dp)
             .shadowLayers(KittyStampShadows, shape)
             .clip(shape)
-            .background(spec.container.copy(alpha = maxOf(spec.container.alpha, 0.9f)))
+            .background(spec.container)
             .padding(11.dp)
     ) {
         Box(Modifier.fillMaxWidth().border(1.dp, if (spec.ink.red > 0.5f) Color(0xFF3A3A3E) else Color(0xFFDEDEE0))) {
@@ -301,7 +301,7 @@ private fun JasmineStampHeader(
         modifier.fillMaxWidth().padding(horizontal = 8.dp)
             .shadowLayers(JasmineStampShadows, shape)
             .clip(shape)
-            .background(spec.container.copy(alpha = maxOf(spec.container.alpha, 0.9f)))
+            .background(spec.container)
             .padding(12.dp)
     ) {
         Box(Modifier.fillMaxWidth().border(1.dp, spec.hair)) {
@@ -380,7 +380,7 @@ fun SkinCardHeader(icon: ImageVector?, title: String, english: String?, on: Bool
                     // .kc-ic：46×.8 白方块圆角 15×.8，影 0 2 10 rgba(0,0,0,.08)
                     Modifier.size(37.dp)
                         .shadowLayers(listOf(SkinShadow(1.6.dp, 8.dp, 0.dp, Color.Black.copy(alpha = 0.08f))), RoundedCornerShape(12.dp))
-                        .clip(RoundedCornerShape(12.dp)).background(spec.container.copy(alpha = 1f)),
+                        .clip(RoundedCornerShape(12.dp)).background(spec.container),
                     contentAlignment = Alignment.Center,
                 ) { Icon(icon, null, Modifier.size(19.dp), tint = Color(0xFF3A3A3D).takeIf { spec.ink.red < 0.5f } ?: spec.ink) }
                 else -> Icon(icon, null, Modifier.size(spec.iconSize), tint = spec.iconTint)

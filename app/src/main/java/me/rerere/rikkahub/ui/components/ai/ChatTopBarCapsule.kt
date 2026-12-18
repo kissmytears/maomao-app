@@ -58,9 +58,7 @@ fun ChatTopBarCapsule(
                     .matchParentSize()
                     .cardSurface(
                         spec.copy(
-                            container = containerColor.copy(
-                                alpha = maxOf(containerColor.alpha, 0.94f) * backgroundAlpha,
-                            ),
+                            container = containerColor.copy(alpha = containerColor.alpha * backgroundAlpha),
                         ),
                         barShape,
                         shadowScale = 0.5f * backgroundAlpha,
@@ -86,13 +84,10 @@ fun topBarIconButtonColors(): IconButtonColors {
     )
 }
 
-/** 顶栏两侧的圆钮底：皮肤卡面实色（磨砂/液态也压到 0.94 不透明）+ 皮肤投影，深浅色都不发白 */
+/** 顶栏两侧的圆钮底：皮肤卡面 × 材质 + 皮肤投影；去掉了原来的半透明白圆和玻璃白 tint */
 @Composable
 fun Modifier.topBarButtonSurface(): Modifier {
     val spec = LocalCardStyle.current
-    return this.cardSurface(
-        spec.copy(container = spec.container.copy(alpha = maxOf(spec.container.alpha, 0.94f))),
-        CircleShape,
-        shadowScale = 0.6f,
-    )
+    // 卡面色直接用皮肤×材质的结果（纯色实、磨砂/液态按材质透），只是不再额外叠白雾
+    return this.cardSurface(spec, CircleShape, shadowScale = 0.6f)
 }

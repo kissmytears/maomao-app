@@ -212,7 +212,12 @@ fun CardGroupIcon(
                 else Modifier
             )
             .clip(RoundedCornerShape(spec.iconTileCorner))
-            .background(spec.iconTile),
+            // 只跟皮肤和材质走，不跟主题色：邮票 = 卡面色（浅色白、深色卡面，磨砂/液态同样透），
+            // 其他皮肤 = 自己的底块色再乘材质通透
+            .background(
+                if (spec.texture == CardTexture.KITTY_STAMP) spec.container
+                else spec.tint(spec.iconTile)
+            ),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
