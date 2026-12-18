@@ -27,7 +27,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeFlexibleTopAppBar
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -155,9 +155,10 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
 
     Scaffold(
         topBar = {
-            LargeFlexibleTopAppBar(
+            // 紧凑顶栏 + 简体「设置」：不用大标题堆放，也不跟系统繁体走成「設定」。
+            TopAppBar(
                 title = {
-                    Text(text = stringResource(R.string.settings))
+                    Text(text = "设置")
                 },
                 navigationIcon = {
                     BackButton()

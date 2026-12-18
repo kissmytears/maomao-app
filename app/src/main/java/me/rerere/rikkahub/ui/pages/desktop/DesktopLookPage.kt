@@ -245,15 +245,13 @@ fun DesktopLookPage(initialTab: String = "") {
                 Spacer(Modifier.weight(1f))
                 Spacer(Modifier.width(56.dp))
             }
-            Text("BEAUTIFY", fontSize = 10.sp, letterSpacing = 3.sp, color = spec.inkSub)
-            Text("主屏美化", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = spec.ink, fontFamily = spec.titleFont)
-            Text("先换一套主题，再在下面慢慢改细节。", fontSize = 12.sp, color = spec.inkSub)
-            Spacer(Modifier.height(14.dp))
+            // 不再堆 BEAUTIFY/主屏美化大标题：顶栏「装扮」就是标题，下面直接预览。
+            Spacer(Modifier.height(4.dp))
             LookPreview(settings, spec)
             Spacer(Modifier.height(16.dp))
 
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                LookTabs.forEachIndexed { i, (id, label) ->
+                LookTabs.forEach { (id, label) ->
                     val on = tab == id
                     Column(
                         Modifier.clip(RoundedCornerShape(16.dp))
@@ -262,8 +260,6 @@ fun DesktopLookPage(initialTab: String = "") {
                             .padding(horizontal = 14.dp, vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text("PAGE %02d".format(i + 1), fontSize = 7.sp, letterSpacing = 1.sp,
-                            color = if (on) spec.container.copy(alpha = 0.7f) else spec.inkFaint)
                         Text(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
                             color = if (on) spec.container.copy(alpha = 1f) else spec.ink)
                     }

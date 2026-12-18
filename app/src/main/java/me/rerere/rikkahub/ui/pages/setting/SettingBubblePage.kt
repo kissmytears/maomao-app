@@ -263,10 +263,10 @@ fun SettingBubblePage(section: String = "avatar", vm: SettingVM = koinViewModel(
                             supportingContent = { Text("他一段话分成几个小气泡发，更像聊天。") },
                         )
                     }
-                    sliderItem("圆角", "${ds.bubbleCornerDp.roundToInt()}dp", ds.bubbleCornerDp, 0f..32f) {
+                    sliderItem("圆角", "${ds.bubbleCornerDp.roundToInt()}", ds.bubbleCornerDp, 0f..32f) {
                         update(ds.copy(bubbleCornerDp = it))
                     }
-                    sliderItem("尖角", "${ds.bubbleTailCornerDp.roundToInt()}dp", ds.bubbleTailCornerDp, 0f..24f) {
+                    sliderItem("尖角", "${ds.bubbleTailCornerDp.roundToInt()}", ds.bubbleTailCornerDp, 0f..24f) {
                         update(ds.copy(bubbleTailCornerDp = it))
                     }
                     sliderItem("宽度", "${(ds.bubbleWidthRatio * 100).roundToInt()}%", ds.bubbleWidthRatio, 0.5f..1f) {
@@ -275,7 +275,7 @@ fun SettingBubblePage(section: String = "avatar", vm: SettingVM = koinViewModel(
                     sliderItem("不透明度", "${(ds.bubbleOpacity * 100).roundToInt()}%", ds.bubbleOpacity, 0.1f..1f) {
                         update(ds.copy(bubbleOpacity = it))
                     }
-                    sliderItem("阴影", "${ds.bubbleShadowDp.roundToInt()}dp", ds.bubbleShadowDp, 0f..12f) {
+                    sliderItem("阴影", "${ds.bubbleShadowDp.roundToInt()}", ds.bubbleShadowDp, 0f..12f) {
                         update(ds.copy(bubbleShadowDp = it))
                     }
                     sliderItem("发光", "${(ds.bubbleGlow * 100).roundToInt()}%", ds.bubbleGlow, 0f..1f) {
@@ -298,13 +298,35 @@ fun SettingBubblePage(section: String = "avatar", vm: SettingVM = koinViewModel(
 
             if (section == "avatar") item {
                 CardGroup(title = { Text("头像") }) {
-                    sliderItem("头像大小", "${ds.avatarSizeDp.roundToInt()}dp", ds.avatarSizeDp, 20f..48f) {
+                    sliderItem("头像大小", "${ds.avatarSizeDp.roundToInt()}", ds.avatarSizeDp, 20f..48f) {
                         update(ds.copy(avatarSizeDp = it))
                     }
                     formItem(headlineContent = { Text("头像形状") }) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        // 一整条分段药丸，不用三个分开的描边小盒子。
+                        Row(
+                            modifier = Modifier.fillMaxWidth()
+                                .clip(RoundedCornerShape(50))
+                                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                                .padding(3.dp),
+                            horizontalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
                             listOf("circle" to "圆形", "rounded" to "圆角", "square" to "方形").forEach { (id, label) ->
-                                ChoiceCard(label, ds.avatarShape == id) { update(ds.copy(avatarShape = id)) }
+                                val selected = ds.avatarShape == id
+                                Text(
+                                    label,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = if (selected) MaterialTheme.colorScheme.onPrimary
+                                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                    modifier = Modifier.weight(1f)
+                                        .clip(RoundedCornerShape(50))
+                                        .background(
+                                            if (selected) MaterialTheme.colorScheme.primary
+                                            else androidx.compose.ui.graphics.Color.Transparent
+                                        )
+                                        .clickable { update(ds.copy(avatarShape = id)) }
+                                        .padding(vertical = 7.dp),
+                                )
                             }
                         }
                     }
@@ -399,10 +421,10 @@ fun SettingBubblePage(section: String = "avatar", vm: SettingVM = koinViewModel(
                             sliderItem("底色浓淡", "${(ds.quoteBgAlpha * 100).roundToInt()}%", ds.quoteBgAlpha, 0f..1f) {
                                 update(ds.copy(quoteBgAlpha = it))
                             }
-                            sliderItem("底色圆角", "${ds.quoteBgCornerDp.roundToInt()}dp", ds.quoteBgCornerDp, 0f..12f) {
+                            sliderItem("底色圆角", "${ds.quoteBgCornerDp.roundToInt()}", ds.quoteBgCornerDp, 0f..12f) {
                                 update(ds.copy(quoteBgCornerDp = it))
                             }
-                            sliderItem("底色行间空隙", "${ds.quoteBgGapDp.roundToInt()}dp", ds.quoteBgGapDp, 0f..8f) {
+                            sliderItem("底色行间空隙", "${ds.quoteBgGapDp.roundToInt()}", ds.quoteBgGapDp, 0f..8f) {
                                 update(ds.copy(quoteBgGapDp = it))
                             }
                         }
@@ -444,13 +466,13 @@ fun SettingBubblePage(section: String = "avatar", vm: SettingVM = koinViewModel(
                             }
                         }
                         if (ds.quoteUnderlineSolid || ds.quoteUnderlineDashed || ds.quoteUnderlineDotted) {
-                            sliderItem("下划线距字", "${ds.quoteUnderlineOffsetDp.roundToInt()}dp", ds.quoteUnderlineOffsetDp, 0f..10f) {
+                            sliderItem("下划线距字", "${ds.quoteUnderlineOffsetDp.roundToInt()}", ds.quoteUnderlineOffsetDp, 0f..10f) {
                                 update(ds.copy(quoteUnderlineOffsetDp = it))
                             }
                             sliderItem("虚线点线疏密", "${(ds.quoteDashDensity * 10).roundToInt() / 10f}", ds.quoteDashDensity, 0.2f..3f) {
                                 update(ds.copy(quoteDashDensity = it))
                             }
-                            sliderItem("下划线两端内收", "${ds.quoteUnderlineInsetDp.roundToInt()}dp", ds.quoteUnderlineInsetDp, 0f..8f) {
+                            sliderItem("下划线两端内收", "${ds.quoteUnderlineInsetDp.roundToInt()}", ds.quoteUnderlineInsetDp, 0f..8f) {
                                 update(ds.copy(quoteUnderlineInsetDp = it))
                             }
                         }
@@ -464,13 +486,13 @@ fun SettingBubblePage(section: String = "avatar", vm: SettingVM = koinViewModel(
                             formItem(headlineContent = { Text("竖线颜色") }) {
                                 ColorCardRow(ds.quoteBarColorArgb) { update(ds.copy(quoteBarColorArgb = it)) }
                             }
-                            sliderItem("竖线粗细", "${ds.quoteBarWidthDp}dp", ds.quoteBarWidthDp, 0.5f..8f) {
+                            sliderItem("竖线粗细", "${ds.quoteBarWidthDp}", ds.quoteBarWidthDp, 0.5f..8f) {
                                 update(ds.copy(quoteBarWidthDp = it))
                             }
                             sliderItem("竖线高度", "${(ds.quoteBarHeightScale * 100).roundToInt()}%", ds.quoteBarHeightScale, 0.3f..1.2f) {
                                 update(ds.copy(quoteBarHeightScale = it))
                             }
-                            sliderItem("竖线左右位置", "${ds.quoteBarOffsetDp.roundToInt()}dp", ds.quoteBarOffsetDp, -8f..4f) {
+                            sliderItem("竖线左右位置", "${ds.quoteBarOffsetDp.roundToInt()}", ds.quoteBarOffsetDp, -8f..4f) {
                                 update(ds.copy(quoteBarOffsetDp = it))
                             }
                         }
@@ -680,13 +702,13 @@ fun SettingBubblePage(section: String = "avatar", vm: SettingVM = koinViewModel(
                             }
                         }
                     }
-                    sliderItem("我的气泡圆角", if (ds.bubbleCornerUserDp == 0f) "跟共享" else "${ds.bubbleCornerUserDp.roundToInt()}dp", ds.bubbleCornerUserDp, 0f..32f) {
+                    sliderItem("我的气泡圆角", if (ds.bubbleCornerUserDp == 0f) "跟共享" else "${ds.bubbleCornerUserDp.roundToInt()}", ds.bubbleCornerUserDp, 0f..32f) {
                         update(ds.copy(bubbleCornerUserDp = it))
                     }
-                    sliderItem("他的气泡圆角", if (ds.bubbleCornerHisDp == 0f) "跟共享" else "${ds.bubbleCornerHisDp.roundToInt()}dp", ds.bubbleCornerHisDp, 0f..32f) {
+                    sliderItem("他的气泡圆角", if (ds.bubbleCornerHisDp == 0f) "跟共享" else "${ds.bubbleCornerHisDp.roundToInt()}", ds.bubbleCornerHisDp, 0f..32f) {
                         update(ds.copy(bubbleCornerHisDp = it))
                     }
-                    sliderItem("消息间距", "${ds.messageSpacingDp.roundToInt()}dp", ds.messageSpacingDp, 2f..32f) {
+                    sliderItem("消息间距", "${ds.messageSpacingDp.roundToInt()}", ds.messageSpacingDp, 2f..32f) {
                         update(ds.copy(messageSpacingDp = it))
                     }
                     formItem(headlineContent = { Text("收口位置") }) {
@@ -826,7 +848,7 @@ fun SettingBubblePage(section: String = "avatar", vm: SettingVM = koinViewModel(
                             }
                         }
                     }
-                    sliderItem("输入框圆角", "${ds.inputCornerDp.roundToInt()}dp", ds.inputCornerDp, 0f..40f) {
+                    sliderItem("输入框圆角", "${ds.inputCornerDp.roundToInt()}", ds.inputCornerDp, 0f..40f) {
                         update(ds.copy(inputCornerDp = it))
                     }
                     sliderItem("输入框不透明度", "${(ds.inputOpacity * 100).roundToInt()}%", ds.inputOpacity, 0.2f..1f) {
@@ -924,7 +946,7 @@ fun SettingBubblePage(section: String = "avatar", vm: SettingVM = koinViewModel(
                             }
                         }
                     }
-                    sliderItem("背景模糊", "${ds.chatBackgroundBlurDp.roundToInt()}dp", ds.chatBackgroundBlurDp, 0f..40f) {
+                    sliderItem("背景模糊", "${ds.chatBackgroundBlurDp.roundToInt()}", ds.chatBackgroundBlurDp, 0f..40f) {
                         update(ds.copy(chatBackgroundBlurDp = it))
                     }
                     sliderItem("背景压暗", "${(ds.chatBackgroundDim * 100).roundToInt()}%", ds.chatBackgroundDim, 0f..0.9f) {
@@ -1497,14 +1519,14 @@ private fun AvatarFrameDialog(
                     FrameSlider("头像框大小", "${(cfg.sizeRatio * 100).roundToInt()}%", cfg.sizeRatio, 0.5f..1.6f) {
                         onUpdate(cfg.copy(sizeRatio = it))
                     }
-                    FrameSlider("左右位置", "${cfg.offsetXDp.roundToInt()}dp", cfg.offsetXDp, -24f..24f) {
+                    FrameSlider("左右位置", "${cfg.offsetXDp.roundToInt()}", cfg.offsetXDp, -24f..24f) {
                         onUpdate(cfg.copy(offsetXDp = it))
                     }
-                    FrameSlider("上下位置", "${cfg.offsetYDp.roundToInt()}dp", cfg.offsetYDp, -24f..24f) {
+                    FrameSlider("上下位置", "${cfg.offsetYDp.roundToInt()}", cfg.offsetYDp, -24f..24f) {
                         onUpdate(cfg.copy(offsetYDp = it))
                     }
                     if (cfg.style != "image") {
-                        FrameSlider("粗细", "${cfg.widthDp.roundToInt()}dp", cfg.widthDp, 1f..5f) {
+                        FrameSlider("粗细", "${cfg.widthDp.roundToInt()}", cfg.widthDp, 1f..5f) {
                             onUpdate(cfg.copy(widthDp = it))
                         }
                         Text("颜色", style = MaterialTheme.typography.bodyMedium)
@@ -1565,7 +1587,7 @@ private fun FrameSlider(
     }
 }
 
-/** 小色块卡片（邮票形），不要小圆点；0=跟主题。 */
+/** 气泡色列表行：宽色块 + 颜色名 + 行尾勾，不用横滑小方块阵列；0=跟主题。 */
 @Composable
 private fun ColorCardRow(selectedArgb: Long, onSelect: (Long) -> Unit) {
     val presets = listOf(
@@ -1577,29 +1599,42 @@ private fun ColorCardRow(selectedArgb: Long, onSelect: (Long) -> Unit) {
         0xFFD9C6E8L to "紫",
         0xFFF5F5F5L to "白",
     )
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.horizontalScroll(rememberScrollState()),
-    ) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         presets.forEach { (argb, label) ->
             val selected = selectedArgb == argb
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-                    .size(width = 44.dp, height = 52.dp)
-                    .skinShadow(LocalCardStyle.current, RoundedCornerShape(6.dp), 0.5f)
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(if (argb == 0L) MaterialTheme.colorScheme.surfaceContainerHigh else Color(argb.toInt()))
-                    .border(
-                        if (selected) 1.2.dp else 0.6.dp,
-                        if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-                        RoundedCornerShape(6.dp),
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(
+                        if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                        else androidx.compose.ui.graphics.Color.Transparent
                     )
                     .clickable { onSelect(argb) }
-                    .padding(4.dp),
-                verticalArrangement = Arrangement.Center,
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
             ) {
-                Text(label, style = MaterialTheme.typography.labelSmall)
+                Box(
+                    modifier = Modifier.size(width = 44.dp, height = 24.dp)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(
+                            if (argb == 0L) MaterialTheme.colorScheme.surfaceContainerHigh
+                            else Color(argb.toInt())
+                        )
+                        .border(
+                            0.6.dp,
+                            MaterialTheme.colorScheme.outlineVariant,
+                            RoundedCornerShape(6.dp),
+                        )
+                )
+                Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                if (selected) {
+                    Text(
+                        "✓",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
             }
         }
     }

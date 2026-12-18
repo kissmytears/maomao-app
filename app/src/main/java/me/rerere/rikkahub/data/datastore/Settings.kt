@@ -527,8 +527,8 @@ data class BackupReminderConfig(
 /** 桌面美化设置（PWA/Float 个性化面板）：颜色存 hex，选色只调透明度。 */
 @Serializable
 data class DesktopStyle(
-    // 壁纸：preset id（grey_white 默认简约灰白）或图片 uri
-    val wallpaper: String = "grey_white",
+    // 壁纸：preset id 或图片 uri；默认跟皮肤走（丁香信笺紫纸），不用简约灰白
+    val wallpaper: String = "skin",
     // 图标设定
     val iconMaterial: String = "flat", // flat 扁平 / frosted 磨砂
     val iconBaseColor: String = "#FFFFFF", val iconBaseAlpha: Float = 1f,
